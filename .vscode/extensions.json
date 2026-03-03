@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "yoavbls.pretty-ts-errors",
+    "bradlc.vscode-tailwindcss",
+    "entuent.fira-code-nerd-font",
+    "wenfangdu.faster-new",
+    "anseki.vscode-color",
+    "swiftlydaniel.oklch-color-visualiser",
+    "vitest.explorer",
+    "ms-playwright.playwright"
+  ]
+}
