@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Language Exchange | Today's Speaking Schedule</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg-main: #F8FAFC;
+            --sidebar-bg: #FFFFFF;
+            --primary: #3B82F6;
+            --accent: #10B981;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+        }
+        .modifier-card {
+            @apply flex flex-col gap-2 p-3 rounded-xl bg-white border border-slate-200 transition-all duration-200 hover:shadow-md cursor-pointer;
+        }
+        .progress-bar {
+            @apply h-1 w-full bg-slate-100 rounded-full overflow-hidden;
+        }
+        .progress-fill {
+            @apply h-full bg-blue-500 rounded-full transition-all duration-500;
+        }
+        .cefr-tag {
+            @apply text-[10px] font-bold px-1.5 py-0.5 rounded-md border;
+        }
+        .cefr-b2 { @apply bg-blue-50 text-blue-600 border-blue-200; }
+        .cefr-c1 { @apply bg-purple-50 text-purple-600 border-purple-200; }
+    </style></head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 flex"><aside class="w-64 bg-white border-r border-slate-200 flex flex-col fixed h-full z-20">
+<div class="p-6">
+<div class="flex items-center gap-2 mb-8">
+<div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-200">
+<span class="material-symbols-outlined text-white">bolt</span>
+</div>
+<h1 class="text-xl font-bold tracking-tight">Topic-Pulse</h1>
+</div>
+<nav class="space-y-2">
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer bg-blue-50 text-[#3B82F6] font-semibold">
+<span class="material-symbols-outlined">calendar_today</span>
+<span>Daily Agenda</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer text-[#64748B] hover:bg-blue-50 hover:text-[#3B82F6]">
+<span class="material-symbols-outlined">interests</span>
+<span>My Interests</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer text-[#64748B] hover:bg-blue-50 hover:text-[#3B82F6]">
+<span class="material-symbols-outlined">group</span>
+<span>Buddies</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer text-[#64748B] hover:bg-blue-50 hover:text-[#3B82F6]">
+<span class="material-symbols-outlined">history</span>
+<span>History</span>
+</div>
+</nav>
+</div>
+<div class="mt-auto p-6 border-t border-slate-100">
+<div class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 cursor-pointer">
+<img alt="User Profile" class="w-10 h-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPayS5x11VrhCvl4bqb1wGTMMK5BQuk4vbn1rhgRSar9FYUYBcb2a9dvzFroDCT7UdHYZC3QcCpLpsNUdiLcghyJ5MDIPEbI5PJJeFvl7KPX4ZsY8BXpzzcD_Bqkv3VHI0P3sIg_-9yR26rS-r90U3po16Q-sPSgClGcw_gl56xtW2vOuExDKMlLUA1DMz2We8MM1uWWba4I_OicNd879zT-KukhlPMvSOe0fDmyrcHhaoHDF8qD2QXs-aFfSMiwQeZZSzHgmFZA"/>
+<div class="overflow-hidden">
+<p class="text-sm font-semibold truncate">Alex Chen</p>
+<p class="text-xs text-slate-500 truncate">Advanced B2</p>
+</div>
+</div>
+</div>
+</aside>
+<div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<!-- Header -->
+<main class="flex-1 max-w-[960px] mx-auto w-full px-4 py-6 flex flex-col gap-8 ml-64"><header class="flex justify-between items-end mb-4">
+<div>
+<h2 class="text-3xl font-bold tracking-tight text-slate-900">Today's Schedule</h2>
+<p class="text-slate-500 mt-1">Monday, March 4th • 8 speaking circles available</p>
+</div>
+<div class="flex gap-3">
+<div class="bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-blue-100 flex items-center gap-2">
+<span class="material-symbols-outlined text-base">schedule</span>
+        UTC+8
+    </div>
+</div>
+</header>
+<!-- Immersive Hero Section -->
+<section class="@container">
+<div class="relative min-h-[350px] flex flex-col justify-end overflow-hidden rounded-2xl bg-slate-900 group shadow-lg">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="People dancing at a vibrant underground music club" style='background-image: linear-gradient(to top, rgba(34, 22, 16, 0.95) 0%, rgba(34, 22, 16, 0.2) 60%, rgba(34, 22, 16, 0.4) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuAOnRozBSmgm4jIqKRYsENiCoplnIqM3Aqoc97xwV5NhP-JR8vKxqx9t42bq8wPQNFN4fPzBcYfapfyj5fVvmwApRMas4ApS4QUsuqc55bhUJIOetYBWADwN7mya8GMUK5PT9HXlGE9kAVgPOKGcyqhYpGt10kFH9gvQ2cyxNQ9wzEbtajGT95BDR61FXLX1F7qUyeE1zBXeNhbTmCNtkZysgrp_EYURPiuIdDggXJIe-azVWinlIIsk2j9T44oD5VJuQoX0i-6Qw");'>
+</div>
+<div class="relative p-6 @[480px]:p-10 flex flex-col gap-6">
+<div class="flex flex-col gap-2">
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider rounded w-fit">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+</span>
+                                    Live Now
+                                </div>
+<h1 class="text-white text-4xl font-black leading-tight tracking-tight @[480px]:text-5xl">
+                                    Urban Exploration: <br/>Neon District
+                                </h1>
+<p class="text-slate-300 text-base @[480px]:text-lg max-w-md">
+                                    The secret rave has just begun. 240 explorers already on site.
+                                </p>
+</div>
+<div class="flex flex-wrap items-center gap-4">
+<button class="flex items-center justify-center rounded-xl h-12 px-8 bg-blue-600 text-white text-base font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-700 transition-colors">Join Session</button>
+<div class="flex gap-2">
+<div class="flex flex-col items-center justify-center bg-white/10 backdrop-blur-md rounded-lg size-14 border border-white/20">
+<span class="text-white text-lg font-bold">12</span>
+<span class="text-white/60 text-[10px] uppercase font-bold">Min</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-white/10 backdrop-blur-md rounded-lg size-14 border border-white/20">
+<span class="text-white text-lg font-bold">45</span>
+<span class="text-white/60 text-[10px] uppercase font-bold">Sec</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Feed Style Timeline -->
+<section class="flex flex-col gap-6">
+<div class="flex items-center justify-between"><h2 class="text-xl font-bold tracking-tight">Timeline</h2>
+<div class="flex items-center gap-2 text-blue-600 font-semibold text-sm cursor-pointer">
+<span class="material-symbols-outlined text-base">tune</span>
+    Filter Feed
+</div></div>
+<div class="flex flex-col gap-4 relative">
+<!-- Vertical Line -->
+<div class="absolute left-6 top-0 bottom-0 w-0.5 bg-slate-200 dark:bg-slate-800 z-0"></div>
+<!-- Main Event Card -->
+<div class="relative z-10 flex gap-4">
+<div class="flex flex-col items-center">
+<div class="size-10 rounded-full bg-blue-600 flex items-center justify-center text-white ring-4 ring-slate-50">
+<span class="material-symbols-outlined">event</span>
+</div>
+</div>
+<div class="flex-1 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">14:00 - 20:00 • Main Event</span>
+<button class="text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<h3 class="text-xl font-bold mb-2">Business English Etiquette</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm mb-4" id="main-event-description">Master the art of professional communication, from email drafting to high-stakes negotiations.</p>
+<div class="mt-4 pt-4 border-t border-slate-100">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Secret Modifiers</p>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">spellcheck</span>
+<span class="text-xs font-medium text-slate-700">Grammar Hacks</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+<div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">menu_book</span>
+<span class="text-xs font-medium text-slate-700">Vocabulary Enrichment</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+</div>
+</div></div>
+</div>
+<!-- Secret Pulse Card (Interactive/Quick Access) -->
+<div class="relative z-10 flex gap-4 ml-8">
+<div class="flex flex-col items-center">
+<div class="size-8 rounded-full bg-slate-900 dark:bg-slate-100 flex items-center justify-center text-white dark:text-slate-900 ring-4 ring-background-light dark:ring-background-dark">
+<span class="material-symbols-outlined text-sm">visibility_off</span>
+</div>
+</div>
+<div class="flex-1 bg-blue-50/30 p-5 rounded-2xl border border-blue-100 backdrop-blur-sm shadow-sm">
+<h3 class="text-lg font-bold mb-1">Movies &amp; Pop Culture</h3>
+<p class="text-slate-600 dark:text-slate-400 text-xs">Discuss the latest blockbusters and trending shows. Vocabulary focus: Critique and reviews.</p>
+<div class="mt-3 flex gap-2">
+<span class="px-2 py-1 bg-white dark:bg-slate-800 rounded-lg text-[10px] font-bold border border-slate-200 dark:border-slate-700 flex items-center gap-1"><span class="text-xs font-bold text-blue-600">movie</span> Entertainment</span>
+<span class="px-2 py-1 bg-white dark:bg-slate-800 rounded-lg text-[10px] font-bold border border-slate-200 dark:border-slate-700 flex items-center gap-1"><span class="text-xs font-bold text-blue-600">trending_up</span> Popular</span>
+</div>
+<div class="mt-4 pt-4 border-t border-blue-100/50">
+<p class="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-2">Secret Modifiers</p>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between bg-white/60 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">forum</span>
+<span class="text-xs font-medium text-slate-700">Slang &amp; Idioms</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+<div class="flex items-center justify-between bg-white/60 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">record_voice_over</span>
+<span class="text-xs font-medium text-slate-700">Pronunciation</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+</div>
+</div></div>
+</div>
+<!-- Blocked / Desaturated State -->
+<div class="relative z-10 flex gap-4 opacity-50 grayscale">
+<div class="flex flex-col items-center">
+<div class="size-12 rounded-full bg-slate-300 dark:bg-slate-700 flex items-center justify-center text-slate-500 ring-4 ring-background-light dark:ring-background-dark">
+<span class="material-symbols-outlined">block</span>
+</div>
+</div>
+<div class="flex-1 bg-slate-100 dark:bg-slate-800 p-5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700"><div class="flex justify-between items-center"><h3 class="text-lg font-bold text-slate-400">Daily Habits &amp; Routine</h3><span class="text-xs font-bold text-slate-400 uppercase">Private Session</span></div></div>
+</div>
+<!-- Next Event -->
+<div class="relative z-10 flex gap-4 mt-2">
+<div class="flex flex-col items-center">
+<div class="size-12 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 ring-4 ring-background-light dark:ring-background-dark">
+<span class="material-symbols-outlined">schedule</span>
+</div>
+</div>
+<div class="flex-1 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+<span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1 block">22:00 • Late Night</span>
+<h3 class="text-lg font-bold">Environmental Issues</h3><div class="flex flex-wrap items-center gap-2 mt-3">
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-tight mr-1">Daily Pulses:</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 text-[10px] font-semibold border border-slate-100">
+<span class="material-symbols-outlined text-[12px]">eco</span>
+        Climate Change
+    </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 text-[10px] font-semibold border border-slate-100">
+<span class="material-symbols-outlined text-[12px]">recycling</span>
+        Sustainability
+    </span>
+</div>
+<div class="mt-4 pt-4 border-t border-slate-100">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Secret Modifiers</p>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">spellcheck</span>
+<span class="text-xs font-medium text-slate-700">Grammar Hacks</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+<div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">menu_book</span>
+<span class="text-xs font-medium text-slate-700">Vocabulary Enrichment</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+</div>
+</div><div class="mt-4 pt-4 border-t border-slate-100">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Secret Modifiers</p>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">account_tree</span>
+<span class="text-xs font-medium text-slate-700">Complex Sentences</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+<div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-blue-500">eco</span>
+<span class="text-xs font-medium text-slate-700">Sustainability Lexicon</span>
+</div>
+<span class="material-symbols-outlined text-xs text-emerald-500">check_circle</span>
+</div>
+</div>
+</div></div>
+</div>
+</div>
+</section>
+<!-- History of Today's Pulses -->
+<section class="flex flex-col gap-4"><div class="flex items-center justify-between mb-2">
+<h2 class="text-xl font-bold tracking-tight">Today's Speaking Topics</h2>
+<span class="text-xs text-slate-400 font-medium">Topic Echoes</span>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+<!-- Grid of 9 modifiers -->
+<div class="modifier-card"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700">Grammar Hacks</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-emerald-500 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400 hover:text-slate-600">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 85%"></div></div>
+<div class="flex items-center justify-between"><p class="text-[9px] text-slate-700">Grammar Hacks</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-emerald-500 FILL-1">group</span><span class="text-[9px] font-bold text-slate-900">12</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-emerald-500 FILL-1">circle</span><span class="text-[9px] font-bold text-slate-900">45 on site</span></div></div></div></div>
+<div class="modifier-card opacity-60"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700 grayscale">Slang &amp; Idioms</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400 hover:text-emerald-500">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-red-500 shadow-sm grayscale-0 opacity-100" style="color: #EF4444 !important; opacity: 1 !important;">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar grayscale"><div class="progress-fill" style="width: 42%"></div></div>
+<div class="flex items-center justify-between grayscale"><p class="text-[9px] text-slate-400">Fading interest</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-slate-400">group</span><span class="text-[9px] font-bold text-slate-400">4</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-slate-400">circle</span><span class="text-[9px] font-bold text-slate-400">18 on site</span></div></div></div></div>
+<div class="modifier-card"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700">Job Interview Prep</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-emerald-500 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400 hover:text-slate-600">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 68%"></div></div>
+<div class="flex items-center justify-between"><p class="text-[9px] text-slate-700">Job Interview Prep</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-emerald-500 FILL-1">group</span><span class="text-[9px] font-bold text-slate-900">22</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-emerald-500 FILL-1">circle</span><span class="text-[9px] font-bold text-slate-900">94 on site</span></div></div></div></div>
+<div class="modifier-card opacity-60"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700 grayscale">Holiday Destinations</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-red-500 shadow-sm grayscale-0 opacity-100" style="color: #EF4444 !important; opacity: 1 !important;">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar grayscale"><div class="progress-fill bg-slate-300" style="width: 15%"></div></div>
+<div class="flex items-center justify-between grayscale"><p class="text-[9px] text-slate-400">Cooling down</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-slate-400">group</span><span class="text-[9px] font-bold text-slate-400">1</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-slate-400">circle</span><span class="text-[9px] font-bold text-slate-400">5 on site</span></div></div></div></div>
+<div class="modifier-card"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700">Cooking &amp; Recipes</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-emerald-500 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar"><div class="progress-fill bg-emerald-500" style="width: 92%"></div></div>
+<div class="flex items-center justify-between"><p class="text-[9px] text-slate-700">Cooking &amp; Recipes</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-blue-500 FILL-1">group</span><span class="text-[9px] font-bold text-slate-900">56</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-blue-500 FILL-1">circle</span><span class="text-[9px] font-bold text-slate-900">182 on site</span></div></div></div></div>
+<div class="modifier-card opacity-60"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700 grayscale">Music &amp; Arts</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-red-500 shadow-sm grayscale-0 opacity-100" style="color: #EF4444 !important; opacity: 1 !important;">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar grayscale"><div class="progress-fill" style="width: 30%"></div></div>
+<div class="flex items-center justify-between grayscale"><p class="text-[9px] text-slate-400">Stable pulse</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-slate-400">group</span><span class="text-[9px] font-bold text-slate-400">8</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-slate-400">circle</span><span class="text-[9px] font-bold text-slate-400">42 on site</span></div></div></div></div>
+<div class="modifier-card"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700">Phrasal Verbs</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-emerald-500 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar"><div class="progress-fill" style="width: 55%"></div></div>
+<div class="flex items-center justify-between"><p class="text-[9px] text-slate-700">Phrasal Verbs</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-blue-500 FILL-1">group</span><span class="text-[9px] font-bold text-slate-900">18</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-blue-500 FILL-1">circle</span><span class="text-[9px] font-bold text-slate-900">65 on site</span></div></div></div></div>
+<div class="modifier-card opacity-60"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700 grayscale">Public Speaking</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-red-500 shadow-sm grayscale-0 opacity-100" style="color: #EF4444 !important; opacity: 1 !important;">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar grayscale"><div class="progress-fill" style="width: 78%"></div></div>
+<div class="flex items-center justify-between grayscale"><p class="text-[9px] text-slate-400">Almost active</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-slate-400">group</span><span class="text-[9px] font-bold text-slate-400">32</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-slate-400">circle</span><span class="text-[9px] font-bold text-slate-400">78 on site</span></div></div></div></div>
+<div class="modifier-card opacity-60"><div class="flex items-center justify-between">
+<span class="text-xs font-bold text-slate-700 grayscale">Academic Writing</span>
+<div class="flex items-center gap-1 bg-slate-100 rounded-full p-0.5">
+<button class="flex items-center justify-center size-5 rounded-full text-slate-400">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+</button>
+<button class="flex items-center justify-center size-5 rounded-full bg-white text-red-500 shadow-sm grayscale-0 opacity-100" style="color: #EF4444 !important; opacity: 1 !important;">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</button>
+</div>
+</div>
+<div class="progress-bar grayscale"><div class="progress-fill bg-slate-300" style="width: 12%"></div></div>
+<div class="flex items-center justify-between grayscale"><p class="text-[9px] text-slate-400">Dormant</p><div class="flex items-center gap-2"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px] text-slate-400">group</span><span class="text-[9px] font-bold text-slate-400">1</span></div><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[8px] text-slate-400">circle</span><span class="text-[9px] font-bold text-slate-400">8 on site</span></div></div></div></div>
+</div></section>
+</main>
+<!-- Bottom Navigation Bar -->
+</div>
+</div>
+</body></html>

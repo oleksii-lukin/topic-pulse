@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Onboarding: Profile Setup Variant 2 - Topic-Pulse</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --primary: #6366f1;
+            --secondary: #0f172a;
+            --surface: #ffffff;
+            --bg-split: #f8fafc;
+            --accent: #10b981;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--surface);
+            color: var(--secondary);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        .time-slot-active {
+            @apply bg-indigo-600 text-white border-indigo-600;
+        }
+        .interest-active {
+            @apply bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+<div class="flex h-full w-full">
+<div class="w-1/2 bg-slate-50 border-r border-slate-200 flex flex-col items-center justify-center p-12 lg:p-24 relative">
+<div class="absolute top-8 left-8 flex items-center gap-2">
+<div class="bg-indigo-600 p-1.5 rounded-lg shadow-lg shadow-indigo-200">
+<span class="material-symbols-outlined text-white">waves</span>
+</div>
+<span class="text-xl font-extrabold tracking-tight">Topic-Pulse</span>
+</div>
+<div class="max-w-md w-full">
+<div class="mb-12">
+<h1 class="text-4xl lg:text-5xl font-black text-slate-900 leading-tight mb-4">
+                        Let's build your <span class="text-indigo-600">Identity.</span>
+</h1>
+<p class="text-lg text-slate-500 font-medium">Step 1 of 3: Personalized profile setup for high-speed language matching.</p>
+</div>
+<div class="space-y-8">
+<div class="flex flex-col items-center">
+<div class="relative group">
+<img alt="User Profile" class="w-40 h-40 rounded-[2.5rem] object-cover shadow-2xl ring-4 ring-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb30Kjw-d7vCuVjgXWUr_eoYTFygTpCHxPuLjQn5N2sDYcYYk-BOf33JS1R5vShWC2BaxPNVoS5qnA1pnCLgtfyDW9tpCa9fpTMBwI12H2gD79kuJdFU2RNwS2ltJosGagtztEux92P7IN1quLYJ-N8fiDmw1D3FG3GQ83IqUE4gbi-qKopAVF_w9Uz3A6uvCOL2n7o5JKxzVcX4rqUCv5-xm94W-0XnYq180fp6CACIs0JbJTZbRVMNKbp7CiHiKTHXRn2e6LrA"/>
+<button class="absolute -bottom-3 -right-3 bg-white p-3 rounded-2xl shadow-xl border border-slate-100 text-indigo-600 hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">photo_camera</span>
+</button>
+</div>
+<div class="mt-6 text-center">
+<input class="text-2xl font-bold bg-transparent border-none focus:ring-0 text-center text-slate-900 placeholder-slate-300" type="text" value="Alex Rivers"/>
+<p class="text-sm text-slate-400 font-medium mt-1 uppercase tracking-widest">Public Username</p>
+</div>
+</div>
+<div class="bg-indigo-600 rounded-3xl p-8 text-white shadow-2xl shadow-indigo-200">
+<div class="flex items-center gap-3 mb-4">
+<span class="material-symbols-outlined text-indigo-200">info</span>
+<span class="text-xs font-bold uppercase tracking-widest text-indigo-100">Why this matters?</span>
+</div>
+<p class="text-sm font-medium leading-relaxed opacity-90">
+                            Your interests and availability help our AI engine predict the perfect mission cards and group members for you in real-time.
+                        </p>
+</div>
+</div>
+</div>
+</div>
+<div class="w-1/2 h-full overflow-y-auto custom-scrollbar p-12 lg:p-24 bg-white">
+<div class="max-w-xl mx-auto"><section class="mb-12">
+<label class="block text-sm font-bold text-slate-400 uppercase tracking-widest mb-6">What language do you want to practice?</label>
+<div class="grid grid-cols-2 gap-4">
+<button class="flex flex-col items-center p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 transition-all hover:shadow-md">
+<span class="text-3xl mb-2">🇬🇧</span>
+<span class="font-bold text-slate-900">English</span>
+<span class="text-xs text-indigo-600 font-medium">Selected</span>
+</button>
+<div class="relative flex flex-col items-center p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-60">
+<span class="text-3xl mb-2">🇪🇸</span>
+<span class="font-bold text-slate-600">Spanish</span>
+<span class="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[1px] rounded-2xl">
+<span class="bg-slate-800 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Coming Soon</span>
+</span>
+</div>
+<div class="relative flex flex-col items-center p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-60">
+<span class="text-3xl mb-2">🇫🇷</span>
+<span class="font-bold text-slate-600">French</span>
+<span class="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[1px] rounded-2xl">
+<span class="bg-slate-800 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Coming Soon</span>
+</span>
+</div>
+<div class="relative flex flex-col items-center p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-60">
+<span class="text-3xl mb-2">🇩🇪</span>
+<span class="font-bold text-slate-600">German</span>
+<span class="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[1px] rounded-2xl">
+<span class="bg-slate-800 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Coming Soon</span>
+</span>
+</div>
+</div>
+</section>
+<section class="mb-12">
+<div class="flex justify-between items-end mb-6">
+<div>
+<label class="block text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">Your Proficiency Level</label>
+<p class="text-xs text-slate-500">Where do you stand currently? (CEFR Scale)</p>
+</div>
+<div class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-lg font-black shadow-lg shadow-indigo-200">B2</div>
+</div>
+<div class="relative px-2">
+<input class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" max="5" min="0" step="1" type="range" value="3"/>
+<div class="flex justify-between mt-4 px-1">
+<div class="text-center"><span class="block text-xs font-bold text-slate-800">A1</span><span class="text-[10px] text-slate-400">Beginner</span></div>
+<div class="text-center"><span class="block text-xs font-bold text-slate-800">A2</span><span class="text-[10px] text-slate-400">Elementary</span></div>
+<div class="text-center"><span class="block text-xs font-bold text-slate-800">B1</span><span class="text-[10px] text-slate-400">Intermediate</span></div>
+<div class="text-center"><span class="block text-xs font-bold text-slate-800">B2</span><span class="text-[10px] text-slate-400">Upper Int.</span></div>
+<div class="text-center"><span class="block text-xs font-bold text-slate-800">C1</span><span class="text-[10px] text-slate-400">Advanced</span></div>
+<div class="text-center"><span class="block text-xs font-bold text-slate-800">C2</span><span class="text-[10px] text-slate-400">Mastery</span></div>
+</div>
+</div>
+</section>
+<section class="mb-12">
+<label class="block text-sm font-bold text-slate-400 uppercase tracking-widest mb-6">Select your primary goals (Pick 2-3)</label>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<button class="interest-active text-left p-4 rounded-2xl border-2 transition-all hover:shadow-md flex flex-col gap-2">
+<span class="material-symbols-outlined text-indigo-600 bg-white w-10 h-10 flex items-center justify-center rounded-xl shadow-sm">work</span>
+<h4 class="font-bold text-sm text-white">Business Fluency</h4>
+<p class="text-xs text-indigo-100">Presentations, emails, and professional networking.</p>
+</button>
+<button class="text-left p-4 rounded-2xl border-2 border-slate-100 bg-white transition-all hover:border-indigo-200 flex flex-col gap-2">
+<span class="material-symbols-outlined text-slate-400 bg-slate-50 w-10 h-10 flex items-center justify-center rounded-xl">groups</span>
+<h4 class="font-bold text-sm text-slate-700">Social Conversation</h4>
+<p class="text-xs text-slate-500">Making friends and casual everyday talk.</p>
+</button>
+<button class="interest-active text-left p-4 rounded-2xl border-2 transition-all hover:shadow-md flex flex-col gap-2">
+<span class="material-symbols-outlined text-indigo-600 bg-white w-10 h-10 flex items-center justify-center rounded-xl shadow-sm">flight</span>
+<h4 class="font-bold text-sm text-white">Travel Prep</h4>
+<p class="text-xs text-indigo-100">Navigating airports, hotels, and tourist spots.</p>
+</button>
+<button class="text-left p-4 rounded-2xl border-2 border-slate-100 bg-white transition-all hover:border-indigo-200 flex flex-col gap-2">
+<span class="material-symbols-outlined text-slate-400 bg-slate-50 w-10 h-10 flex items-center justify-center rounded-xl">school</span>
+<h4 class="font-bold text-sm text-slate-700">Academic Study</h4>
+<p class="text-xs text-slate-500">Preparing for exams or university courses.</p>
+</button>
+</div>
+</section>
+<div class="pt-8 flex items-center justify-between border-t border-slate-100">
+<button class="text-slate-400 font-bold hover:text-slate-600 transition-colors uppercase text-xs tracking-widest">Back</button>
+<button class="bg-indigo-600 text-white px-10 py-4 rounded-2xl font-black shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+        Complete Setup
+        <span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div></div>
+</div>
+</div>
+</body></html>

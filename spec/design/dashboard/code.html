@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4f46e5",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221610",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .filled-icon { font-variation-settings: 'FILL' 1; }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+<div class="flex min-h-screen">
+<!-- Sidebar Navigation -->
+<aside class="w-64 border-r border-slate-200 dark:border-slate-800 flex flex-col bg-white dark:bg-slate-900 sticky top-0 h-screen">
+<div class="p-6 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white">
+<span class="material-symbols-outlined filled-icon">bolt</span>
+</div>
+<div>
+<h1 class="font-bold text-lg leading-none">Topic-Pulse</h1>
+<p class="text-xs text-slate-500 dark:text-slate-400">Stay in the loop</p>
+</div>
+</div>
+<nav class="flex-1 px-4 py-4 space-y-2">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-primary/10 text-primary font-semibold" href="#">
+<span class="material-symbols-outlined filled-icon">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span>Pulses</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">tune</span>
+<span>Modifiers</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">history</span>
+<span>History</span>
+</a>
+<div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Profile</span>
+</a>
+</div>
+</nav>
+<div class="p-4 border-t border-slate-100 dark:border-slate-800">
+<div class="flex items-center gap-3 p-2">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="User profile avatar smiling professional" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGPtc_vKcUPeeSPZSOycPfN5TObbzoWhdoVqm1u3bgJWZs4_xTL7AWDRYmo-YlyH1rytlXdmJSCP1qGPKhORdRL2uaAgJ5Es31x8yCCwFQP-SoSABI2bnazavelyRUgnf0a3ev7i9ekG0DwaGFAZ9_XiizpIVYHpHCVMoSGpB48U1SUqXg8-luA_4RujTPky1KmuKmC-u-07wi0BL1nQ5t4cb2sNFujzVfKinM2vaoWKvdOdbzmWbqQnb7LnZrNPVwaMvAD53PnA"/>
+<div class="overflow-hidden">
+<p class="text-sm font-bold truncate">Alex Rivera</p>
+<p class="text-xs text-slate-500 truncate">Pro Member</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 min-w-0">
+<!-- Header -->
+<header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex items-center justify-between px-8 sticky top-0 z-10">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+<input class="w-full bg-slate-100 dark:bg-slate-800 border-none rounded-xl py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary/50" placeholder="Search modifiers, pulses, or trends..." type="text"/>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full ring-2 ring-white dark:ring-slate-900"></span>
+</button>
+<button class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<div class="p-8 max-w-7xl mx-auto space-y-8">
+<!-- Hero Section: Main Pulse -->
+<section class="@container">
+<div class="relative overflow-hidden rounded-xl bg-slate-900 dark:bg-black p-8 flex flex-col @xl:flex-row items-center justify-between gap-8 min-h-[300px]">
+<div class="absolute inset-0 opacity-40 mix-blend-overlay">
+<div class="absolute inset-0 bg-gradient-to-br from-primary via-purple-600 to-indigo-800" data-alt="Dynamic abstract energy background gradient"></div>
+</div>
+<div class="relative z-10 flex flex-col gap-4 max-w-xl">
+<div class="flex items-center gap-2 px-3 py-1 bg-red-500 text-white rounded-full w-fit">
+<span class="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+<span class="text-xs font-bold uppercase tracking-wider">Live Now</span>
+</div>
+<h2 class="text-4xl font-extrabold text-white leading-tight">Main Pulse of the Day: The Future of Generative UI</h2>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-slate-200">
+<span class="material-symbols-outlined text-primary">groups</span>
+<span class="text-lg font-medium">12,453 active members</span>
+</div>
+<div class="h-1 w-1 bg-slate-400 rounded-full"></div>
+<div class="flex items-center gap-2 text-slate-200">
+<span class="material-symbols-outlined text-primary">schedule</span>
+<span class="text-lg font-medium">45m remaining</span>
+</div>
+</div>
+</div>
+<div class="relative z-10">
+<div class="flex items-center gap-2 mb-2 @xl:mb-0">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span>
+</span>
+<span class="text-white/80 text-sm font-medium">Matching in progress...</span>
+</div><button class="bg-primary hover:bg-primary/90 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-xl shadow-primary/20 transition-transform active:scale-95 flex items-center gap-3">
+                                Join the Pulse
+                                <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</section><div class="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pulse-subtle">
+<div class="flex items-center gap-3">
+<div class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span>
+</div>
+<div>
+<p class="text-sm font-bold text-indigo-900 dark:text-indigo-100">Matching in progress...</p>
+<p class="text-xs text-indigo-600 dark:text-indigo-400">Searching for buddies with similar interests in Anime and Gen-UI</p>
+</div>
+</div>
+<div class="flex-1 max-w-xs w-full bg-indigo-200 dark:bg-indigo-800 rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-full rounded-full w-[65%] animate-[progress_2s_ease-in-out_infinite]"></div>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-800 rounded-lg transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">expand_less</span> Minimize
+        </button>
+<button class="px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">close</span> Cancel
+        </button>
+</div>
+</div>
+<style>
+    @keyframes progress {
+        0% { width: 0%; }
+        50% { width: 70%; }
+        100% { width: 100%; }
+    }
+    .animate-pulse-subtle {
+        animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-subtle {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.9; }
+    }
+</style><!-- Buddies Row -->
+<section class="space-y-3"><h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Active Buddies</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Buddy Card 1 -->
+<div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-5 group hover:border-primary/50 transition-all">
+<div class="relative flex-shrink-0">
+<img alt="Buddy 1" class="w-20 h-20 rounded-2xl object-cover border-2 border-primary/20 group-hover:border-primary transition-colors" src="https://lh3.googleusercontent.com/aida-public/AL9fE_r_F-C8-p3F4N5M6L7K8J9I0H1G2F3E4D5C6B7A"/>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-4 border-white dark:border-slate-900 rounded-full"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<h4 class="font-bold text-lg truncate">Sarah Jenkins</h4>
+<span class="bg-primary/10 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">Anime</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm mb-3">Waiting in Anime Lobby</p>
+<button class="w-full bg-primary text-white text-sm font-bold py-2 rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                Join Queue <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Buddy Card 2 -->
+<div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-5 group hover:border-primary/50 transition-all">
+<div class="relative flex-shrink-0">
+<img alt="Buddy 2" class="w-20 h-20 rounded-2xl object-cover border-2 border-slate-200 group-hover:border-primary transition-colors" src="https://lh3.googleusercontent.com/aida-public/AL9fE_r_F-C8-p3F4N5M6L7K8J9I0H1G2F3E4D5C6B7A"/>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-4 border-white dark:border-slate-900 rounded-full"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<h4 class="font-bold text-lg truncate">Marcus Chen</h4>
+<span class="bg-blue-500/10 text-blue-600 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">Tech</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm mb-3">Exploring Gen-UI Pulse</p>
+<button class="w-full border-2 border-primary text-primary text-sm font-bold py-1.5 rounded-lg hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2">
+                Join Buddy
+            </button>
+</div>
+</div>
+<!-- Buddy Card 3 -->
+<div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-5 group hover:border-primary/50 transition-all">
+<div class="relative flex-shrink-0">
+<img alt="Buddy 3" class="w-20 h-20 rounded-2xl object-cover border-2 border-slate-200 group-hover:border-primary transition-colors" src="https://lh3.googleusercontent.com/aida-public/AL9fE_r_F-C8-p3F4N5M6L7K8J9I0H1G2F3E4D5C6B7A"/>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 bg-purple-500 border-4 border-white dark:border-slate-900 rounded-full"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<h4 class="font-bold text-lg truncate">Elena Rossi</h4>
+<span class="bg-purple-500/10 text-purple-600 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">Music</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm mb-3">Waiting for Lo-Fi</p>
+<button class="w-full bg-primary text-white text-sm font-bold py-2 rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                Join Queue <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Add Buddy Placeholder -->
+<button class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center justify-center gap-2 hover:border-primary hover:bg-primary/5 transition-all group min-h-[140px]">
+<div class="w-12 h-12 rounded-full bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-3xl">person_add</span>
+</div>
+<span class="text-sm font-bold text-slate-500 group-hover:text-primary">Add New Buddy</span>
+</button>
+</div></section>
+<!-- Secret Modifiers Section -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-2xl font-bold">Current Modifiers</h3>
+<button class="text-primary font-semibold flex items-center gap-1 hover:underline">
+                            View All <span class="material-symbols-outlined text-base">chevron_right</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1: Interest Aligned -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border-2 border-primary shadow-lg relative overflow-hidden">
+<div class="absolute -right-8 -top-8 w-24 h-24 bg-primary/10 rounded-full blur-xl"></div>
+<div class="flex justify-between items-start mb-4">
+<div class="w-12 h-12 bg-primary/20 text-primary rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl filled-icon">palette</span>
+</div>
+<div class="flex gap-2">
+<span class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-1 rounded-full border border-primary/20 flex items-center gap-1 uppercase">
+<span class="material-symbols-outlined text-xs">check_circle</span> Interest
+                                    </span>
+<button class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors">
+<span class="material-symbols-outlined text-lg">block</span>
+</button>
+</div>
+</div>
+<h4 class="text-xl font-bold mb-1">Anime Artstyle</h4>
+<p class="text-slate-500 dark:text-slate-400 text-sm mb-4">Trending in your interests. Applies vibrant cel-shading and dynamic poses to all feeds.</p>
+<div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+<span class="text-xs text-slate-400 font-medium uppercase tracking-tighter">Recommended For You</span>
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-200"></div>
+<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-300"></div>
+<div class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-900 bg-slate-400"></div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm relative group">
+<div class="flex justify-between items-start mb-4">
+<div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl filled-icon">security</span>
+</div>
+<div class="flex gap-2">
+<button class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors">
+<span class="material-symbols-outlined text-lg">block</span>
+</button>
+</div>
+</div>
+<h4 class="text-xl font-bold mb-1">Cybersecurity</h4>
+<p class="text-slate-500 dark:text-slate-400 text-sm mb-4">Global security updates and real-time threat detection visualizations.</p>
+<div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+<span class="text-xs text-slate-400 font-medium uppercase tracking-tighter">Global Pulse</span>
+<div class="flex items-center gap-1 text-green-500">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+<span class="text-[10px] font-bold">Active</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm relative">
+<div class="flex justify-between items-start mb-4">
+<div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-xl flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl filled-icon">graphic_eq</span>
+</div>
+<div class="flex gap-2">
+<button class="w-8 h-8 rounded-lg bg-red-100 text-red-600 dark:bg-red-900/30">
+<span class="material-symbols-outlined text-lg">block</span>
+</button>
+</div>
+</div>
+<h4 class="text-xl font-bold mb-1">Lo-Fi Beats</h4>
+<p class="text-slate-500 dark:text-slate-400 text-sm mb-4">Ambient focus music and study-themed UI components for productivity.</p>
+<div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+<span class="text-xs text-slate-400 font-medium uppercase tracking-tighter">New Modifier</span>
+<span class="text-[10px] bg-red-500/10 text-red-500 px-2 py-0.5 rounded font-bold">BLOCKED</span>
+</div>
+</div>
+</div>
+</section>
+<!-- History of Today's Pulses -->
+<section class="space-y-4">
+<div class="flex items-center gap-3">
+<h3 class="text-2xl font-bold">History of Today's Pulses</h3>
+<span class="bg-slate-200 dark:bg-slate-800 text-slate-500 text-xs px-2.5 py-1 rounded-full font-bold">9 Total</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<!-- History Grid Item 1 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+<span class="text-xs font-bold text-slate-500">14:00 - 15:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">eco</span> Green Tech
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 8.4k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 1.2k
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 2 (Popularity: High) -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3 ring-1 ring-blue-500/20">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>
+<span class="text-xs font-bold text-slate-500">13:00 - 14:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">stadium</span> Sports Mania
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 15.1k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 4.8k
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 3 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-slate-400"></div>
+<span class="text-xs font-bold text-slate-500">12:00 - 13:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">science</span> Nano Science
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 3.2k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 421
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 4 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+<span class="text-xs font-bold text-slate-500">11:00 - 12:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">movie</span> Cinema Classics
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 9.1k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 2.1k
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 5 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>
+<span class="text-xs font-bold text-slate-500">10:00 - 11:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">token</span> Crypto Trends
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 12.8k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 5.6k
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 6 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-slate-400"></div>
+<span class="text-xs font-bold text-slate-500">09:00 - 10:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">history_edu</span> Ancient History
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 2.1k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 180
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 7 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-green-500"></div>
+<span class="text-xs font-bold text-slate-500">08:00 - 09:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">landscape</span> Nature Shots
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 6.3k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 890
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 8 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>
+<span class="text-xs font-bold text-slate-500">07:00 - 08:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">robot_2</span> AI Innovations
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 19.4k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 7.2k
+                                </div>
+</div>
+</div>
+<!-- History Grid Item 9 -->
+<div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary/50 transition-all flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-slate-400"></div>
+<span class="text-xs font-bold text-slate-500">06:00 - 07:00</span>
+</div>
+<button class="text-slate-300 hover:text-red-500"><span class="material-symbols-outlined text-base">block</span></button>
+</div>
+<h5 class="font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-lg text-slate-400">kitchen</span> Gourmet Cooking
+                            </h5>
+<div class="flex items-center gap-4 text-xs text-slate-400">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">groups</span> 4.8k
+                                </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">chat_bubble</span> 910
+                                </div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Post-Session Feedback &amp; Social - Topic-Pulse</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --accent-like: #22c55e;
+            --accent-neutral: #64748b;
+            --accent-dislike: #ef4444;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .connection-btn-active[data-type="like"] {
+            @apply border-green-500 bg-green-50 text-green-700;
+        }
+        .connection-btn-active[data-type="like"] span {
+            font-variation-settings: 'FILL' 1;
+        }
+        .connection-btn-active[data-type="neutral"] {
+            @apply border-slate-400 bg-slate-50 text-slate-700;
+        }
+        .connection-btn-active[data-type="neutral"] span {
+            font-variation-settings: 'FILL' 1;
+        }
+        .connection-btn-active[data-type="dislike"] {
+            @apply border-red-500 bg-red-50 text-red-700;
+        }
+        .connection-btn-active[data-type="dislike"] span {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<header class="bg-white border-b border-slate-200 py-4 px-8 sticky top-0 z-50">
+<div class="max-w-7xl mx-auto flex justify-between items-center">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-[var(--primary)] rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-xl" style="font-variation-settings: 'FILL' 1">bolt</span>
+</div>
+<h1 class="text-xl font-bold text-slate-900 tracking-tight">Topic-Pulse</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex flex-col items-end mr-2">
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Session Status</span>
+<span class="text-xs font-semibold text-green-600">Completed #TP-8821</span>
+</div>
+<div class="h-10 w-10 rounded-full border-2 border-slate-100 overflow-hidden bg-slate-200">
+<img alt="Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1mCauOjU2LBBmKYJfY3Rzq-euJ6UM4ZhpikZZLDg9mJuHVRM2Ru4mRpBm-9_SzqNDjUin_ngg2u3x_eu95KqO8LcBBMPbH27zItRXfjPk7xcFOPq_yYWFCGoLtZZwVU3tezGx_w8qORWXNeaAqs2s-NixGK9gLGE53mE6_Bu9ii4wK-aDI3nTZFi_h2jhJep_f1v7kpIprNnYcnE2rrUZCqUAoiULWDyhoekooGHo4_mMhFEYb1PjBMhAvQLRnqB0Qgf58pBKqQ"/>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-grow max-w-7xl mx-auto w-full px-6 py-8">
+<div class="flex flex-col lg:flex-row gap-8">
+<div class="flex-grow lg:w-2/3">
+<div class="mb-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold mb-3">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+                        SESSION WRAP-UP
+                    </div>
+<h2 class="text-3xl font-bold text-slate-900 tracking-tight">Rate your partners</h2>
+<p class="text-slate-500 mt-2 text-lg">Your feedback helps the AI match you with compatible conversationalists.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+<div class="flex flex-col items-center mb-6">
+<div class="relative mb-4">
+<img alt="Partner" class="w-24 h-24 rounded-full object-cover ring-4 ring-slate-50 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDphfAkJT67JrYxqM5Yc65bpdR6FVf0gVSBGHmfPwi-fg_a_lMURnr0ekmEZkfTcYsrVniL9d3Ycc6KW0P7NtYOWmTIKMciapypLhx73fAdHdrKq6duMwOxjae_OTaE440crGRrYK1Vpm0PH8n8UJjrVM7ETwYNuEZ4yP-gjyiO8sXSb9OSX8_9GZPlqISTgtyELGCJWhH8mL76WIVsySZCZRZiNSR672l21-EKFiuvIyIDZHWRP513ClkPsKCKIdE3mPvl-7oPog"/>
+<span class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></span>
+</div>
+<h3 class="font-bold text-slate-900 text-lg">Elena M.</h3>
+<p class="text-sm font-medium text-slate-500">Madrid, Spain</p>
+</div>
+<div class="mt-auto space-y-6">
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] font-bold text-slate-400 mb-3 text-center">Connection Rating</p>
+<div class="flex justify-between gap-2">
+<button class="flex-1 py-3 rounded-xl border border-slate-100 flex flex-col items-center transition-all hover:bg-red-50 hover:border-red-200 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-red-500 mb-1">block</span>
+<span class="text-[10px] font-bold">Blacklist</span>
+</button>
+<button class="flex-1 py-3 rounded-xl border border-slate-100 flex flex-col items-center transition-all hover:bg-slate-50 hover:border-slate-300 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-slate-600 mb-1">sentiment_neutral</span>
+<span class="text-[10px] font-bold">Neutral</span>
+</button>
+<button class="flex-1 py-3 rounded-xl border-2 border-green-500 bg-green-50 text-green-700 flex flex-col items-center shadow-sm">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="text-[10px] font-bold">Add Buddy</span>
+</button>
+</div>
+</div>
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] font-bold text-slate-400 mb-3 text-center">Relative English Level</p>
+<div class="flex bg-slate-100 p-1 rounded-xl">
+<button class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white transition-all">Worse</button>
+<button class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">Same</button>
+<button class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white transition-all">Better</button>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+<div class="flex flex-col items-center mb-6">
+<div class="relative mb-4">
+<img alt="Partner" class="w-24 h-24 rounded-full object-cover ring-4 ring-slate-50 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVOJXpo8FOA-AUXlEJWdVgsWpjG_0mRMBzgp3SXaPMmCf6mWgjPojGaW96RDveuRyZaR1RL4CBsGktdV9LBOy7wgDcvet6B4p3UFsTngQ1rR8EfwGRFPso9P1HqQUFyi40-SJXGU81b9CMlK0yusIaJBjD_so0LB3aGH89EJ_W7emePBrRpCSM1SkEBJ9I4K8i-3UlxgbrLBpmr7wFyPxE3NxIvsaG7RjlZfSSoSvdnRpAc1ul7fUd9O8M86-wOyRK6TlTNhRy6w"/>
+<span class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></span>
+</div>
+<h3 class="font-bold text-slate-900 text-lg">Kenji S.</h3>
+<p class="text-sm font-medium text-slate-500">Tokyo, Japan</p>
+</div>
+<div class="mt-auto space-y-6">
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] font-bold text-slate-400 mb-3 text-center">Connection Rating</p>
+<div class="flex justify-between gap-2">
+<button class="flex-1 py-3 rounded-xl border border-slate-100 flex flex-col items-center transition-all hover:bg-red-50 hover:border-red-200 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-red-500 mb-1">block</span>
+<span class="text-[10px] font-bold">Blacklist</span>
+</button>
+<button class="flex-1 py-3 rounded-xl border-2 border-slate-400 bg-slate-50 text-slate-700 flex flex-col items-center shadow-sm">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">sentiment_neutral</span>
+<span class="text-[10px] font-bold">Neutral</span>
+</button>
+<button class="flex-1 py-3 rounded-xl border border-slate-100 flex flex-col items-center transition-all hover:bg-green-50 hover:border-green-200 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-green-600 mb-1">favorite</span>
+<span class="text-[10px] font-bold">Add Buddy</span>
+</button>
+</div>
+</div>
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] font-bold text-slate-400 mb-3 text-center">Relative English Level</p>
+<div class="flex bg-slate-100 p-1 rounded-xl">
+<button class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white transition-all">Worse</button>
+<button class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white transition-all">Same</button>
+<button class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">Better</button>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+<div class="flex flex-col items-center mb-6">
+<div class="relative mb-4">
+<img alt="Partner" class="w-24 h-24 rounded-full object-cover ring-4 ring-slate-50 shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDit-lwO8yzpfCLh1M-F_rA4WpojZuDOTDZnccbUBhPj6e4jgAMVpumn-Jbyd2zVRi7uM_r0reTsEEIiX3D50Q_xGzExSjhLydc6lqAE-KIwssqgdCfDK3H4qR5EhprdqD6FWSeILHJf8uTPTrH8oxvqWgS3QkkDTrV6ow7hVMa2CVAziX4r-n45Pp2BlEMwP83JsgwcVtXygIiHIr522ajrLxYjurIGjIgxbDquoOtSEQtnuWAsOf4bKh1Uc-y2cRMMWkIYVX0w"/>
+<span class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></span>
+</div>
+<h3 class="font-bold text-slate-900 text-lg">Marcus T.</h3>
+<p class="text-sm font-medium text-slate-500">Berlin, Germany</p>
+</div>
+<div class="mt-auto space-y-6">
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] font-bold text-slate-400 mb-3 text-center">Connection Rating</p>
+<div class="flex justify-between gap-2">
+<button class="flex-1 py-3 rounded-xl border border-slate-100 flex flex-col items-center transition-all hover:bg-red-50 hover:border-red-200 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-red-500 mb-1">block</span>
+<span class="text-[10px] font-bold">Blacklist</span>
+</button>
+<button class="flex-1 py-3 rounded-xl border border-slate-100 flex flex-col items-center transition-all hover:bg-slate-50 hover:border-slate-300 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-slate-600 mb-1">sentiment_neutral</span>
+<span class="text-[10px] font-bold">Neutral</span>
+</button>
+<button class="flex-1 py-3 rounded-xl border border-slate-100 flex flex-col items-center transition-all hover:bg-green-50 hover:border-green-200 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-green-600 mb-1">favorite</span>
+<span class="text-[10px] font-bold">Add Buddy</span>
+</button>
+</div>
+</div>
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] font-bold text-slate-400 mb-3 text-center">Relative English Level</p>
+<div class="flex bg-slate-100 p-1 rounded-xl">
+<button class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white transition-all">Worse</button>
+<button class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">Same</button>
+<button class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:bg-white transition-all">Better</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:w-1/3 space-y-6">
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm ring-1 ring-slate-100">
+<div class="flex items-center justify-between mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-[var(--primary)]" style="font-variation-settings: 'FILL' 1">auto_awesome</span>
+</div>
+<h2 class="text-xl font-bold text-slate-900">AI Insights</h2>
+</div>
+<span class="text-[10px] font-bold text-indigo-500 bg-indigo-50 px-2 py-1 rounded-md uppercase tracking-wider">Session Recap</span>
+</div>
+<div class="space-y-8">
+<div>
+<h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Discussion Summary</h3>
+<div class="relative">
+<span class="material-symbols-outlined absolute -top-3 -left-2 text-indigo-100 text-4xl select-none">format_quote</span>
+<p class="text-slate-700 text-sm leading-relaxed relative z-10 pl-2">
+                                    The group explored the ethical implications of AI-generated voices in anime, focusing on artist rights versus creative freedom. Elena provided deep cultural context from Spain while Marcus offered a technical perspective on licensing.
+                                </p>
+</div>
+</div>
+<div>
+<h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Key Vocabulary Learned</h3>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-lg border border-indigo-100 flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Nuance
+                                </span>
+<span class="px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-lg border border-indigo-100 flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Intellectual Property
+                                </span>
+<span class="px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-lg border border-indigo-100 flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Skepticism
+                                </span>
+<span class="px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-lg border border-indigo-100 flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>Synthesis
+                                </span>
+</div>
+</div>
+<div>
+<h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Recommended Next Steps</h3>
+<div class="space-y-3">
+<div class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer transition-colors group">
+<div class="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-500 transition-colors">
+<span class="material-symbols-outlined">history_edu</span>
+</div>
+<div>
+<p class="text-xs font-bold text-slate-800">Advanced Ethics Idioms</p>
+<p class="text-[10px] text-slate-500">Perfect for your next 'Technology' pulse.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Speaking Time</p>
+<span class="material-symbols-outlined text-slate-300 text-lg">mic</span>
+</div>
+<p class="text-3xl font-bold text-slate-900">7:42</p>
+<p class="text-[10px] text-green-600 font-bold mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_up</span> +12% vs average
+                        </p>
+</div>
+<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+<div class="flex justify-between items-start mb-2">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Fluency Score</p>
+<span class="material-symbols-outlined text-slate-300 text-lg">equalizer</span>
+</div>
+<p class="text-3xl font-bold text-slate-900">8.4</p>
+<p class="text-[10px] text-indigo-600 font-bold mt-1">Top 5% of users today</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer class="sticky bottom-0 bg-white border-t border-slate-200 p-6 flex justify-center items-center shadow-[0_-10px_30px_rgba(0,0,0,0.04)] z-50">
+<div class="max-w-7xl w-full flex justify-between items-center px-4">
+<button class="text-slate-500 hover:text-slate-800 font-bold text-sm flex items-center gap-2 group transition-colors">
+<span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">logout</span>
+                Exit to Dashboard
+            </button>
+<div class="flex items-center gap-8">
+<div class="hidden sm:block text-right">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">Next Live Pulse</p>
+<div class="flex items-center gap-2 justify-end">
+<span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+<p class="text-sm font-bold text-slate-900">Modern Architecture in 4:12</p>
+</div>
+</div>
+<button class="bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white px-10 py-4 rounded-2xl font-bold text-lg shadow-xl shadow-indigo-100 flex items-center gap-3 transition-all hover:scale-[1.02] active:scale-95">
+                    Find Next Pulse
+                    <span class="material-symbols-outlined font-bold">arrow_forward</span>
+</button>
+</div>
+</div>
+</footer>
+
+</body></html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>User Profile &amp; Interest Settings - Topic-Pulse</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #e0e7ff;
+            --secondary: #0f172a;
+            --accent: #10b981;
+            --surface: #f8fafc;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--surface);
+            color: var(--secondary);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .interest-tag-active {
+            @apply bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-200;
+        }
+        .interest-tag-temp {
+            @apply bg-emerald-50 text-emerald-700 border-emerald-200 border-dashed border-2;
+        }
+        .tab-active {
+            @apply border-indigo-600 text-indigo-600 border-b-2 font-bold;
+        }
+        .card-shadow {
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+<nav class="bg-white border-b border-[var(--border)] sticky top-0 z-50">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-16 items-center">
+<div class="flex items-center gap-3">
+<div class="bg-indigo-600 p-2 rounded-xl">
+<span class="material-symbols-outlined text-white text-xl">waves</span>
+</div>
+<span class="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-indigo-400">Topic-Pulse</span>
+</div>
+<div class="flex items-center gap-8">
+<button class="text-slate-500 hover:text-indigo-600 flex items-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-xl">explore</span>
+<span class="text-sm font-semibold">Explore</span>
+</button>
+<button class="text-indigo-600 font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-xl">account_circle</span>
+<span class="text-sm">Profile</span>
+</button>
+<div class="h-6 w-[1px] bg-slate-200"></div>
+<div class="flex items-center gap-3">
+<div class="text-right hidden sm:block">
+<p class="text-xs font-bold leading-none">Alex Rivers</p>
+<p class="text-[10px] text-slate-400">LVL 42</p>
+</div>
+<img alt="User" class="w-9 h-9 rounded-full ring-2 ring-indigo-50" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUVBMuiCeJcORm3EM39Mi5JtakG2QnpOIebNpCpRYDvpxti7peoue6_QzRS-T3b9C2OmAZigbZmCfyn-4at0rXcoxyjUBC72Q8jdx-xflzdf_3dEKnRmmzzUE-FftIv1c2aZhyUMk3eyXkDeb5WCVwd47yQJLpoQWYEQuueHRwI2TB-HbOQcnSx-FNIx0SWyq2MKRnwLySNcotDzSALWFlzFcjOz5FW-qqnSXYb14Jdfev6u0LhKgrIquHR2K1Q14iX7sJFy2Wyg"/>
+</div>
+</div>
+</div>
+</div>
+</nav>
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<div class="lg:col-span-4 space-y-6">
+<div class="bg-white rounded-2xl border border-[var(--border)] p-8 card-shadow">
+<div class="flex flex-col items-center text-center">
+<div class="relative group">
+<img alt="Alex Rivers" class="w-28 h-28 rounded-3xl object-cover shadow-xl transition-transform group-hover:scale-[1.02]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb30Kjw-d7vCuVjgXWUr_eoYTFygTpCHxPuLjQn5N2sDYcYYk-BOf33JS1R5vShWC2BaxPNVoS5qnA1pnCLgtfyDW9tpCa9fpTMBwI12H2gD79kuJdFU2RNwS2ltJosGagtztEux92P7IN1quLYJ-N8fiDmw1D3FG3GQ83IqUE4gbi-qKopAVF_w9Uz3A6uvCOL2n7o5JKxzVcX4rqUCv5-xm94W-0XnYq180fp6CACIs0JbJTZbRVMNKbp7CiHiKTHXRn2e6LrA"/>
+<div class="absolute -bottom-2 -right-2 bg-indigo-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg border-4 border-white shadow-lg">
+                                LVL 42
+                            </div>
+</div>
+<h2 class="mt-6 text-2xl font-black tracking-tight text-slate-900">Alex Rivers</h2>
+<div class="flex items-center gap-2 text-slate-500 text-sm mt-1">
+<span class="material-symbols-outlined text-base">location_on</span>
+<span>London, UK</span>
+</div>
+<div class="mt-8 bg-indigo-50/50 border border-indigo-100 rounded-2xl p-4 w-full">
+<div class="flex items-center justify-between mb-3">
+<span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest">CEFR Proficiency</span>
+<div class="flex items-center gap-1 text-[10px] font-bold text-indigo-400 bg-white px-2 py-0.5 rounded-full border border-indigo-100">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+                                    Verified
+                                </div>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-indigo-600 text-white text-xl font-black w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-200">B2</div>
+<div class="text-left">
+<div class="text-base font-black text-indigo-950 leading-tight">Upper Intermediate</div>
+<div class="text-xs font-medium text-indigo-600/80 mt-1 italic">Based on 12 Peer Reviews</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8 pt-8 border-t border-slate-100 space-y-5">
+<div class="flex justify-between items-center">
+<span class="text-sm font-medium text-slate-500">Sessions Hosted</span>
+<span class="font-black text-slate-900">24</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm font-medium text-slate-500">Avg. Speaking Time</span>
+<span class="font-black text-slate-900">12m 40s</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm font-medium text-slate-500">Positive Feedback</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span class="text-emerald-600 font-black">98%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white rounded-2xl border border-[var(--border)] overflow-hidden card-shadow">
+<div class="p-5 bg-slate-50 border-b border-[var(--border)] flex justify-between items-center">
+<h3 class="font-bold text-sm flex items-center gap-2.5 text-slate-700">
+<span class="material-symbols-outlined text-slate-400 text-lg">block</span>
+                            Safety &amp; Blocks
+                        </h3>
+<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md font-black">3 RESTRICTED</span>
+</div>
+<div class="p-5">
+<p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            You won't be matched with users you've marked as "Not Liked". This maintains your safe conversation environment.
+                        </p>
+<button class="w-full text-xs font-bold py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all">
+                            Manage Restricted List
+                        </button>
+</div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<div class="flex border-b border-[var(--border)] mb-10 overflow-x-auto scrollbar-hide">
+<button class="pb-4 px-2 text-sm whitespace-nowrap tab-active flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">auto_awesome_motion</span>
+                        Interests &amp; Topics
+                    </button>
+<button class="pb-4 px-6 text-sm whitespace-nowrap font-semibold text-slate-400 hover:text-indigo-600 transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">group</span>
+                        Buddy List
+                    </button>
+<button class="pb-4 px-6 text-sm whitespace-nowrap font-semibold text-slate-400 hover:text-indigo-600 transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">history</span>
+                        Session History
+                    </button>
+<button class="pb-4 px-6 text-sm whitespace-nowrap font-semibold text-slate-400 hover:text-indigo-600 transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">settings</span>
+                        Account
+                    </button>
+</div>
+<div class="space-y-10">
+<section>
+<div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6">
+<div>
+<h3 class="text-2xl font-black text-slate-900 tracking-tight">Personal Interest Cloud</h3>
+<p class="text-sm text-slate-500 mt-1">Our AI uses these to mix custom "Mission Cards" for your conversations.</p>
+</div>
+<div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg">
+<div class="w-24 bg-slate-200 h-1.5 rounded-full overflow-hidden">
+<div class="bg-indigo-500 h-full w-[53%]"></div>
+</div>
+<span class="text-[11px] font-bold text-slate-500">8 / 15 Tags</span>
+</div>
+</div>
+<div class="bg-white p-8 rounded-3xl border border-[var(--border)] card-shadow space-y-8">
+<div>
+<div class="flex items-center gap-2 mb-4">
+<label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Permanent Interests</label>
+<div class="h-[1px] flex-1 bg-slate-100"></div>
+</div>
+<div class="flex flex-wrap gap-3">
+<button class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:border-indigo-600 hover:text-indigo-600 hover:bg-indigo-50/30 transition-all">Technology</button>
+<button class="px-5 py-2.5 rounded-xl interest-tag-active text-sm font-bold flex items-center gap-2">
+                                        Coding <span class="material-symbols-outlined text-xs">check</span>
+</button>
+<button class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:border-indigo-600 hover:text-indigo-600 transition-all">Gaming</button>
+<button class="px-5 py-2.5 rounded-xl interest-tag-active text-sm font-bold flex items-center gap-2">
+                                        Travel <span class="material-symbols-outlined text-xs">check</span>
+</button>
+<button class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:border-indigo-600 hover:text-indigo-600 transition-all">Art &amp; Design</button>
+<button class="px-5 py-2.5 rounded-xl interest-tag-active text-sm font-bold flex items-center gap-2">
+                                        Startups <span class="material-symbols-outlined text-xs">check</span>
+</button>
+<button class="px-5 py-2.5 rounded-xl interest-tag-active text-sm font-bold flex items-center gap-2">
+                                        Movies <span class="material-symbols-outlined text-xs">check</span>
+</button>
+<button class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:border-indigo-600 hover:text-indigo-600 transition-all">Cooking</button>
+<button class="px-5 py-2.5 rounded-xl border-2 border-dashed border-indigo-200 text-indigo-600 text-sm font-bold flex items-center gap-2 hover:bg-indigo-50 transition-colors">
+<span class="material-symbols-outlined text-lg">add</span>
+                                        Add Permanent
+                                    </button>
+</div>
+</div>
+<div class="pt-8 border-t border-slate-50">
+<div class="flex items-center gap-3 mb-5">
+<label class="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em]">Temporary Boosts</label>
+<span class="bg-emerald-500 text-white text-[9px] px-2 py-0.5 rounded-full font-black flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[12px] fill-1">bolt</span>
+                                        ACTIVE FOR NEXT MISSION
+                                    </span>
+</div>
+<div class="flex flex-wrap gap-3">
+<div class="interest-tag-temp px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3">
+<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+<span>AI Ethics</span>
+<button class="material-symbols-outlined text-lg text-emerald-300 hover:text-emerald-700 transition-colors">cancel</button>
+</div>
+<div class="interest-tag-temp px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3">
+<span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+<span>Cyberpunk 2077</span>
+<button class="material-symbols-outlined text-lg text-emerald-300 hover:text-emerald-700 transition-colors">cancel</button>
+</div>
+<button class="px-5 py-2.5 rounded-xl border-2 border-dashed border-emerald-300 text-emerald-600 text-sm font-bold flex items-center gap-2 bg-emerald-50/50 hover:bg-emerald-50 transition-colors">
+<span class="material-symbols-outlined text-lg">rocket_launch</span>
+                                        Boost New Topic
+                                    </button>
+</div>
+<div class="mt-6 p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-start gap-3">
+<span class="material-symbols-outlined text-indigo-500 mt-0.5">info</span>
+<p class="text-xs text-slate-500 leading-relaxed font-medium">
+                                        AI will temporarily prioritize combining <span class="text-indigo-600 font-bold">"AI Ethics"</span> and <span class="text-indigo-600 font-bold">"Cyberpunk 2077"</span> with your Permanent Interests in the upcoming 15-minute conversation cycle.
+                                    </p>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+<h3 class="text-2xl font-black text-slate-900 tracking-tight">Buddy List</h3>
+<div class="flex gap-3">
+<div class="relative group">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-lg group-focus-within:text-indigo-500 transition-colors">search</span>
+<input class="pl-10 pr-4 py-2 text-sm rounded-xl border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 w-full sm:w-64 bg-white transition-all shadow-sm" placeholder="Search buddies..." type="text"/>
+</div>
+<button class="bg-indigo-600 text-white p-2 rounded-xl hover:bg-indigo-700 transition-colors flex items-center justify-center shadow-lg shadow-indigo-100">
+<span class="material-symbols-outlined">person_add</span>
+</button>
+</div>
+</div>
+<div class="bg-white rounded-3xl border border-[var(--border)] overflow-hidden card-shadow">
+<div class="divide-y divide-slate-50">
+<div class="p-5 flex items-center justify-between hover:bg-indigo-50/30 transition-all group">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img alt="Buddy" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-white shadow-md" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBHKdNn_aLz0V59lF3dfdq7spv1kvIFZRBlea7xC5sUoW2MCjYKdZIac0VYVN4Y2vbs9TVszpG-9WpGe82CjfbmjNZVnk_LBUlb5U7eRD2ALammO7vjitLafvIfP1GwA-6sIxFIJ3kHGvn--tPy6ZHcQBXEZ89rsCJG-U6wdDh1cdWIwKadgo9MofRulb3ysmY_U3tLBiSj4Y2jydip4KKW4KnRr3r-S8LYhr2n_pGBr0J4tBTLYA6fz4cGw62c1Qv3Z4x93WbAQ"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full"></div>
+</div>
+<div>
+<h4 class="text-sm font-black text-slate-900">Elena Vance</h4>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-[9px] px-1.5 py-0.5 bg-slate-100 rounded-md text-slate-600 font-black tracking-tight uppercase">C1 Native</span>
+<span class="text-[11px] text-slate-400 font-medium">Last active 2d ago</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2.5 text-indigo-600 hover:bg-white rounded-xl shadow-sm transition-all" title="Invite to Private Room">
+<span class="material-symbols-outlined">video_call</span>
+</button>
+<button class="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-white rounded-xl transition-all">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+<div class="p-5 flex items-center justify-between hover:bg-indigo-50/30 transition-all group">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img alt="Buddy" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-white shadow-md" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_nZcAuCGBE2YC3ZNPWloCpTTWzpbeZDsd0y2CiekIzg_zfHiSam_Eb2tvB6wywIS3AY1x0TfwwEPf0OcXXtpuhhP3teYiFPiNd--3bokNJboFQvRL8f0fnjL88HdBjGHrxrkvssIzgNDXgLUiFa1VLCCPb7swqYu_zzAvzctL_V2--pQ8zfEMHF0LdC9Ijjl5CgF-DEcD6_TXXHzPsEFIUQ0lvoMr0RRg14cLQHtkwLcU-7fNANZRNQUxHlfqHMEXYZgr7icQFw"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-slate-300 border-2 border-white rounded-full"></div>
+</div>
+<div>
+<h4 class="text-sm font-black text-slate-900">Marcus Chen</h4>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-[9px] px-1.5 py-0.5 bg-slate-100 rounded-md text-slate-600 font-black tracking-tight uppercase">B2 Upper</span>
+<span class="text-[11px] text-slate-400 font-medium italic">Offline</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2.5 text-slate-300 cursor-not-allowed">
+<span class="material-symbols-outlined">video_call</span>
+</button>
+<button class="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-white rounded-xl transition-all">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+<div class="p-5 flex items-center justify-between hover:bg-indigo-50/30 transition-all group">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img alt="Buddy" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-white shadow-md" src="https://lh3.googleusercontent.com/aida-public/AB6AXuClqalumw81A1Ckc5gx8bsbKaPOb64PIEiAT_PJEdcfy9aNzY3YCVeY70wUPyBKz6bzoI86Tcw07qNH0yW19eb10APbfXmhadEDz1BSN74fj5EYpSIeFPalddMcB6zYq8G7fcpjZU5f-LQOEaDtLC9Cyy4zDfTN82EpHL5tL38m7YAJU1JzIl6ib9t2dMUme3uujyJ7owD3dddMuMkglVnPOVevTO6tXLQClB1sJIe58UzuA9oZtVxlRY1QLF94dc1W2WHhKduZUQ"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full ring-2 ring-emerald-100"></div>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="text-sm font-black text-slate-900">Sophie Weber</h4>
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+</div>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="text-[9px] px-1.5 py-0.5 bg-slate-100 rounded-md text-slate-600 font-black tracking-tight uppercase">A2 Basic</span>
+<span class="text-[11px] text-emerald-600 font-bold">In a Session</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2.5 text-indigo-600 hover:bg-white rounded-xl shadow-sm transition-all" title="Notify me when free">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-white rounded-xl transition-all">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+<button class="w-full py-4 bg-slate-50 text-slate-500 text-xs font-black uppercase tracking-widest hover:bg-slate-100 hover:text-indigo-600 transition-all border-t border-[var(--border)]">
+                                View All 14 Buddies
+                            </button>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+<div class="fixed bottom-8 right-8 z-[60]">
+<div class="bg-indigo-600 text-white rounded-3xl shadow-2xl shadow-indigo-200 p-6 w-80 border-4 border-white/20 backdrop-blur-sm">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-indigo-200 fill-1">auto_awesome</span>
+<span class="bg-white/10 text-white text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-tighter">AI Prediction</span>
+</div>
+<button class="text-white/50 hover:text-white"><span class="material-symbols-outlined text-sm">close</span></button>
+</div>
+<p class="text-base font-black leading-tight mb-2 text-white">"Technology" event starts in 4 minutes.</p>
+<p class="text-xs text-indigo-100/90 leading-relaxed font-medium">
+                We've combined <span class="text-white font-black italic underline decoration-indigo-400">Coding</span> and <span class="text-white font-black italic underline decoration-indigo-400">AI Ethics</span> for your next topic card.
+            </p>
+<button class="w-full mt-6 bg-white text-indigo-600 py-3 rounded-2xl font-black text-sm hover:bg-indigo-50 shadow-lg transition-all flex items-center justify-center gap-2 group">
+                Join Event Queue 
+                <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+</div>
+
+</body></html>

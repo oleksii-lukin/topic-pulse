@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Topic-Pulse | Onboarding Step 2</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4f46e5",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "3xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+<div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<!-- Top Navigation -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-4 md:px-10 py-3 bg-white dark:bg-slate-900/50 backdrop-blur-sm sticky top-0 z-50">
+<div class="flex items-center gap-4">
+<div class="text-primary size-8 flex items-center justify-center"><span class="material-symbols-outlined text-3xl">waves</span></div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-[-0.015em]">Topic-Pulse</h2>
+</div>
+<button class="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+</header>
+<main class="flex flex-1 justify-center py-8">
+<div class="layout-content-container flex flex-col max-w-[1024px] flex-1 px-4 md:px-10">
+<!-- Progress Bar -->
+<div class="flex flex-col gap-3 mb-8">
+<div class="flex gap-6 justify-between items-end">
+<p class="text-slate-900 dark:text-slate-100 text-base font-semibold leading-normal">Step 2 of 2: Personalize Your Experience</p>
+<p class="text-primary text-sm font-bold leading-normal">100%</p>
+</div>
+<div class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+<div class="h-full rounded-full bg-primary" style="width: 100%;"></div>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-normal">Almost there! Just a few more details.</p>
+</div>
+<!-- Section 1: Interest Selection -->
+<section class="mb-12">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+<h2 class="text-slate-900 dark:text-slate-100 text-2xl font-bold leading-tight tracking-[-0.015em]">Select Interests</h2>
+<div class="w-full md:w-80">
+<label class="flex flex-col w-full">
+<div class="flex w-full items-stretch rounded-xl h-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus-within:border-primary transition-colors">
+<div class="text-slate-400 dark:text-slate-500 flex items-center justify-center pl-4">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="w-full bg-transparent border-none focus:ring-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-4 text-base" placeholder="Search interests..."/>
+</div>
+</label>
+</div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+<!-- Coding -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-primary dark:hover:border-primary transition-all hover:shadow-lg">
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">code</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">Coding</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Tech &amp; Dev</p>
+</div>
+</div>
+<!-- Travel -->
+<!-- Travel (Selected) -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-2xl border-2 border-primary bg-indigo-50/50 p-5 transition-all shadow-md relative">
+<div class="absolute top-3 right-3 text-primary">
+<span class="material-symbols-outlined text-xl font-bold">check_circle</span>
+</div>
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">public</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">Travel</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Explore world</p>
+</div>
+</div>
+<!-- AI Ethics -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-primary dark:hover:border-primary transition-all hover:shadow-lg">
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">memory</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">AI Ethics</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Future tech</p>
+</div>
+</div>
+<!-- Music -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-primary dark:hover:border-primary transition-all hover:shadow-lg">
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">music_note</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">Music</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Theory &amp; Play</p>
+</div>
+</div>
+<!-- Cooking -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-primary dark:hover:border-primary transition-all hover:shadow-lg">
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">restaurant</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">Cooking</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Global Cuisines</p>
+</div>
+</div>
+<!-- Gaming -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-primary dark:hover:border-primary transition-all hover:shadow-lg">
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">sports_esports</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">Gaming</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">E-sports &amp; Culture</p>
+</div>
+</div>
+<!-- Literature -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-primary dark:hover:border-primary transition-all hover:shadow-lg">
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">menu_book</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">Literature</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Classic &amp; Modern</p>
+</div>
+</div>
+<!-- Psychology -->
+<div class="group cursor-pointer flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-primary dark:hover:border-primary transition-all hover:shadow-lg">
+<div class="text-primary">
+<span class="material-symbols-outlined text-3xl">psychology</span>
+</div>
+<div>
+<h3 class="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight">Psychology</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm">Human behavior</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Weekly Schedule -->
+<section class="mb-12">
+<div class="mb-6">
+<h2 class="text-slate-900 dark:text-slate-100 text-2xl font-bold leading-tight tracking-[-0.015em]">Weekly Availability</h2>
+<p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Select the times you are free for language sessions. Click headers to select entire columns/rows.</p>
+</div>
+<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+<table class="w-full border-collapse">
+<thead>
+<tr>
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50"></th>
+<!-- MON -->
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 min-w-[100px] group cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+<div class="flex flex-col items-center gap-1">
+<div class="w-5 h-5 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors mb-1">
+<span class="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">MON</span>
+</div>
+</th>
+<!-- TUE -->
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 min-w-[100px] group cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+<div class="flex flex-col items-center gap-1">
+<div class="w-5 h-5 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors mb-1">
+<span class="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">TUE</span>
+</div>
+</th>
+<!-- WED -->
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 min-w-[100px] group cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+<div class="flex flex-col items-center gap-1">
+<div class="w-5 h-5 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors mb-1">
+<span class="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">WED</span>
+</div>
+</th>
+<!-- THU -->
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 min-w-[100px] group cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+<div class="flex flex-col items-center gap-1">
+<div class="w-5 h-5 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors mb-1">
+<span class="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">THU</span>
+</div>
+</th>
+<!-- FRI -->
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 min-w-[100px] group cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+<div class="flex flex-col items-center gap-1">
+<div class="w-5 h-5 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors mb-1">
+<span class="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">FRI</span>
+</div>
+</th>
+<!-- SAT -->
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 min-w-[100px] group cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+<div class="flex flex-col items-center gap-1">
+<div class="w-5 h-5 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors mb-1">
+<span class="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">SAT</span>
+</div>
+</th>
+<!-- SUN -->
+<th class="p-4 border-b border-slate-200 dark:border-slate-800 min-w-[100px] group cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+<div class="flex flex-col items-center gap-1">
+<div class="w-5 h-5 rounded border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors mb-1">
+<span class="material-symbols-outlined text-primary text-[14px] opacity-0 group-hover:opacity-100">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">SUN</span>
+</div>
+</th>
+</tr>
+</thead>
+<tbody>
+<!-- Morning Row -->
+<tr class="border-b border-slate-100 dark:border-slate-800 last:border-none">
+<td class="p-4 bg-slate-50 dark:bg-slate-800/50 border-r border-slate-200 dark:border-slate-800 group cursor-pointer hover:bg-primary/10 transition-colors"><div class="flex items-center justify-between w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400 text-lg group-hover:text-primary transition-colors">wb_sunny</span>
+<span class="text-sm font-bold text-slate-600 dark:text-slate-300">Morning</span>
+</div>
+<div class="w-4 h-4 rounded-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary text-[12px] opacity-0 group-hover:opacity-100">wb_sunny</span>
+</div>
+</div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+</tr>
+<!-- Afternoon Row -->
+<tr class="border-b border-slate-100 dark:border-slate-800 last:border-none">
+<td class="p-4 bg-slate-50 dark:bg-slate-800/50 border-r border-slate-200 dark:border-slate-800 group cursor-pointer hover:bg-primary/10 transition-colors"><div class="flex items-center justify-between w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400 text-lg group-hover:text-primary transition-colors">light_mode</span>
+<span class="text-sm font-bold text-slate-600 dark:text-slate-300">Afternoon</span>
+</div>
+<div class="w-4 h-4 rounded-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary text-[12px] opacity-0 group-hover:opacity-100">light_mode</span>
+</div>
+</div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+</tr>
+<!-- Evening Row -->
+<tr class="border-b border-slate-100 dark:border-slate-800 last:border-none">
+<td class="p-4 bg-slate-50 dark:bg-slate-800/50 border-r border-slate-200 dark:border-slate-800 group cursor-pointer hover:bg-primary/10 transition-colors"><div class="flex items-center justify-between w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400 text-lg group-hover:text-primary transition-colors">nights_stay</span>
+<span class="text-sm font-bold text-slate-600 dark:text-slate-300">Evening</span>
+</div>
+<div class="w-4 h-4 rounded-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary text-[12px] opacity-0 group-hover:opacity-100">nights_stay</span>
+</div>
+</div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+</tr>
+<!-- Late Night Row -->
+<tr class="border-b border-slate-100 dark:border-slate-800 last:border-none">
+<td class="p-4 bg-slate-50 dark:bg-slate-800/50 border-r border-slate-200 dark:border-slate-800 group cursor-pointer hover:bg-primary/10 transition-colors"><div class="flex items-center justify-between w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400 text-lg group-hover:text-primary transition-colors">bedtime</span>
+<span class="text-sm font-bold text-slate-600 dark:text-slate-300">Late Night</span>
+</div>
+<div class="w-4 h-4 rounded-sm border border-slate-300 dark:border-slate-600 flex items-center justify-center bg-white dark:bg-slate-800 group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary text-[12px] opacity-0 group-hover:opacity-100">bedtime</span>
+</div>
+</div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg cursor-pointer border-2 hover:bg-primary/40 transition-all flex items-center justify-center bg-indigo-50 border-primary/60"><span class="material-symbols-outlined text-primary text-sm font-bold">check</span></div></td>
+<td class="p-2"><div class="h-10 w-full rounded-lg bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-primary/10 transition-all"></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Footer Navigation -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-slate-200 dark:border-slate-800">
+<button class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+                        Go Back
+                    </button>
+<button class="w-full sm:w-auto flex items-center justify-center gap-2 px-10 py-4 rounded-2xl bg-primary text-white font-black shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all">
+                        Finish Setup
+                        <span class="material-symbols-outlined">check</span>
+</button>
+</div>
+</div>
+</main>
+<footer class="py-10 text-center text-slate-400 dark:text-slate-600 text-sm">
+<p>© 2024 Topic-Pulse Language Club. All rights reserved.</p>
+</footer>
+</div>
+</div>
+</body></html>

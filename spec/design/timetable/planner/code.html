@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Topic-Pulse | Session Timetable</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style type="text/tailwindcss">
+        :root {
+            --bg-main: #F8FAFC;
+            --sidebar-bg: #FFFFFF;
+            --primary: #3B82F6;
+            --accent: #10B981;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+        }
+        .sidebar-item {
+            @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer text-[#64748B] hover:bg-blue-50 hover:text-[#3B82F6];
+        }
+        .sidebar-item.active {
+            @apply bg-blue-50 text-[#3B82F6] font-semibold;
+        }
+        .date-tab {
+            @apply px-6 py-3 text-sm font-semibold rounded-xl transition-all cursor-pointer border border-transparent;
+        }
+        .date-tab.active {
+            @apply bg-white text-blue-600 shadow-sm border-slate-200;
+        }
+        .date-tab.inactive {
+            @apply text-slate-500 hover:bg-slate-100;
+        }
+        .cefr-tag {
+            @apply text-[10px] font-bold px-1.5 py-0.5 rounded-md border;
+        }
+        .cefr-b2 { @apply bg-blue-50 text-blue-600 border-blue-200; }
+        .cefr-c1 { @apply bg-purple-50 text-purple-600 border-purple-200; }
+        .modifier-card {
+            @apply flex items-center gap-4 p-3 rounded-xl bg-white border border-slate-100 shadow-sm transition-all duration-200 hover:border-blue-200 hover:shadow-md cursor-default min-w-[320px] shrink-0 relative;
+        }
+        .modifier-card.blocked {
+            @apply opacity-50 grayscale bg-slate-50 border-slate-200 shadow-none;
+        }
+        .modifier-icon-wrapper {
+            @apply w-12 h-12 flex items-center justify-center rounded-xl bg-blue-50 text-blue-500 shrink-0;
+        }
+        .modifier-title {
+            @apply text-sm font-bold text-slate-800 leading-tight block pr-12;
+        }
+        .modifier-desc {
+            @apply text-xs text-slate-500 leading-normal line-clamp-2;
+        }
+        .toggle-segmented {
+            @apply absolute top-3 right-3 flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 z-10;
+        }
+        .toggle-btn {
+            @apply w-7 h-7 flex items-center justify-center rounded-md transition-all;
+        }
+        .toggle-btn.active {
+            @apply bg-white shadow-sm text-blue-600;
+        }
+        .toggle-btn.inactive {
+            @apply text-slate-400 hover:text-slate-600;
+        }
+        .toggle-btn.blocked-active {
+            @apply bg-slate-600 text-white;
+        }
+        .history-grid-card {
+            @apply flex flex-col gap-2 p-3 rounded-xl bg-white border border-slate-100 transition-all hover:bg-slate-50 relative;
+        }
+        .history-grid-card.blocked {
+            @apply opacity-40 grayscale;
+        }
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+<aside class="w-64 bg-white border-r border-slate-200 flex flex-col fixed h-full z-10">
+<div class="p-6">
+<div class="flex items-center gap-2 mb-8">
+<div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-white">bolt</span>
+</div>
+<h1 class="text-xl font-bold tracking-tight">Topic-Pulse</h1>
+</div>
+<nav class="space-y-2">
+<div class="sidebar-item"><span class="material-symbols-outlined">dashboard</span><span>Home</span></div>
+<div class="sidebar-item active"><span class="material-symbols-outlined">calendar_month</span><span>Timetable</span></div>
+<div class="sidebar-item"><span class="material-symbols-outlined">interests</span><span>My Interests</span></div>
+<div class="sidebar-item"><span class="material-symbols-outlined">group</span><span>Buddies</span></div>
+<div class="sidebar-item"><span class="material-symbols-outlined">history</span><span>History</span></div>
+</nav>
+</div>
+<div class="mt-auto p-6 border-t border-slate-100">
+<div class="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-50 cursor-pointer">
+<img alt="User Profile" class="w-10 h-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4iwi4zcYKm9QMlLb18hDa4jnOWkQZGiMkyH9Am18fA8U1B43eD-HYx1iQG-XsLhA4Hm5HnabFGbEdgCMbukucgUUjVx74UlMJqMK1BSWYQ_gHyL0lFt8HaIl3GOWFK-oCwdUmiQBv2K7VR5_lsP_8H3rmiacjKBywUw0QUQ18AjBq_QltwArfif8lh8YXEeHHvBfHk_V_GWnWAigZ-bqSAvWzE9P1bW2UE35RkdamxdGj3Jt9g6No-eKvdcq-ykMOZGJZQ7wXEQ"/>
+<div class="overflow-hidden">
+<p class="text-sm font-semibold truncate">Alex Chen</p>
+<p class="text-xs text-slate-500 truncate">Advanced B2</p>
+</div>
+</div>
+</div>
+</aside>
+<main class="flex-1 ml-64 p-8">
+<header class="flex justify-between items-center mb-8">
+<div>
+<h2 class="text-2xl font-bold">Topic-Pulse Timetable</h2>
+<p class="text-slate-500">Plan your speaking sessions for the week ahead.</p>
+</div>
+<div class="bg-blue-50 text-blue-700 px-4 py-2 rounded-lg text-sm font-semibold border border-blue-100 flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">schedule</span>
+            Timezone: UTC+8
+        </div>
+</header>
+<section class="mb-8 overflow-x-auto">
+<div class="flex gap-2 p-1.5 bg-slate-100/50 rounded-2xl w-fit">
+<div class="date-tab active">
+<p class="text-[10px] uppercase tracking-wider opacity-60">Today</p>
+<p>Mar 04, Wed</p>
+</div>
+<div class="date-tab inactive">
+<p class="text-[10px] uppercase tracking-wider opacity-60">Tomorrow</p>
+<p>Mar 05, Thu</p>
+</div>
+<div class="date-tab inactive">
+<p class="text-[10px] uppercase tracking-wider opacity-60">Friday</p>
+<p>Mar 06, Fri</p>
+</div>
+<div class="date-tab inactive">
+<p class="text-[10px] uppercase tracking-wider opacity-60">Saturday</p>
+<p>Mar 07, Sat</p>
+</div>
+<div class="date-tab inactive">
+<p class="text-[10px] uppercase tracking-wider opacity-60">Sunday</p>
+<p>Mar 08, Sun</p>
+</div>
+</div>
+</section>
+<div class="space-y-6">
+<div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row gap-8 relative group/card">
+<button class="absolute top-4 right-4 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-500 hover:border-red-100 hover:bg-red-50 transition-all opacity-0 group-hover/card:opacity-100" title="Hide this session">
+<span class="material-symbols-outlined text-lg">visibility_off</span>
+</button>
+<div class="lg:w-72 h-auto min-h-[250px] rounded-xl overflow-hidden relative group shrink-0 self-start">
+<img alt="Topic Visual" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDo3rGNpK66zteWimoQ7YEWW7SWn6Cn-chrfDs_kpzAFXFzqd3P1rsBIvAUAkmuZ4-qHZjwLbvS8WkFAWBMy4nCxidLZcx3sE_QY2ohDLc-fKViY5OYSn15JLiGdxCIXB7FpGajAlLMf0SkaGd-A1STEazmSODewmTaodqWe75gBh4XqSzjm-swZCWu2PKR58W5lFyyvDoYzFfBAHvH_j7gnvksn7q24MXYZvMeHIBU9nCExvQ5urcr3lwIz0Da-eEWuotsKTMmIg"/>
+<div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-5xl">play_circle</span>
+</div>
+<div class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span> TED Ed
+                </div>
+</div>
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex items-center justify-between mb-1 pr-8">
+<span class="text-blue-600 font-bold text-lg">15:00 PM</span>
+<span class="material-symbols-outlined text-slate-400 text-lg cursor-pointer hover:text-blue-500">share</span>
+</div>
+<h3 class="text-2xl font-bold mb-4 hover:text-blue-600 cursor-pointer">The Future of AI: Ethics &amp; Innovation</h3>
+<div class="flex items-center gap-3 mb-6">
+<div class="relative">
+<img alt="Host" class="w-10 h-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuARjxAa5dSYC3y_L7lBtKCdY38jBIWEThhyxQuBcUhi5iAe9gY8aXiFdj3v5fKaZf3RPeJY6NgLPpuLZ4pvVf_DiqcehwD-tyhee9t4Q-hTcgyBgcWGY_FHwI5wwvU8_FUeAl39ptACDniVDn-1dlvon-ocVLuP2lyBuFIQFltNCfcuoiPrBBbgW9RoPNrBsJ5Gw-MFIorgl0D6xYL-8zWfR64xngNdl0v3SAgQDkXhKSGPm6AXTI9CZB6N8q8IvxFt4kc2R_FMFA"/>
+<span class="absolute -top-1 -right-1 text-[10px]">👑</span>
+</div>
+<div>
+<p class="text-sm font-bold flex items-center gap-1">Jeffrey <span class="text-slate-400 font-normal ml-1">Taiwan</span></p>
+<div class="flex gap-1 mt-0.5">
+<span class="cefr-tag cefr-c1">C1</span>
+<span class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter self-center">Moderator</span>
+</div>
+</div>
+</div>
+<div class="mb-6 p-5 bg-slate-50 rounded-2xl border border-slate-100 overflow-hidden">
+<div class="mb-4">
+<div class="flex items-center justify-between mb-3">
+<h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Current Pulse</h4>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+<span class="text-[10px] font-bold text-blue-600">Active Modifiers</span>
+</div>
+</div>
+<div class="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 no-scrollbar">
+<div class="modifier-card">
+<div class="toggle-segmented">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="modifier-icon-wrapper"><span class="material-symbols-outlined text-[28px]">medical_services</span></div>
+<div class="modifier-content">
+<span class="modifier-title">Medicine</span>
+<span class="modifier-desc">Discuss healthcare trends and medical ethics in modern society.</span>
+</div>
+</div>
+<div class="modifier-card blocked">
+<div class="toggle-segmented">
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn blocked-active"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="modifier-icon-wrapper"><span class="material-symbols-outlined text-[28px]">biotech</span></div>
+<div class="modifier-content">
+<span class="modifier-title">Cyberpunk</span>
+<span class="modifier-desc">Explore futuristic cityscapes and digital rebellion.</span>
+</div>
+</div>
+<div class="modifier-card">
+<div class="toggle-segmented">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="modifier-icon-wrapper"><span class="material-symbols-outlined text-[28px]">psychology</span></div>
+<div class="modifier-content">
+<span class="modifier-title">Mental Health</span>
+<span class="modifier-desc">Psychology and wellness in the digital age.</span>
+</div>
+</div>
+</div>
+</div>
+<details class="group" open="">
+<summary class="flex items-center justify-between cursor-pointer list-none py-2 border-t border-slate-200/60 mt-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400 text-lg">history</span>
+<span class="text-xs font-bold text-slate-500 uppercase tracking-widest">History of Today’s Pulses (9)</span>
+</div>
+<span class="material-symbols-outlined text-slate-400 group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-4">
+<div class="history-grid-card">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">public</span>
+<span class="text-[11px] font-bold">Global Econ</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Trade wars and digital currencies impact on market growth.</p>
+</div>
+<div class="history-grid-card">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">precision_manufacturing</span>
+<span class="text-[11px] font-bold">Nanotech</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Miniature machines solving complex problems.</p>
+</div>
+<div class="history-grid-card blocked">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn blocked-active"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">apartment</span>
+<span class="text-[11px] font-bold">Urbanism</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Future cities and sustainable architecture.</p>
+</div>
+<div class="history-grid-card">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">movie</span>
+<span class="text-[11px] font-bold">Cinema</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Evolution of visual storytelling in Hollywood.</p>
+</div>
+<div class="history-grid-card">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">local_shipping</span>
+<span class="text-[11px] font-bold">Logistics</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Global supply chains in a post-pandemic world.</p>
+</div>
+<div class="history-grid-card blocked">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn blocked-active"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">eco</span>
+<span class="text-[11px] font-bold">Sustainability</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Zero-waste lifestyle and corporate responsibility.</p>
+</div>
+<div class="history-grid-card">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">fitness_center</span>
+<span class="text-[11px] font-bold">Fitness</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">The intersection of tech and personalized training.</p>
+</div>
+<div class="history-grid-card">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">music_note</span>
+<span class="text-[11px] font-bold">Music</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Streaming algorithms and the death of genres.</p>
+</div>
+<div class="history-grid-card">
+<div class="toggle-segmented scale-75 origin-top-right">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-500 text-lg">rocket_launch</span>
+<span class="text-[11px] font-bold">Space Tech</span>
+</div>
+<p class="text-[9px] text-slate-500 leading-tight">Mars colonization and the new space race.</p>
+</div>
+</div>
+</details>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100 mt-auto">
+<div class="flex items-center gap-3">
+<div class="flex -space-x-2">
+<img alt="User" class="w-8 h-8 rounded-full border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFFfCkAjJnjWYZtIEGoXJUdDKe1qTfCj6EkAGyeca-fibyoCNoHaLoaQyP0XBURUyiauGhgPIzwJAfIliJT3vFAj4e3tIc00womfbRrRjILLl5db9WoIAUPTR4He6pOI0336PUTUUsQ3TfzRg05XwM7LFcHvpCXXOlXUSBh8VbvOM9PVxJOkPRKbkbkkVicqivROKuSrzCvzJlp_UmogblcNrxvDVD1kGvlq_SLxW0GHyd1TRUXnOAQpSXJwr9m1izx4_t7BHvmw"/>
+<img alt="User" class="w-8 h-8 rounded-full border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAEPnohxGittz_cjXTcvGAAs_ANl8ZcL8BQ9SsGUhzSEpz9vfKzfYew4N7Q4QQtpwmlJ9KvihEVt_5BvlMUNzsjyY0TokYN_meeLbsPCqxjFHYJ2AFTVirXPqwwFKgRCuYxrc0MYhy8uArdGvTiVQuwTh6A6LgaGkhsC2qEAHeVVqDHrWGzzo0ACZAWakyErWW3IIMtpOIlL1Xyc-9B5jiyMLNnzR1iA2fK9rp6p_ibHLC890WjFEAjJDx0l9Zzf06Y5kqu8EFBg"/>
+<img alt="User" class="w-8 h-8 rounded-full border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1OIrrTww9dGDJizzG0QpbJupnRD1l7NkcvcVqsmPFqRqq8iXGPeBEbSrlLtsg9-Irf9VvQZjCIhFc-b4T6JMNG57-hP2W6duwt_Aur5Xy_lXoAqwu43ZY3NuFpVVeZBWVNcj12g-PQGHBjKco_ogjvD2r60ZAfZ8VAnIMUmHSRe6n_YyYHnnSif7FZxe3GPRFnmCvHlupaunZaQ2_tomkat0GCyILaH492AiV0rSCbiv2zRSZ2dto3zpsjOcDwGEZP00s8x_3dA"/>
+<div class="w-8 h-8 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500">+5</div>
+</div>
+<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-full">23/50 joined</span>
+</div>
+<div class="flex gap-2">
+<button class="px-5 py-2 text-sm font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">Learn More</button>
+<button class="px-8 py-2 text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow-sm transition-all">Book Session</button>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row gap-8 relative group/card">
+<div class="lg:w-72 h-auto min-h-[250px] rounded-xl overflow-hidden relative group shrink-0 self-start">
+<img alt="Topic Visual" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1OIrrTww9dGDJizzG0QpbJupnRD1l7NkcvcVqsmPFqRqq8iXGPeBEbSrlLtsg9-Irf9VvQZjCIhFc-b4T6JMNG57-hP2W6duwt_Aur5Xy_lXoAqwu43ZY3NuFpVVeZBWVNcj12g-PQGHBjKco_ogjvD2r60ZAfZ8VAnIMUmHSRe6n_YyYHnnSif7FZxe3GPRFnmCvHlupaunZaQ2_tomkat0GCyILaH492AiV0rSCbiv2zRSZ2dto3zpsjOcDwGEZP00s8x_3dA"/>
+<div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-white text-5xl">play_circle</span>
+</div>
+<div class="absolute top-3 left-3 bg-white text-slate-800 text-[10px] font-bold px-2 py-1 rounded uppercase flex items-center gap-1">BBC NEWS</div>
+</div>
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex items-center justify-between mb-1">
+<span class="text-blue-600 font-bold text-lg">20:00 PM</span>
+<span class="material-symbols-outlined text-slate-400 text-lg cursor-pointer hover:text-blue-500">share</span>
+</div>
+<h3 class="text-2xl font-bold mb-4 hover:text-blue-600 cursor-pointer">Cultural Identity in a Digital World</h3>
+<div class="flex items-center gap-3 mb-6">
+<div class="relative">
+<img alt="Host" class="w-10 h-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVF8XNyigw9jl_qfVBU9bX7bBfDAfaJBDkU6JWk9PiFImGdvVEGLNk9S8VpkPk-GnSM80qV5rC-DUyrZmMNv9epgexPH2jBa9Ipgv3dP7NorujL9ggA_4Rn8ILU9HeT-QfcEkTlT3_j41XJRgAZaT4lgeBdWdUeJHZByckZR5R8LFb-1-toDKJSu1-sqzN4sPUTEvDuraDebp4TyJCv-UlPyNKZmcMPZana61IzuDKYth_AzdIpsvkgHamsqWOrAlRevx3nv0hcQ"/>
+<span class="absolute -top-1 -right-1 text-[10px]">👑</span>
+</div>
+<div>
+<p class="text-sm font-bold flex items-center gap-1">Bilel <span class="text-slate-400 font-normal ml-1">Tunisia</span></p>
+<div class="flex gap-1 mt-0.5">
+<span class="cefr-tag cefr-b2">B2</span>
+<span class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter self-center">Moderator</span>
+</div>
+</div>
+</div>
+<div class="mb-6 p-5 bg-blue-50/40 rounded-2xl border border-blue-100/50">
+<h4 class="text-xs font-bold text-blue-600 uppercase tracking-widest mb-3">Current Pulse</h4>
+<div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+<div class="modifier-card">
+<div class="toggle-segmented">
+<button class="toggle-btn active"><span class="material-symbols-outlined text-sm">check</span></button>
+<button class="toggle-btn inactive"><span class="material-symbols-outlined text-sm">block</span></button>
+</div>
+<div class="modifier-icon-wrapper bg-white"><span class="material-symbols-outlined text-[28px]">movie</span></div>
+<div class="modifier-content">
+<span class="modifier-title">Anime</span>
+<span class="modifier-desc">Stylistic review of modern animation techniques.</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100 mt-auto">
+<div class="flex items-center gap-3">
+<div class="flex -space-x-2">
+<img alt="User" class="w-8 h-8 rounded-full border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuARjxAa5dSYC3y_L7lBtKCdY38jBIWEThhyxQuBcUhi5iAe9gY8aXiFdj3v5fKaZf3RPeJY6NgLPpuLZ4pvVf_DiqcehwD-tyhee9t4Q-hTcgyBgcWGY_FHwI5wwvU8_FUeAl39ptACDniVDn-1dlvon-ocVLuP2lyBuFIQFltNCfcuoiPrBBbgW9RoPNrBsJ5Gw-MFIorgl0D6xYL-8zWfR64xngNdl0v3SAgQDkXhKSGPm6AXTI9CZB6N8q8IvxFt4kc2R_FMFA"/>
+<img alt="User" class="w-8 h-8 rounded-full border-2 border-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFFfCkAjJnjWYZtIEGoXJUdDKe1qTfCj6EkAGyeca-fibyoCNoHaLoaQyP0XBURUyiauGhgPIzwJAfIliJT3vFAj4e3tIc00womfbRrRjILLl5db9WoIAUPTR4He6pOI0336PUTUUsQ3TfzRg05XwM7LFcHvpCXXOlXUSBh8VbvOM9PVxJOkPRKbkbkkVicqivROKuSrzCvzJlp_UmogblcNrxvDVD1kGvlq_SLxW0GHyd1TRUXnOAQpSXJwr9m1izx4_t7BHvmw"/>
+</div>
+<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">4/12 joined • High Availability</span>
+</div>
+<div class="flex gap-2">
+<button class="px-5 py-2 text-sm font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">Learn More</button>
+<button class="px-8 py-2 text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow-sm transition-all">Book Session</button>
+</div>
+</div>
+</div>
+</div>
+<div class="text-center py-6">
+<button class="text-slate-500 font-semibold hover:text-blue-600 flex items-center gap-2 mx-auto transition-colors">
+                View more sessions
+                <span class="material-symbols-outlined">expand_more</span>
+</button>
+</div>
+</div>
+</main>
+
+</body></html>
