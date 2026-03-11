@@ -3,5 +3,9 @@ ignoredBuiltDependencies:
   - unrs-resolver
 
 onlyBuiltDependencies:
+  - '@clerk/shared'
+  - core-js
   - esbuild
+  - msgpackr-extract
   - msw
+  - protobufjs
