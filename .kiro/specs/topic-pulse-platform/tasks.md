@@ -6,7 +6,7 @@ This implementation plan breaks down the Topic-Pulse platform into discrete codi
 
 ## Phase 1: Foundation (Weeks 1-2)
 
-- [ ] 1. Initialize Next.js 15 project with TypeScript and configure base dependencies
+- [x] 1. Initialize Next.js 15 project with TypeScript and configure base dependencies
   - Create Next.js 15 project with App Router and TypeScript
   - Install core dependencies: Convex, Clerk, Arcjet, PostHog, UploadThing
   - Configure TypeScript with strict mode
@@ -14,14 +14,14 @@ This implementation plan breaks down the Topic-Pulse platform into discrete codi
   - Create basic folder structure (app/, components/, lib/, hooks/)
   - _Requirements: 18.1, 18.2, 18.3_
 
-- [ ] 2. Configure Convex backend and define database schema
-  - [ ] 2.1 Set up Convex project and connect to Next.js
+- [x] 2. Configure Convex backend and define database schema
+  - [x] 2.1 Set up Convex project and connect to Next.js
     - Initialize Convex in project
     - Configure convex.json
     - Set up environment variables for Convex URL
     - _Requirements: 13.1_
   
-  - [ ] 2.2 Define Convex schema for all tables
+  - [x] 2.2 Define Convex schema for all tables
     - Create users table with CEFR level, ELO rating, interests, buddies, blacklist
     - Create interests table for predefined categories
     - Create topics table supporting both main topics and modifiers
@@ -37,40 +37,40 @@ This implementation plan breaks down the Topic-Pulse platform into discrete codi
     - _Requirements: 13.1-13.15_
 
 
-- [ ] 3. Integrate Clerk authentication
-  - [ ] 3.1 Set up Clerk application and configure providers
+- [x] 3. Integrate Clerk authentication
+  - [x] 3.1 Set up Clerk application and configure providers
     - Create Clerk application in dashboard
     - Configure email/password and OAuth providers (Google, Facebook, Apple)
     - Set up Clerk environment variables
     - _Requirements: 10.1, 10.2, 10.3_
   
-  - [ ] 3.2 Implement Clerk middleware and route protection
-    - Create middleware.ts with clerkMiddleware
+  - [x] 3.2 Implement Clerk middleware and route protection
+    - Create proxy.ts with clerkMiddleware
     - Configure protected and public routes using matcher
     - Implement auth checks in Server Components using auth()
     - _Requirements: 10.9, 10.10, 10.11_
   
-  - [ ] 3.3 Create Clerk webhook for user synchronization
-    - Create /api/webhooks/clerk/route.ts
+  - [x] 3.3 Create Clerk webhook for user synchronization
+    - Create /convex/http.ts with clerk webhook handler
     - Handle user.created, user.updated, user.deleted events
     - Create/update Convex user records on Clerk events
     - _Requirements: 10.5, 10.6_
 
-- [ ] 4. Set up PostHog analytics and error tracking
-  - [ ] 4.1 Initialize PostHog client-side tracking
+- [x] 4. Set up PostHog analytics and error tracking
+  - [x] 4.1 Initialize PostHog client-side tracking
     - Create lib/posthog.ts with initialization
     - Configure session recording with input masking
     - Set up autocapture for key routes
     - _Requirements: 16.6, 16.7_
   
-  - [ ] 4.2 Create PostHog tracking utilities
+  - [x] 4.2 Create PostHog tracking utilities
     - Implement trackEvent function for custom events
     - Implement trackError function for error tracking
     - Implement identifyUser function for user identification
     - _Requirements: 16.6, 16.7, 16.9_
 
-- [ ] 5. Configure Arcjet security
-  - [ ] 5.1 Create Arcjet configuration with multiple rule sets
+- [x] 5. Configure Arcjet security
+  - [x] 5.1 Create Arcjet configuration with multiple rule sets
     - Create lib/arcjet.ts with base configuration
     - Configure aj for authenticated users (60 req/min)
     - Configure ajPublic for unauthenticated users (10 req/min)
@@ -78,7 +78,7 @@ This implementation plan breaks down the Topic-Pulse platform into discrete codi
     - Configure ajSignup with email validation and bot detection
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6_
 
-- [ ] 6. Create basic routing structure and navigation
+- [x] 6. Create basic routing structure and navigation
   - Create app/page.tsx (landing page)
   - Create app/dashboard/page.tsx (protected)
   - Create app/timetable/page.tsx (protected)

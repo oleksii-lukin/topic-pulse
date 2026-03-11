@@ -1,4 +1,4 @@
-import arcjet, { detectBot, fixedWindow, shield } from "@arcjet/next";
+import arcjet, { detectBot, fixedWindow, shield, validateEmail } from "@arcjet/next";
 
 export const aj = arcjet({
   key: process.env.ARCJET_KEY!,
@@ -49,6 +49,26 @@ export const ajLLM = arcjet({
     fixedWindow({
       mode: "LIVE",
       window: "60s",
+      max: 5,
+    }),
+  ],
+});
+
+export const ajSignup = arcjet({
+  key: process.env.ARCJET_KEY!,
+  rules: [
+    shield({ mode: "LIVE" }),
+    detectBot({
+      mode: "LIVE",
+      allow: ["CATEGORY:SEARCH_ENGINE"],
+    }),
+    validateEmail({
+      mode: "LIVE",
+      deny: ["DISPOSABLE", "INVALID", "NO_MX_RECORDS"],
+    }),
+    fixedWindow({
+      mode: "LIVE",
+      window: "10m",
       max: 5,
     }),
   ],

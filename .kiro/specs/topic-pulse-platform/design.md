@@ -15,7 +15,7 @@ The Topic-Pulse Language Exchange Platform is a real-time, AI-enhanced language 
 
 ### Technology Stack
 
-- **Frontend**: Next.js 15 (App Router, React Server Components, Server Actions)
+- **Frontend**: Next.js 16 (App Router, React Server Components, Server Actions)
 - **Backend**: Convex (real-time database, functions, cron jobs, file storage)
 - **Authentication**: Clerk (email/password, OAuth, session management)
 - **Video**: Mesh WebRTC via simple-peer or PeerJS
@@ -43,7 +43,7 @@ graph TB
     subgraph "Application Layer"
         API[Next.js API Routes]
         SA[Server Actions]
-        Middleware[Auth Middleware]
+        Proxy[Auth Proxy]
     end
     
     subgraph "Backend Services"
@@ -67,11 +67,11 @@ graph TB
         Peer4[Peer 4]
     end
     
-    Browser --> Middleware
-    RSC --> Middleware
-    Middleware --> Clerk
-    Middleware --> API
-    Middleware --> SA
+    Browser --> Next.js Proxy
+    RSC --> Next.js Proxy
+    Next.js Proxy --> Clerk
+    Next.js Proxy --> API
+    Next.js Proxy --> SA
     
     API --> Arcjet
     API --> Convex
@@ -105,7 +105,7 @@ graph TB
 
 #### Authentication Flow
 1. User accesses protected route
-2. Next.js middleware checks Clerk session
+2. Next.js proxy checks Clerk session
 3. If valid, request proceeds; if invalid, redirect to Clerk login
 4. On successful login, Clerk webhook triggers Convex user creation/sync
 5. Convex stores user profile with references to Clerk user ID
@@ -265,7 +265,7 @@ All API routes protected by:
 
 #### Clerk Integration
 ```typescript
-// Authentication check in middleware
+// Authentication check in proxy
 import { clerkMiddleware } from '@clerk/nextjs/server'
 
 export default clerkMiddleware()
