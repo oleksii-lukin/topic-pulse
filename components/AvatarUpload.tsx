@@ -18,11 +18,11 @@ export function AvatarUpload({ value, onChange }: AvatarUploadProps) {
           <img
             src={value}
             alt="User Profile"
-            className="w-40 h-40 rounded-[2.5rem] object-cover shadow-2xl ring-4 ring-white"
+            className="w-40 h-40 rounded-none object-cover shadow-2xl ring-4 ring-white"
           />
         ) : (
-          <div className="w-40 h-40 rounded-[2.5rem] bg-slate-200 flex items-center justify-center shadow-2xl ring-4 ring-white">
-            <HugeiconsIcon icon={UserIcon} className="text-slate-400 w-12 h-12" />
+          <div className="w-40 h-40 rounded-none bg-muted flex items-center justify-center shadow-2xl ring-4 ring-white">
+            <HugeiconsIcon icon={UserIcon} className="text-muted-foreground w-12 h-12" />
           </div>
         )}
 
@@ -42,7 +42,7 @@ export function AvatarUpload({ value, onChange }: AvatarUploadProps) {
               alert("Upload failed. Please try again.");
             }}
             appearance={{
-              button: "bg-white p-3 rounded-2xl shadow-xl border border-slate-100 text-indigo-600 hover:scale-110 transition-transform h-12 w-12 flex items-center justify-center",
+              button: "bg-white p-3 rounded-none shadow-xl border border-border text-primary hover:scale-110 transition-transform h-12 w-12 flex items-center justify-center",
               allowedContent: "hidden",
             }}
             content={{
@@ -52,8 +52,8 @@ export function AvatarUpload({ value, onChange }: AvatarUploadProps) {
         </div>
 
         {isUploading && (
-          <div className="absolute inset-0 bg-white/60 rounded-[2.5rem] flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <div className="absolute inset-0 bg-background/60 rounded-none flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
           </div>
         )}
       </div>

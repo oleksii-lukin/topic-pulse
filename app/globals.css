@@ -80,6 +80,25 @@
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.705 0.015 286.067);
+
+  /* Clerk Theme Defaults (Mapped to Shadcn) */
+  --clerk-color-primary: var(--primary);
+  --clerk-color-primary-foreground: var(--primary-foreground);
+  --clerk-color-danger: var(--destructive);
+  --clerk-color-success: oklch(0.60 0.13 163);
+  /* Same as Primary in this theme */
+  --clerk-color-warning: oklch(0.85 0.13 165);
+  /* Same as Chart-1 */
+  --clerk-color-neutral: var(--foreground);
+  --clerk-color-foreground: var(--foreground);
+  --clerk-color-muted-foreground: var(--muted-foreground);
+  --clerk-color-background: var(--background);
+  --clerk-color-input: var(--input);
+  --clerk-color-input-foreground: var(--foreground);
+  --clerk-color-ring: var(--ring);
+  --clerk-border-radius: var(--radius);
+  --clerk-spacing: 1.125rem;
+  --clerk-color-muted: var(--muted);
 }
 
 .dark {
@@ -114,13 +133,46 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.552 0.016 285.938);
+
+  /* Clerk Dark Theme Defaults (Mapped to Shadcn Dark) */
+  --clerk-color-primary: var(--primary);
+  --clerk-color-primary-foreground: var(--primary-foreground);
+  --clerk-color-danger: var(--destructive);
+  --clerk-color-neutral: var(--foreground);
+  --clerk-color-foreground: var(--foreground);
+  --clerk-color-muted-foreground: var(--muted-foreground);
+  --clerk-color-background: var(--background);
+  --clerk-color-input: var(--input);
+  --clerk-color-input-foreground: var(--foreground);
+  --clerk-color-ring: var(--ring);
+  --clerk-border-radius: var(--radius);
+  --clerk-color-muted: var(--muted);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Clerk UI Customization */
+.cl-userButtonAvatarBox,
+.cl-userButtonTrigger,
+.cl-avatarBox {
+  border-radius: 0 !important;
+  width: 2.75rem !important;
+  /* ~44px */
+  height: 2.75rem !important;
+}
+
+.cl-userButtonAvatarImage {
+  border-radius: 0 !important;
+}
+
+.cl-rootBox {
+  border-radius: 0 !important;
 }

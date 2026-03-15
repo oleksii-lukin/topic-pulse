@@ -1,5 +1,13 @@
-import { ComponentExample } from "@/components/component-example";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import { LandingPage } from "@/components/LandingPage";
 
-export default function Page() {
-return <ComponentExample />;
+export default async function Page() {
+  const { userId } = await auth();
+
+  if (userId) {
+    redirect("/dashboard");
+  }
+
+  return <LandingPage />;
 }
