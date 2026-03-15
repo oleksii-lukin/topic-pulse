@@ -8,7 +8,14 @@
  * @module
  */
 
+import type * as crons from "../crons.js";
+import type * as data_seedInterests from "../data/seedInterests.js";
+import type * as events from "../events.js";
+import type * as generationCache from "../generationCache.js";
 import type * as http from "../http.js";
+import type * as interests from "../interests.js";
+import type * as sessions from "../sessions.js";
+import type * as topics from "../topics.js";
 import type * as users from "../users.js";
 
 import type {
@@ -18,7 +25,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  crons: typeof crons;
+  "data/seedInterests": typeof data_seedInterests;
+  events: typeof events;
+  generationCache: typeof generationCache;
   http: typeof http;
+  interests: typeof interests;
+  sessions: typeof sessions;
+  topics: typeof topics;
   users: typeof users;
 }>;
 

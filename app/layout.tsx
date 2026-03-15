@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Nunito_Sans } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 
 import { PHProvider, PostHogPageView } from "@/lib/posthog";
 import { Navbar } from "@/components/Navbar";
 
-import { ConvexClientProvider } from "./ConvexClientProvider";
+import ConvexClientProvider from "@/components/ConvexClientProvider";
 
 import "./globals.css";
 
-const nunitoSans = Nunito_Sans({ variable: '--font-sans' });
+const nunitoSans = Nunito_Sans({ variable: '--font-sans', subsets: ['latin'] });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,6 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={nunitoSans.variable}>
+      <head />
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
@@ -40,10 +42,12 @@ export default function RootLayout({
           <Suspense>
             <PostHogPageView />
           </Suspense>
-          <ConvexClientProvider>
-            <Navbar />
-            <main>{children}</main>
-          </ConvexClientProvider>
+          <ClerkProvider dynamic>
+            <ConvexClientProvider>
+              <Navbar />
+              <main>{children}</main>
+            </ConvexClientProvider>
+          </ClerkProvider>
         </PHProvider>
       </body>
     </html>

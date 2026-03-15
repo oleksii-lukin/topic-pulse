@@ -6,11 +6,20 @@ export default defineSchema({
     clerkId: v.string(),
     email: v.string(),
     name: v.optional(v.string()),
+    username: v.optional(v.string()),
     avatarUrl: v.optional(v.string()),
     cefrLevel: v.optional(v.string()), // A1-C2
     eloRating: v.number(), // Hidden ELO, default 1200
-    interests: v.array(v.string()),
+    interests: v.array(v.id("interests")),
     goals: v.array(v.string()),
+    weeklyAvailability: v.optional(
+      v.array(
+        v.object({
+          day: v.string(),
+          slots: v.array(v.string()),
+        })
+      )
+    ),
     buddies: v.array(v.id("users")), // Mutual buddies
     buddyRequests: v.array(v.id("users")), // Silent outgoing requests
     blacklist: v.array(v.id("users")),
@@ -19,7 +28,8 @@ export default defineSchema({
     deletedAt: v.optional(v.number()), // Soft delete
   })
     .index("by_clerk_id", ["clerkId"])
-    .index("by_email", ["email"]),
+    .index("by_email", ["email"])
+    .index("by_username", ["username"]),
 
   interests: defineTable({
     name: v.string(),
