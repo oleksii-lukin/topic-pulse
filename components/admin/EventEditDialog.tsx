@@ -13,16 +13,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import { TopicSelector } from './TopicSelector';
+import { Doc } from '@/convex/_generated/dataModel';
 
 type Event = {
   _id: Id<'events'>;
@@ -33,7 +25,7 @@ type Event = {
   modifierIds: Id<'topics'>[];
 };
 
-type Topic = { _id: Id<'topics'>; name: string };
+type Topic = Doc<"topics">;
 
 type EventEditDialogProps = {
   mode: 'create' | 'edit';
@@ -54,27 +46,21 @@ export function EventEditDialog({
   const updateEvent = useMutation(api.events.updateEvent);
   const deleteEvent = useMutation(api.events.deleteEvent);
 
-  const [mainTopicId, setMainTopicId] = useState<Id<'topics'> | ''>('');
-  const [modifierIds, setModifierIds] = useState<Id<'topics'>[]>([]);
-  const [status, setStatus] = useState<string>('upcoming');
+  const [selectedTopicId, setSelectedTopicId] = useState<Id<'topics'> | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Initialize form state
   useEffect(() => {
     if (mode === 'edit' && event) {
-      setMainTopicId(event.mainTopicId);
-      setModifierIds(event.modifierIds);
-      setStatus(event.status);
+      setSelectedTopicId(event.mainTopicId);
     } else if (mode === 'create') {
-      setMainTopicId('');
-      setModifierIds([]);
-      setStatus('upcoming');
+      setSelectedTopicId('');
     }
   }, [mode, event]);
 
   const handleSubmit = async () => {
-    if (!mainTopicId) return;
+    if (!selectedTopicId) return;
 
     setIsSubmitting(true);
     try {
@@ -82,15 +68,15 @@ export function EventEditDialog({
         await createEvent({
           start: initialStart || Date.now(),
           durationHours: 6,
-          mainTopicId,
-          modifierIds,
+          mainTopicId: selectedTopicId,
+          modifierIds: [],
         });
       } else if (event) {
         await updateEvent({
           id: event._id,
-          mainTopicId,
-          modifierIds,
-          status,
+          mainTopicId: selectedTopicId,
+          modifierIds: [],
+          status: event.status,
         });
       }
       onClose();
@@ -115,20 +101,6 @@ export function EventEditDialog({
     }
   };
 
-  const addModifier = (topicId: Id<'topics'>) => {
-    if (!modifierIds.includes(topicId) && modifierIds.length < 3) {
-      setModifierIds([...modifierIds, topicId]);
-    }
-  };
-
-  const removeModifier = (topicId: Id<'topics'>) => {
-    setModifierIds(modifierIds.filter(id => id !== topicId));
-  };
-
-  const availableModifiers = topics.filter(
-    topic => topic._id !== mainTopicId && !modifierIds.includes(topic._id)
-  );
-
   const formatDateTime = (timestamp: number) => {
     return new Date(timestamp).toLocaleString('default', {
       month: 'short',
@@ -143,7 +115,7 @@ export function EventEditDialog({
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {mode === 'create' ? 'Create Pulse Event' : 'Edit Pulse Event'}
+            {mode === 'create' ? 'Select Topic for Time Slot' : 'Change Topic for Time Slot'}
           </AlertDialogTitle>
         </AlertDialogHeader>
 
@@ -159,82 +131,14 @@ export function EventEditDialog({
             <p className="text-xs text-muted-foreground">6-hour Pulse event</p>
           </div>
 
-          {/* Main Topic */}
-          <div>
-            <Label htmlFor="main-topic">Main Topic</Label>
-            <Select value={mainTopicId} onValueChange={(value) => setMainTopicId(value as Id<'topics'>)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select main topic" />
-              </SelectTrigger>
-              <SelectContent>
-                {topics.map((topic) => (
-                  <SelectItem key={topic._id} value={topic._id}>
-                    {topic.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {/* Topic Selection */}
+          <div className="border-t pt-4">
+            <TopicSelector
+              selectedTopicId={selectedTopicId || undefined}
+              onTopicSelect={(topicId) => setSelectedTopicId(topicId as Id<'topics'>)}
+              topics={topics}
+            />
           </div>
-
-          {/* Modifier Topics */}
-          <div>
-            <Label>Modifier Topics (Optional)</Label>
-            <div className="space-y-2">
-              {modifierIds.length > 0 && (
-                <div className="flex flex-wrap gap-1">
-                  {modifierIds.map((id) => {
-                    const topic = topics.find(t => t._id === id);
-                    return (
-                      <Badge key={id} variant="secondary" className="flex items-center gap-1">
-                        {topic?.name}
-                        <button
-                          onClick={() => removeModifier(id)}
-                          className="ml-1 hover:text-destructive"
-                        >
-                          <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
-                        </button>
-                      </Badge>
-                    );
-                  })}
-                </div>
-              )}
-              
-              {modifierIds.length < 3 && availableModifiers.length > 0 && (
-                <Select onValueChange={(value) => addModifier(value as Id<'topics'>)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Add modifier topic" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableModifiers.map((topic) => (
-                      <SelectItem key={topic._id} value={topic._id}>
-                        {topic.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {modifierIds.length}/3 modifier topics
-            </p>
-          </div>
-
-          {/* Status (edit mode only) */}
-          {mode === 'edit' && (
-            <div>
-              <Label htmlFor="status">Status</Label>
-              <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="upcoming">Upcoming</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
         </div>
 
         <AlertDialogFooter className="flex gap-2">
@@ -255,9 +159,9 @@ export function EventEditDialog({
           
           <Button
             onClick={handleSubmit}
-            disabled={!mainTopicId || isSubmitting}
+            disabled={!selectedTopicId || isSubmitting}
           >
-            {isSubmitting ? 'Saving...' : mode === 'create' ? 'Create' : 'Save'}
+            {isSubmitting ? 'Saving...' : mode === 'create' ? 'Create Event' : 'Update Event'}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

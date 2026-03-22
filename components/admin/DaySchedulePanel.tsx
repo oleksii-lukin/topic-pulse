@@ -15,7 +15,7 @@ import {
   ActivitySparkIcon,
 } from '@hugeicons/core-free-icons';
 import { EventEditDialog } from './EventEditDialog';
-import { Id } from '@/convex/_generated/dataModel';
+import { Id, Doc } from '@/convex/_generated/dataModel';
 
 const MAIN_SLOTS = [
   { id: 'slot-0', label: '00:00–06:00', hour: 0 },
@@ -44,7 +44,7 @@ type Event = {
   modifierIds: Id<'topics'>[];
 };
 
-type Topic = { _id: Id<'topics'>; name: string };
+type Topic = Doc<"topics">;
 
 interface EventSlotProps {
   event: Event | null;
