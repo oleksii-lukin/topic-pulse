@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
@@ -49,6 +49,7 @@ export function EventEditDialog({
   const [selectedTopicId, setSelectedTopicId] = useState<Id<'topics'> | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Initialize form state
   useEffect(() => {
@@ -58,6 +59,20 @@ export function EventEditDialog({
       setSelectedTopicId('');
     }
   }, [mode, event]);
+
+  // Handle click outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dialogRef.current && !dialogRef.current.contains(event.target as Node)) {
+        onClose();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [onClose]);
 
   const handleSubmit = async () => {
     if (!selectedTopicId) return;
@@ -112,7 +127,7 @@ export function EventEditDialog({
 
   return (
     <AlertDialog open={true} onOpenChange={onClose}>
-      <AlertDialogContent className="max-w-md">
+      <AlertDialogContent ref={dialogRef} className="max-w-[95vw]! max-h-[90vh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle>
             {mode === 'create' ? 'Select Topic for Time Slot' : 'Change Topic for Time Slot'}
