@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id, Doc } from '@/convex/_generated/dataModel';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -19,37 +20,26 @@ import {
   Edit02Icon,
   Delete01Icon,
   EyeIcon,
-  FolderIcon,
-  Link01Icon,
-  Book01Icon,
-  HelpCircleIcon,
-  ListChecks,
-  TrendingUp,
-  CheckCircle,
-  XCircle,
   ArrowRight01Icon,
   FolderOpenIcon,
   List,
   CollapseIcon,
   ExpandIcon,
+  CheckCircle,
+  XCircle,
+  TrendingUp,
 } from "@hugeicons/core-free-icons";
 
 type Topic = Doc<"topics">;
 
 type TopicWithChildren = Topic & { children: TopicWithChildren[] };
 
-interface TopicWithRelationships extends Topic {
-  parent?: Topic;
-  children?: Topic[];
-  related?: Topic[];
-}
-
 export function TopicsPanel() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
-  const [viewingTopicId, setViewingTopicId] = useState<Id<'topics'> | null>(null);
   const [viewMode, setViewMode] = useState<'flat' | 'hierarchical'>('hierarchical');
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
 
@@ -62,15 +52,15 @@ export function TopicsPanel() {
     activeOnly: false 
   });
   const categories = useQuery(api.topics.getCategories);
-  const topicWithRelationships = useQuery(
-    api.topics.getWithRelationships,
-    viewingTopicId ? { id: viewingTopicId } : 'skip'
-  );
 
   const createTopic = useMutation(api.topics.create);
   const updateTopic = useMutation(api.topics.update);
   const deleteTopic = useMutation(api.topics.remove);
 
+
+  const handleViewTopic = (topicId: Id<'topics'>) => {
+    router.push(`/admin/topics/${topicId}`);
+  };
 
   const filteredTopics = topics?.filter(topic =>
     topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -218,7 +208,7 @@ export function TopicsPanel() {
             <TopicCard
               key={topic._id}
               topic={topic}
-              onView={() => setViewingTopicId(topic._id)}
+              onView={() => handleViewTopic(topic._id)}
               onEdit={() => setEditingTopic(topic)}
               onDelete={handleDeleteTopic}
               isChild={false}
@@ -229,7 +219,7 @@ export function TopicsPanel() {
         <HierarchicalTopicsView
           topics={hierarchicalTopics || []}
           searchTerm={searchTerm}
-          onView={(id: Id<'topics'>) => setViewingTopicId(id)}
+          onView={handleViewTopic}
           onEdit={(topic: Topic) => setEditingTopic(topic)}
           onDelete={handleDeleteTopic}
           expandedNodes={expandedNodes}
@@ -247,14 +237,6 @@ export function TopicsPanel() {
             setIsCreateDialogOpen(false);
             setEditingTopic(null);
           }}
-        />
-      )}
-
-      {/* View Topic Dialog */}
-      {topicWithRelationships && (
-        <TopicViewDialog
-          topic={topicWithRelationships as TopicWithRelationships}
-          onClose={() => setViewingTopicId(null)}
         />
       )}
     </div>
@@ -558,200 +540,6 @@ function TopicFormDialog({ topic, categories, onSubmit, onCancel }: TopicFormDia
               </Button>
             </div>
           </form>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-interface TopicViewDialogProps {
-  topic: TopicWithRelationships;
-  onClose: () => void;
-}
-
-function TopicViewDialog({ topic, onClose }: TopicViewDialogProps) {
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-background rounded-lg shadow-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              {topic.icon && <span className="text-3xl">{topic.icon}</span>}
-              <div>
-                <h2 className="text-2xl font-bold">{topic.name}</h2>
-                <div className="flex items-center gap-2 mt-1">
-                  {topic.category && <Badge variant="secondary">{topic.category}</Badge>}
-                  <Badge className={
-                    topic.difficulty === 'beginner' ? 'bg-green-100 text-green-800' :
-                    topic.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-red-100 text-red-800'
-                  }>
-                    {topic.difficulty}
-                  </Badge>
-                  {topic.isActive ? (
-                    <Badge className="bg-green-100 text-green-800">Active</Badge>
-                  ) : (
-                    <Badge variant="destructive">Inactive</Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-            <Button variant="ghost" onClick={onClose}>
-              ×
-            </Button>
-          </div>
-
-          {topic.description && (
-            <div className="mb-6">
-              <h3 className="font-semibold mb-2">Description</h3>
-              <p className="text-muted-foreground">{topic.description}</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Relationships */}
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <HugeiconsIcon icon={FolderIcon} className="size-4" />
-                  Parent Topic
-                </h3>
-                {topic.parent ? (
-                  <Badge variant="outline">{topic.parent.name}</Badge>
-                ) : (
-                  <p className="text-muted-foreground text-sm">No parent topic</p>
-                )}
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <HugeiconsIcon icon={FolderIcon} className="size-4" />
-                  Child Topics
-                </h3>
-                <div className="flex flex-wrap gap-1">
-                  {topic.children?.length ? (
-                    topic.children.map((child) => (
-                      <Badge key={child._id} variant="outline">
-                        {child.name}
-                      </Badge>
-                    ))
-                  ) : (
-                    <p className="text-muted-foreground text-sm">No child topics</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <HugeiconsIcon icon={Link01Icon} className="size-4" />
-                  Related Topics
-                </h3>
-                <div className="flex flex-wrap gap-1">
-                  {topic.related?.length ? (
-                    topic.related.map((related) => (
-                      <Badge key={related._id} variant="outline">
-                        {related.name}
-                      </Badge>
-                    ))
-                  ) : (
-                    <p className="text-muted-foreground text-sm">No related topics</p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold mb-2">Keywords</h3>
-                <div className="flex flex-wrap gap-1">
-                  {topic.keywords.length ? (
-                    topic.keywords.map((keyword, index) => (
-                      <Badge key={index} variant="secondary">
-                        {keyword}
-                      </Badge>
-                    ))
-                  ) : (
-                    <p className="text-muted-foreground text-sm">No keywords</p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <HugeiconsIcon icon={Book01Icon} className="size-4" />
-                  Vocabulary
-                </h3>
-                <div className="flex flex-wrap gap-1">
-                  {topic.vocabulary.length ? (
-                    topic.vocabulary.map((term, index) => (
-                      <Badge key={index} variant="outline">
-                        {term}
-                      </Badge>
-                    ))
-                  ) : (
-                    <p className="text-muted-foreground text-sm">No vocabulary</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Questions */}
-          {topic.questions.length > 0 && (
-            <div className="mt-6">
-              <h3 className="font-semibold mb-2 flex items-center gap-2">
-                <HugeiconsIcon icon={HelpCircleIcon} className="size-4" />
-                Discussion Questions
-              </h3>
-              <div className="space-y-2">
-                {topic.questions.map((question, index) => (
-                  <div key={index} className="p-3 bg-muted rounded">
-                    <p className="text-sm">{question}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Options */}
-          {topic.options.length > 0 && (
-            <div className="mt-6">
-              <h3 className="font-semibold mb-2 flex items-center gap-2">
-                <HugeiconsIcon icon={ListChecks} className="size-4" />
-                Activity Options
-              </h3>
-              <div className="space-y-2">
-                {topic.options.map((option, index) => (
-                  <div key={index} className="p-3 bg-muted rounded">
-                    <p className="text-sm">{option}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Stats */}
-          <div className="mt-6 pt-4 border-t">
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>Usage Count: <strong>{topic.usageCount}</strong></span>
-              <span>Status: <strong>{topic.isActive ? 'Active' : 'Inactive'}</strong></span>
-            </div>
-          </div>
-
-          <div className="flex justify-end mt-6">
-            <Button onClick={onClose}>Close</Button>
-          </div>
         </div>
       </div>
     </div>

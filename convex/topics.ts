@@ -9,6 +9,7 @@ export const create = mutation({
     icon: v.optional(v.string()),
     category: v.optional(v.string()),
     parentTopicId: v.optional(v.id("topics")),
+    parentTopicIds: v.optional(v.array(v.id("topics"))),
     relatedTopicIds: v.optional(v.array(v.id("topics"))),
     keywords: v.optional(v.array(v.string())),
     vocabulary: v.optional(v.array(v.string())),
@@ -27,15 +28,28 @@ export const create = mutation({
       questions: args.questions ?? [],
       options: args.options ?? [],
       relatedTopicIds: args.relatedTopicIds ?? [],
+      parentTopicIds: args.parentTopicIds ?? [],
     });
 
-    // Update parent's childTopicIds if parent is specified
+    // Update parent's childTopicIds if single parent is specified
     if (args.parentTopicId) {
       const parent = await ctx.db.get(args.parentTopicId);
       if (parent) {
         await ctx.db.patch(args.parentTopicId, {
           childTopicIds: [...(parent.childTopicIds || []), topicId],
         });
+      }
+    }
+
+    // Update multiple parents' childTopicIds
+    if (args.parentTopicIds) {
+      for (const parentId of args.parentTopicIds) {
+        const parent = await ctx.db.get(parentId);
+        if (parent) {
+          await ctx.db.patch(parentId, {
+            childTopicIds: [...(parent.childTopicIds || []), topicId],
+          });
+        }
       }
     }
 
@@ -89,6 +103,9 @@ export const getWithRelationships = query({
 
     // Fetch related data
     const parent = topic.parentTopicId ? await ctx.db.get(topic.parentTopicId) : null;
+    const parents = topic.parentTopicIds ? await Promise.all(
+      topic.parentTopicIds.map(id => ctx.db.get(id))
+    ) : [];
     const children = await Promise.all(
       (topic.childTopicIds || []).map(id => ctx.db.get(id))
     );
@@ -99,6 +116,7 @@ export const getWithRelationships = query({
     return {
       ...topic,
       parent,
+      parents: parents.filter(Boolean),
       children: children.filter(Boolean),
       related: related.filter(Boolean),
     };
@@ -131,6 +149,7 @@ export const update = mutation({
     icon: v.optional(v.string()),
     category: v.optional(v.string()),
     parentTopicId: v.optional(v.id("topics")),
+    parentTopicIds: v.optional(v.array(v.id("topics"))),
     relatedTopicIds: v.optional(v.array(v.id("topics"))),
     keywords: v.optional(v.array(v.string())),
     vocabulary: v.optional(v.array(v.string())),
@@ -158,7 +177,7 @@ export const update = mutation({
     if (fields.difficulty !== undefined) update.difficulty = fields.difficulty;
     if (fields.isActive !== undefined) update.isActive = fields.isActive;
 
-    // Handle parent relationship changes
+    // Handle single parent relationship changes
     if (fields.parentTopicId !== undefined && fields.parentTopicId !== existing.parentTopicId) {
       // Remove from old parent
       if (existing.parentTopicId) {
@@ -181,6 +200,35 @@ export const update = mutation({
       }
 
       update.parentTopicId = fields.parentTopicId;
+    }
+
+    // Handle multiple parent relationship changes
+    if (fields.parentTopicIds !== undefined) {
+      // Remove from old parents
+      if (existing.parentTopicIds) {
+        for (const oldParentId of existing.parentTopicIds) {
+          const oldParent = await ctx.db.get(oldParentId);
+          if (oldParent) {
+            await ctx.db.patch(oldParentId, {
+              childTopicIds: (oldParent.childTopicIds || []).filter(childId => childId !== id),
+            });
+          }
+        }
+      }
+
+      // Add to new parents
+      if (fields.parentTopicIds) {
+        for (const newParentId of fields.parentTopicIds) {
+          const newParent = await ctx.db.get(newParentId);
+          if (newParent) {
+            await ctx.db.patch(newParentId, {
+              childTopicIds: [...(newParent.childTopicIds || []), id],
+            });
+          }
+        }
+      }
+
+      update.parentTopicIds = fields.parentTopicIds;
     }
 
     // Handle related topics
@@ -216,9 +264,20 @@ export const getHierarchical = query({
     for (const topic of topics) {
       const topicWithChildren = topicMap.get(topic._id)!;
       
+      // Handle single parent (backward compatibility)
       if (topic.parentTopicId && topicMap.has(topic.parentTopicId)) {
         topicMap.get(topic.parentTopicId)!.children.push(topicWithChildren);
-      } else {
+      } 
+      // Handle multiple parents
+      else if (topic.parentTopicIds && topic.parentTopicIds.length > 0) {
+        for (const parentId of topic.parentTopicIds) {
+          if (topicMap.has(parentId)) {
+            topicMap.get(parentId)!.children.push(topicWithChildren);
+          }
+        }
+      } 
+      // If no parents, it's a root topic
+      else {
         rootTopics.push(topicWithChildren);
       }
     }

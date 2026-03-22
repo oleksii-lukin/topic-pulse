@@ -44,7 +44,8 @@ export default defineSchema({
     description: v.optional(v.string()),
     icon: v.optional(v.string()), // Icon name or emoji
     category: v.optional(v.string()), // Main category (e.g., "Technology", "Culture")
-    parentTopicId: v.optional(v.id("topics")), // For hierarchical topics
+    parentTopicId: v.optional(v.id("topics")), // For backward compatibility - single parent
+    parentTopicIds: v.optional(v.array(v.id("topics"))), // Multiple parent relationships
     childTopicIds: v.optional(v.array(v.id("topics"))), // Reverse relationship
     relatedTopicIds: v.array(v.id("topics")), // Cross-references
     keywords: v.array(v.string()), // AI-relevant search/discovery keywords (not vocabulary terms)
