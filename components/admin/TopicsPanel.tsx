@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
-import { Id, Doc } from '@/convex/_generated/dataModel';
+import { Doc } from '@/convex/_generated/dataModel';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,14 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Add01Icon,
   Search01Icon,
-  Edit02Icon,
-  Delete01Icon,
-  EyeIcon,
   ArrowRight01Icon,
   FolderOpenIcon,
   List,
@@ -35,7 +31,6 @@ type Topic = Doc<"topics">;
 type TopicWithChildren = Topic & { children: TopicWithChildren[] };
 
 export function TopicsPanel() {
-  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -55,12 +50,7 @@ export function TopicsPanel() {
 
   const createTopic = useMutation(api.topics.create);
   const updateTopic = useMutation(api.topics.update);
-  const deleteTopic = useMutation(api.topics.remove);
 
-
-  const handleViewTopic = (topicId: Id<'topics'>) => {
-    router.push(`/admin/topics/${topicId}`);
-  };
 
   const filteredTopics = topics?.filter(topic =>
     topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -83,14 +73,6 @@ export function TopicsPanel() {
       setEditingTopic(null);
     } catch (error) {
       console.error('Failed to update topic:', error);
-    }
-  };
-
-  const handleDeleteTopic = async (topicId: Id<'topics'>) => {
-    try {
-      await deleteTopic({ id: topicId });
-    } catch (error) {
-      console.error('Failed to delete topic:', error);
     }
   };
 
@@ -208,9 +190,6 @@ export function TopicsPanel() {
             <TopicCard
               key={topic._id}
               topic={topic}
-              onView={() => handleViewTopic(topic._id)}
-              onEdit={() => setEditingTopic(topic)}
-              onDelete={handleDeleteTopic}
               isChild={false}
             />
           ))}
@@ -219,9 +198,6 @@ export function TopicsPanel() {
         <HierarchicalTopicsView
           topics={hierarchicalTopics || []}
           searchTerm={searchTerm}
-          onView={handleViewTopic}
-          onEdit={(topic: Topic) => setEditingTopic(topic)}
-          onDelete={handleDeleteTopic}
           expandedNodes={expandedNodes}
           setExpandedNodes={setExpandedNodes}
         />
@@ -546,27 +522,20 @@ function TopicFormDialog({ topic, categories, onSubmit, onCancel }: TopicFormDia
   );
 }
 
-// Topic Card Component
-interface TopicCardProps {
-  topic: Topic;
-  onView: () => void;
-  onEdit: () => void;
-  onDelete: (id: Id<'topics'>) => void;
-  isChild: boolean;
-}
-
-function TopicCard({ topic, onView, onEdit, onDelete, isChild }: TopicCardProps) {
-  const getDifficultyColor = (difficulty?: string) => {
-    switch (difficulty) {
-      case 'beginner': return 'bg-green-100 text-green-800';
-      case 'intermediate': return 'bg-yellow-100 text-yellow-800';
-      case 'advanced': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
+function TopicCard({ topic, isChild }: { topic: Topic; isChild: boolean }) {
+  const router = useRouter();
+  
+  const handleClick = () => {
+    router.push(`/admin/topics/${topic._id}`);
   };
 
   return (
-    <Card className={`hover:shadow-lg transition-shadow ${isChild ? 'ml-6 border-l-4 border-l-blue-200' : ''}`}>
+    <Card 
+      className={`hover:shadow-lg transition-shadow cursor-pointer hover:bg-muted/50 ${
+        isChild ? 'ml-6 border-l-4 border-l-blue-200' : ''
+      }`}
+      onClick={handleClick}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between overflow-hidden">
           <div className="flex items-center gap-3 overflow-hidden">
@@ -623,55 +592,6 @@ function TopicCard({ topic, onView, onEdit, onDelete, isChild }: TopicCardProps)
           </div>
         </div>
 
-        <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onView}
-            className="flex items-center gap-1"
-          >
-            <HugeiconsIcon icon={EyeIcon} className="size-3" />
-            View
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onEdit}
-            className="flex items-center gap-1"
-          >
-            <HugeiconsIcon icon={Edit02Icon} className="size-3" />
-            Edit
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="flex items-center gap-1 text-red-600 hover:text-red-700"
-              >
-                <HugeiconsIcon icon={Delete01Icon} className="size-3" />
-                Delete
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete Topic</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to delete &ldquo;{topic.name}&rdquo;? This action cannot be undone and will remove all relationships.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => onDelete(topic._id)}
-                  className="bg-red-600 hover:bg-red-700"
-                >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
       </CardContent>
     </Card>
   );
@@ -681,14 +601,11 @@ function TopicCard({ topic, onView, onEdit, onDelete, isChild }: TopicCardProps)
 interface HierarchicalTopicsViewProps {
   topics: TopicWithChildren[];
   searchTerm: string;
-  onView: (id: Id<'topics'>) => void;
-  onEdit: (topic: Topic) => void;
-  onDelete: (id: Id<'topics'>) => void;
   expandedNodes: Set<string>;
   setExpandedNodes: (nodes: Set<string>) => void;
 }
 
-function HierarchicalTopicsView({ topics, searchTerm, onView, onEdit, onDelete, expandedNodes, setExpandedNodes }: HierarchicalTopicsViewProps) {
+function HierarchicalTopicsView({ topics, searchTerm, expandedNodes, setExpandedNodes }: HierarchicalTopicsViewProps) {
   const filterTopics = (topicList: TopicWithChildren[]): TopicWithChildren[] => {
     return topicList.filter(topic => 
       topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -716,9 +633,6 @@ function HierarchicalTopicsView({ topics, searchTerm, onView, onEdit, onDelete, 
           key={topic._id}
           topic={topic}
           level={0}
-          onView={onView}
-          onEdit={onEdit}
-          onDelete={onDelete}
           expandedNodes={expandedNodes}
           setExpandedNodes={setExpandedNodes}
         />
@@ -731,14 +645,12 @@ function HierarchicalTopicsView({ topics, searchTerm, onView, onEdit, onDelete, 
 interface TopicTreeNodeProps {
   topic: TopicWithChildren;
   level: number;
-  onView: (id: Id<'topics'>) => void;
-  onEdit: (topic: Topic) => void;
-  onDelete: (id: Id<'topics'>) => void;
   expandedNodes: Set<string>;
   setExpandedNodes: (nodes: Set<string>) => void;
 }
 
-function TopicTreeNode({ topic, level, onView, onEdit, onDelete, expandedNodes, setExpandedNodes }: TopicTreeNodeProps) {
+function TopicTreeNode({ topic, level, expandedNodes, setExpandedNodes }: TopicTreeNodeProps) {
+  const router = useRouter();
   const isExpanded = expandedNodes.has(topic._id);
   const hasChildren = topic.children.length > 0;
   const isRoot = level === 0;
@@ -753,6 +665,10 @@ function TopicTreeNode({ topic, level, onView, onEdit, onDelete, expandedNodes, 
     setExpandedNodes(newExpanded);
   };
 
+  const handleTopicClick = () => {
+    router.push(`/admin/topics/${topic._id}`);
+  };
+
   const getDifficultyColor = (difficulty?: string) => {
     switch (difficulty) {
       case 'beginner': return 'bg-green-100 text-green-800';
@@ -764,16 +680,22 @@ function TopicTreeNode({ topic, level, onView, onEdit, onDelete, expandedNodes, 
 
   return (
     <div className={`${level > 0 ? 'ml-6' : ''}`}>
-      <Card className={`hover:shadow-lg transition-shadow relative ${
-        isRoot ? 'border-2 border-blue-200 bg-blue-50/30' : 
-        level === 1 ? 'border-l-4 border-l-green-200' : 
-        'border-l-2 border-l-gray-200'
-      }`}>
+      <Card 
+        className={`hover:shadow-lg transition-shadow relative cursor-pointer hover:bg-muted/50 ${
+          isRoot ? 'border-2 border-blue-200 bg-blue-50/30' : 
+          level === 1 ? 'border-l-4 border-l-green-200' : 
+          'border-l-2 border-l-gray-200'
+        }`}
+        onClick={handleTopicClick}
+      >
         {hasChildren && (
           <Button
             variant="ghost"
             size="sm"
-            onClick={toggleExpanded}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleExpanded();
+            }}
             className="absolute right-2 top-2 bottom-2 h-auto w-8 hover:bg-muted/50 flex items-center justify-center"
           >
             <HugeiconsIcon 
@@ -848,55 +770,6 @@ function TopicTreeNode({ topic, level, onView, onEdit, onDelete, expandedNodes, 
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onView(topic._id)}
-              className="flex items-center gap-1"
-            >
-              <HugeiconsIcon icon={EyeIcon} className="size-3" />
-              View
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onEdit(topic)}
-              className="flex items-center gap-1"
-            >
-              <HugeiconsIcon icon={Edit02Icon} className="size-3" />
-              Edit
-            </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="flex items-center gap-1 text-red-600 hover:text-red-700"
-                >
-                  <HugeiconsIcon icon={Delete01Icon} className="size-3" />
-                  Delete
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Topic</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Are you sure you want to delete &ldquo;{topic.name}&rdquo;? This action cannot be undone and will remove all relationships.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => onDelete(topic._id)}
-                    className="bg-red-600 hover:bg-red-700"
-                  >
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
         </CardContent>
       </Card>
       
@@ -907,9 +780,6 @@ function TopicTreeNode({ topic, level, onView, onEdit, onDelete, expandedNodes, 
               key={child._id}
               topic={child}
               level={level + 1}
-              onView={onView}
-              onEdit={onEdit}
-              onDelete={onDelete}
               expandedNodes={expandedNodes}
               setExpandedNodes={setExpandedNodes}
             />

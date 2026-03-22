@@ -1,12 +1,17 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useQuery } from 'convex/react';
+import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowLeft01Icon,
@@ -18,8 +23,11 @@ import {
   ListChecks,
   TrendingUp,
   EyeIcon,
+  Delete01Icon,
+  CheckCircle,
 } from "@hugeicons/core-free-icons";
 import { Doc } from '@/convex/_generated/dataModel';
+import { useState } from 'react';
 
 interface TopicWithRelationships extends Doc<"topics"> {
   parent?: Doc<"topics">;
@@ -32,8 +40,17 @@ export default function TopicFocusPage() {
   const params = useParams();
   const router = useRouter();
   const topicId = params.topicId as Id<'topics'>;
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editFormDataState, setEditFormDataState] = useState<Partial<Doc<'topics'>> | null>(null);
+  const [newKeyword, setNewKeyword] = useState('');
+  const [newVocabulary, setNewVocabulary] = useState('');
+  const [newQuestion, setNewQuestion] = useState('');
+  const [newOption, setNewOption] = useState('');
 
   const topicWithRelationships = useQuery(api.topics.getWithRelationships, { id: topicId });
+  const updateTopic = useMutation(api.topics.update);
+  const deleteTopic = useMutation(api.topics.remove);
+  const categories = useQuery(api.topics.getCategories);
 
   if (!topicWithRelationships) {
     return (
@@ -51,6 +68,58 @@ export default function TopicFocusPage() {
       </div>
     );
   }
+
+  const editFormData = editFormDataState || topicWithRelationships;
+
+  const handleEditTopic = () => {
+    setIsEditMode(true);
+    setEditFormDataState(topic);
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditMode(false);
+    setEditFormDataState(null);
+  };
+
+  const handleSaveTopic = async () => {
+    if (!editFormData) return;
+    
+    try {
+      await updateTopic({ id: topic._id, ...editFormData });
+      setIsEditMode(false);
+      setEditFormDataState(null);
+    } catch (error) {
+      console.error('Failed to update topic:', error);
+    }
+  };
+
+  const handleDeleteTopic = async () => {
+    try {
+      await deleteTopic({ id: topic._id });
+      router.push('/admin/topics');
+    } catch (error) {
+      console.error('Failed to delete topic:', error);
+    }
+  };
+
+  const addToArray = (field: keyof Doc<'topics'>, value: string, setValue: (val: string) => void) => {
+    if (value.trim() && editFormData) {
+      setEditFormDataState(prev => ({
+        ...prev,
+        [field]: [...(prev[field] as string[] || []), value.trim()]
+      }));
+      setValue('');
+    }
+  };
+
+  const removeFromArray = (field: keyof Doc<'topics'>, index: number) => {
+    if (editFormData) {
+      setEditFormDataState(prev => ({
+        ...prev,
+        [field]: (prev[field] as string[] || []).filter((_, i) => i !== index)
+      }));
+    }
+  };
 
   const topic = topicWithRelationships as TopicWithRelationships;
 
@@ -94,10 +163,53 @@ export default function TopicFocusPage() {
             </div>
           </div>
         </div>
-        <Button variant="outline" className="flex items-center gap-2">
-          <HugeiconsIcon icon={Edit02Icon} className="size-4" />
-          Edit Topic
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            variant="outline" 
+            className="flex items-center gap-2"
+            onClick={isEditMode ? handleCancelEdit : handleEditTopic}
+          >
+            <HugeiconsIcon icon={Edit02Icon} className="size-4" />
+            {isEditMode ? 'Cancel' : 'Edit Topic'}
+          </Button>
+          {isEditMode && (
+            <Button 
+              onClick={handleSaveTopic}
+              className="flex items-center gap-2"
+            >
+              <HugeiconsIcon icon={CheckCircle} className="size-4" />
+              Save
+            </Button>
+          )}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button 
+                variant="destructive" 
+                className="flex items-center gap-2"
+              >
+                <HugeiconsIcon icon={Delete01Icon} className="size-4" />
+                Delete Topic
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Topic</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete &ldquo;{topic.name}&rdquo;? This action cannot be undone and will remove all relationships.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDeleteTopic}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
 
       {/* Parent Topics Panel */}
@@ -237,6 +349,225 @@ export default function TopicFocusPage() {
           <CardTitle>Topic Details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
+          {isEditMode && editFormData ? (
+            // Edit Form
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="md:col-span-2">
+                  <Label htmlFor="name">Topic Name</Label>
+                  <Input
+                    id="name"
+                    value={editFormData.name || ''}
+                    onChange={(e) => setEditFormDataState(prev => prev ? { ...prev, name: e.target.value } : null)}
+                  />
+                </div>
+                
+                <div className="md:col-span-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={editFormData.description || ''}
+                    onChange={(e) => setEditFormDataState(prev => prev ? { ...prev, description: e.target.value } : null)}
+                    rows={3}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="icon">Icon (Emoji)</Label>
+                  <Input
+                    id="icon"
+                    value={editFormData.icon || ''}
+                    onChange={(e) => setEditFormDataState(prev => prev ? { ...prev, icon: e.target.value } : null)}
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="category">Category</Label>
+                  <Select
+                    value={editFormData.category || ''}
+                    onValueChange={(value) => setEditFormDataState(prev => prev ? { ...prev, category: value } : null)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories?.map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="difficulty">Difficulty</Label>
+                  <Select
+                    value={editFormData.difficulty || 'beginner'}
+                    onValueChange={(value) => setEditFormDataState(prev => prev ? { ...prev, difficulty: value } : null)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="beginner">Beginner</SelectItem>
+                      <SelectItem value="intermediate">Intermediate</SelectItem>
+                      <SelectItem value="advanced">Advanced</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="isActive"
+                    checked={editFormData.isActive ?? true}
+                    onChange={(e) => setEditFormDataState(prev => prev ? { ...prev, isActive: e.target.checked } : null)}
+                    className="rounded"
+                  />
+                  <Label htmlFor="isActive">Active (available for matching)</Label>
+                </div>
+              </div>
+
+              {/* Keywords */}
+              <div>
+                <Label>Keywords</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={newKeyword}
+                    onChange={(e) => setNewKeyword(e.target.value)}
+                    placeholder="Add keyword..."
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('keywords', newKeyword, setNewKeyword))}
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => addToArray('keywords', newKeyword, setNewKeyword)}
+                    variant="outline"
+                  >
+                    Add
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {editFormData.keywords?.map((keyword, index) => (
+                    <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                      {keyword}
+                      <button
+                        type="button"
+                        onClick={() => removeFromArray('keywords', index)}
+                        className="ml-1 text-xs"
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              {/* Vocabulary */}
+              <div>
+                <Label>Vocabulary</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={newVocabulary}
+                    onChange={(e) => setNewVocabulary(e.target.value)}
+                    placeholder="Add vocabulary term..."
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('vocabulary', newVocabulary, setNewVocabulary))}
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => addToArray('vocabulary', newVocabulary, setNewVocabulary)}
+                    variant="outline"
+                  >
+                    Add
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {editFormData.vocabulary?.map((term, index) => (
+                    <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                      {term}
+                      <button
+                        type="button"
+                        onClick={() => removeFromArray('vocabulary', index)}
+                        className="ml-1 text-xs"
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              {/* Questions */}
+              <div>
+                <Label>Discussion Questions</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={newQuestion}
+                    onChange={(e) => setNewQuestion(e.target.value)}
+                    placeholder="Add discussion question..."
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('questions', newQuestion, setNewQuestion))}
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => addToArray('questions', newQuestion, setNewQuestion)}
+                    variant="outline"
+                  >
+                    Add
+                  </Button>
+                </div>
+                <div className="space-y-1">
+                  {editFormData.questions?.map((question, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-muted rounded">
+                      <span className="text-sm">{question}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFromArray('questions', index)}
+                        className="text-red-500 text-sm"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Options */}
+              <div>
+                <Label>Activity Options</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={newOption}
+                    onChange={(e) => setNewOption(e.target.value)}
+                    placeholder="Add activity option..."
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('options', newOption, setNewOption))}
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => addToArray('options', newOption, setNewOption)}
+                    variant="outline"
+                  >
+                    Add
+                  </Button>
+                </div>
+                <div className="space-y-1">
+                  {editFormData.options?.map((option, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-muted rounded">
+                      <span className="text-sm">{option}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFromArray('options', index)}
+                        className="text-red-500 text-sm"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            // View Mode
+            <>
           {topic.description && (
             <div>
               <h3 className="font-semibold mb-2">Description</h3>
@@ -344,6 +675,8 @@ export default function TopicFocusPage() {
               <span>Status: <strong>{topic.isActive ? 'Active' : 'Inactive'}</strong></span>
             </div>
           </div>
+            </>
+          )}
         </CardContent>
       </Card>
 
