@@ -1,7 +1,7 @@
 'use client';
 
-import { DaySchedulePanel } from '@/components/admin/DaySchedulePanel';
+import { redirect } from 'next/navigation';
 
 export default function AdminPage() {
-  return <DaySchedulePanel />;
+  redirect('/admin/calendar');
 }

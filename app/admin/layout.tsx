@@ -92,7 +92,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
 
           <nav className="flex-1 py-4 space-y-0.5 overflow-y-auto">
-            <NavItem href="/admin" icon={Calendar03Icon} label="Calendar" active={pathname === '/admin'} />
+            <NavItem href="/admin/calendar" icon={Calendar03Icon} label="Calendar" active={pathname === '/admin/calendar'} />
             <NavItem href="/admin/topics" icon={BookOpen01Icon} label="Topics" active={pathname === '/admin/topics'} />
             <NavItem href="/admin/cache" icon={DatabaseIcon} label="Cache Stats" active={pathname === '/admin/cache'} />
             <NavItem href="/admin/settings" icon={Settings02Icon} label="Settings" active={pathname === '/admin/settings'} />
