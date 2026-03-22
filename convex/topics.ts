@@ -5,21 +5,111 @@ export const create = mutation({
   args: {
     name: v.string(),
     description: v.optional(v.string()),
-    keywords: v.array(v.string()),
+    icon: v.optional(v.string()),
+    category: v.optional(v.string()),
+    parentTopicId: v.optional(v.id("topics")),
+    relatedTopicIds: v.optional(v.array(v.id("topics"))),
+    keywords: v.optional(v.array(v.string())),
+    vocabulary: v.optional(v.array(v.string())),
+    questions: v.optional(v.array(v.string())),
+    options: v.optional(v.array(v.string())),
+    difficulty: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    return await ctx.db.insert("topics", args);
+    const topicId = await ctx.db.insert("topics", {
+      ...args,
+      childTopicIds: [],
+      isActive: true,
+      usageCount: 0,
+      keywords: args.keywords ?? [],
+      vocabulary: args.vocabulary ?? [],
+      questions: args.questions ?? [],
+      options: args.options ?? [],
+      relatedTopicIds: args.relatedTopicIds ?? [],
+    });
+
+    // Update parent's childTopicIds if parent is specified
+    if (args.parentTopicId) {
+      const parent = await ctx.db.get(args.parentTopicId);
+      if (parent) {
+        await ctx.db.patch(args.parentTopicId, {
+          childTopicIds: [...(parent.childTopicIds || []), topicId],
+        });
+      }
+    }
+
+    return topicId;
   },
 });
 
 export const listRecent = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    // Fetch recent topics to avoid repetition
     return await ctx.db
       .query("topics")
       .order("desc")
       .take(args.limit ?? 50);
+  },
+});
+
+export const list = query({
+  args: { 
+    limit: v.optional(v.number()),
+    category: v.optional(v.string()),
+    activeOnly: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    let topics = await ctx.db.query("topics").order("asc").take(args.limit ?? 200);
+    
+    if (args.category) {
+      topics = topics.filter(topic => topic.category === args.category);
+    }
+    
+    if (args.activeOnly ?? true) {
+      topics = topics.filter(topic => topic.isActive === true);
+    }
+    
+    return topics;
+  },
+});
+
+export const getById = query({
+  args: { id: v.id("topics") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
+  },
+});
+
+export const getWithRelationships = query({
+  args: { id: v.id("topics") },
+  handler: async (ctx, args) => {
+    const topic = await ctx.db.get(args.id);
+    if (!topic) return null;
+
+    // Fetch related data
+    const parent = topic.parentTopicId ? await ctx.db.get(topic.parentTopicId) : null;
+    const children = await Promise.all(
+      topic.childTopicIds.map(id => ctx.db.get(id))
+    );
+    const related = await Promise.all(
+      topic.relatedTopicIds.map(id => ctx.db.get(id))
+    );
+
+    return {
+      ...topic,
+      parent,
+      children: children.filter(Boolean),
+      related: related.filter(Boolean),
+    };
+  },
+});
+
+export const getCategories = query({
+  args: {},
+  handler: async (ctx) => {
+    const topics = await ctx.db.query("topics").collect();
+    const categories = [...new Set(topics.map(t => t.category).filter(Boolean))];
+    return categories.sort();
   },
 });
 
@@ -29,5 +119,113 @@ export const getByEvent = query({
     const event = await ctx.db.get(args.eventId);
     if (!event) return null;
     return await ctx.db.get(event.mainTopicId);
+  },
+});
+
+export const update = mutation({
+  args: {
+    id: v.id("topics"),
+    name: v.optional(v.string()),
+    description: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    category: v.optional(v.string()),
+    parentTopicId: v.optional(v.id("topics")),
+    relatedTopicIds: v.optional(v.array(v.id("topics"))),
+    keywords: v.optional(v.array(v.string())),
+    vocabulary: v.optional(v.array(v.string())),
+    questions: v.optional(v.array(v.string())),
+    options: v.optional(v.array(v.string())),
+    difficulty: v.optional(v.string()),
+    isActive: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const { id, ...fields } = args;
+    const existing = await ctx.db.get(id);
+    if (!existing) throw new Error("Topic not found");
+
+    const update: Record<string, unknown> = {};
+    
+    // Handle simple fields
+    if (fields.name !== undefined) update.name = fields.name;
+    if (fields.description !== undefined) update.description = fields.description;
+    if (fields.icon !== undefined) update.icon = fields.icon;
+    if (fields.category !== undefined) update.category = fields.category;
+    if (fields.keywords !== undefined) update.keywords = fields.keywords;
+    if (fields.vocabulary !== undefined) update.vocabulary = fields.vocabulary;
+    if (fields.questions !== undefined) update.questions = fields.questions;
+    if (fields.options !== undefined) update.options = fields.options;
+    if (fields.difficulty !== undefined) update.difficulty = fields.difficulty;
+    if (fields.isActive !== undefined) update.isActive = fields.isActive;
+
+    // Handle parent relationship changes
+    if (fields.parentTopicId !== undefined && fields.parentTopicId !== existing.parentTopicId) {
+      // Remove from old parent
+      if (existing.parentTopicId) {
+        const oldParent = await ctx.db.get(existing.parentTopicId);
+        if (oldParent) {
+          await ctx.db.patch(existing.parentTopicId, {
+            childTopicIds: (oldParent.childTopicIds || []).filter(childId => childId !== id),
+          });
+        }
+      }
+
+      // Add to new parent
+      if (fields.parentTopicId) {
+        const newParent = await ctx.db.get(fields.parentTopicId);
+        if (newParent) {
+          await ctx.db.patch(fields.parentTopicId, {
+            childTopicIds: [...(newParent.childTopicIds || []), id],
+          });
+        }
+      }
+
+      update.parentTopicId = fields.parentTopicId;
+    }
+
+    // Handle related topics
+    if (fields.relatedTopicIds !== undefined) {
+      update.relatedTopicIds = fields.relatedTopicIds;
+    }
+
+    await ctx.db.patch(id, update);
+  },
+});
+
+export const remove = mutation({
+  args: { id: v.id("topics") },
+  handler: async (ctx, args) => {
+    const topic = await ctx.db.get(args.id);
+    if (!topic) return;
+
+    // Remove from parent's children
+    if (topic.parentTopicId) {
+      const parent = await ctx.db.get(topic.parentTopicId);
+      if (parent) {
+        await ctx.db.patch(topic.parentTopicId, {
+          childTopicIds: parent.childTopicIds.filter(childId => childId !== args.id),
+        });
+      }
+    }
+
+    // Remove as parent from all children
+    if (topic.childTopicIds) {
+      for (const childId of topic.childTopicIds) {
+        await ctx.db.patch(childId, { parentTopicId: undefined });
+      }
+    }
+
+    // Remove from all related topics
+    if (topic.relatedTopicIds) {
+      for (const relatedId of topic.relatedTopicIds) {
+        const related = await ctx.db.get(relatedId);
+        if (related) {
+          await ctx.db.patch(relatedId, {
+            relatedTopicIds: related.relatedTopicIds.filter(id => id !== args.id),
+          });
+        }
+      }
+    }
+
+    await ctx.db.delete(args.id);
   },
 });

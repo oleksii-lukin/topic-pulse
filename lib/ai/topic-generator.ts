@@ -1,5 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { generateObject, generateText } from "ai";
+import { generateObject } from "ai";
 import { z } from "zod";
 
 /**
@@ -21,9 +21,9 @@ const MOCK_TOPICS = [
 ];
 
 const MOCK_MODIFIERS = [
-  { name: "No Verbs Allowed", description: "Practice speaking using only nouns and adjectives for 2 minutes." },
-  { name: "The Optimist Rule", description: "Every sentence must start with a positive outlook." },
-  { name: "Whisper Mode", description: "Maintain a low volume to practice projection and clarity." },
+  { name: "No Verbs Allowed", description: "Practice speaking using only nouns and adjectives for 2 minutes.", keywords: [] },
+  { name: "The Optimist Rule", description: "Every sentence must start with a positive outlook.", keywords: [] },
+  { name: "Whisper Mode", description: "Maintain a low volume to practice projection and clarity.", keywords: [] },
 ];
 
 export async function generateMainTopics(count: number = 3, avoid: string[] = []) {
@@ -52,6 +52,44 @@ export async function generateMainTopics(count: number = 3, avoid: string[] = []
   } catch (error) {
     console.error("[AI] Topic generation failed:", error);
     return MOCK_TOPICS.slice(0, count);
+  }
+}
+
+/**
+ * Generate Secret Modifier topics — conversational "twists" or constraints
+ * that add variety within a 2-hour cycle.
+ */
+export async function generateModifiers(count: number = 3, avoid: string[] = []) {
+  if (!openai) {
+    console.warn("[AI] No OpenAI API key found. Using mock modifiers.");
+    return MOCK_MODIFIERS.filter(m => !avoid.includes(m.name)).slice(0, count);
+  }
+
+  try {
+    const { object } = await generateObject({
+      model: openai("gpt-4o"),
+      schema: z.object({
+        modifiers: z.array(z.object({
+          name: z.string(),
+          description: z.string(),
+          keywords: z.array(z.string()),
+        })),
+      }),
+      prompt: `Generate ${count} creative "Secret Modifier" topics for a language learning platform.
+      These are fun conversational constraints or twists applied on top of the main discussion topic.
+      Examples: role-play scenarios, communication rules, perspective shifts.
+      
+      Each modifier should:
+      - Have a catchy short name (3-6 words)
+      - A clear 1-sentence description of the constraint
+      - 0-3 keywords (can be empty)
+      
+      AVOID these recently used modifiers: ${avoid.join(", ")}`,
+    });
+    return object.modifiers;
+  } catch (error) {
+    console.error("[AI] Modifier generation failed:", error);
+    return MOCK_MODIFIERS.slice(0, count);
   }
 }
 

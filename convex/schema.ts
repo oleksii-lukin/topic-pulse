@@ -10,6 +10,7 @@ export default defineSchema({
     avatarUrl: v.optional(v.string()),
     cefrLevel: v.optional(v.string()), // A1-C2
     eloRating: v.number(), // Hidden ELO, default 1200
+    role: v.optional(v.union(v.literal("admin"), v.literal("user"))), // Access control
     interests: v.array(v.id("interests")),
     goals: v.array(v.string()),
     weeklyAvailability: v.optional(
@@ -34,13 +35,30 @@ export default defineSchema({
   interests: defineTable({
     name: v.string(),
     category: v.optional(v.string()),
-  }).index("by_name", ["name"]),
+  })
+    .index("by_name", ["name"])
+    .index("by_category", ["category"]),
 
   topics: defineTable({
     name: v.string(),
     description: v.optional(v.string()),
-    keywords: v.array(v.string()),
-  }).index("by_name", ["name"]),
+    icon: v.optional(v.string()), // Icon name or emoji
+    category: v.optional(v.string()), // Main category (e.g., "Technology", "Culture")
+    parentTopicId: v.optional(v.id("topics")), // For hierarchical topics
+    childTopicIds: v.optional(v.array(v.id("topics"))), // Reverse relationship
+    relatedTopicIds: v.array(v.id("topics")), // Cross-references
+    keywords: v.array(v.string()), // AI-relevant search/discovery keywords (not vocabulary terms)
+    vocabulary: v.array(v.string()), // Associated vocabulary terms
+    questions: v.array(v.string()), // Sample discussion questions
+    options: v.array(v.string()), // Multiple choice options for activities
+    difficulty: v.optional(v.string()), // "beginner", "intermediate", "advanced"
+    isActive: v.boolean(), // Whether topic is available for matching
+    usageCount: v.number(), // Track popularity
+  })
+    .index("by_name", ["name"])
+    .index("by_category", ["category"])
+    .index("by_parent", ["parentTopicId"])
+    .index("by_active", ["isActive"]),
 
   keywords: defineTable({
     term: v.string(),

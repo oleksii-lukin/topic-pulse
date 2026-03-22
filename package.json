@@ -12,7 +12,8 @@
     "lint:fix": "eslint --fix",
     "test": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "seed": "convex run data/seedInterests:seed"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.58",
