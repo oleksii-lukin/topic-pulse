@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Nunito_Sans } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import { ConvexQueryCacheProvider } from "convex-helpers/react/cache/provider";
 
 import { PHProvider, PostHogPageView } from "@/lib/posthog";
 import { Navbar } from "@/components/Navbar";
@@ -45,7 +46,11 @@ export default function RootLayout({
           <ClerkProvider dynamic>
             <ConvexClientProvider>
               <Navbar />
-              <main>{children}</main>
+              <main>
+                <ConvexQueryCacheProvider>
+                  {children}
+                </ConvexQueryCacheProvider>
+              </main>
             </ConvexClientProvider>
           </ClerkProvider>
         </PHProvider>
