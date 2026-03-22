@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { Doc, Id } from "./_generated/dataModel";
 
 export const create = mutation({
   args: {
@@ -89,10 +90,10 @@ export const getWithRelationships = query({
     // Fetch related data
     const parent = topic.parentTopicId ? await ctx.db.get(topic.parentTopicId) : null;
     const children = await Promise.all(
-      topic.childTopicIds.map(id => ctx.db.get(id))
+      (topic.childTopicIds || []).map(id => ctx.db.get(id))
     );
     const related = await Promise.all(
-      topic.relatedTopicIds.map(id => ctx.db.get(id))
+      (topic.relatedTopicIds || []).map(id => ctx.db.get(id))
     );
 
     return {
@@ -191,6 +192,41 @@ export const update = mutation({
   },
 });
 
+export const getHierarchical = query({
+  args: { 
+    category: v.optional(v.string()),
+    activeOnly: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    let topics = await ctx.db.query("topics").order("asc").take(200);
+    
+    if (args.category) {
+      topics = topics.filter(topic => topic.category === args.category);
+    }
+    
+    if (args.activeOnly ?? true) {
+      topics = topics.filter(topic => topic.isActive === true);
+    }
+
+    // Build hierarchy
+    type TopicWithChildren = Doc<"topics"> & { children: TopicWithChildren[] };
+    const topicMap = new Map(topics.map(t => [t._id, { ...t, children: [] as TopicWithChildren[] }] as [Id<"topics">, TopicWithChildren]));
+    const rootTopics: TopicWithChildren[] = [];
+
+    for (const topic of topics) {
+      const topicWithChildren = topicMap.get(topic._id)!;
+      
+      if (topic.parentTopicId && topicMap.has(topic.parentTopicId)) {
+        topicMap.get(topic.parentTopicId)!.children.push(topicWithChildren);
+      } else {
+        rootTopics.push(topicWithChildren);
+      }
+    }
+
+    return rootTopics;
+  },
+});
+
 export const remove = mutation({
   args: { id: v.id("topics") },
   handler: async (ctx, args) => {
@@ -202,7 +238,7 @@ export const remove = mutation({
       const parent = await ctx.db.get(topic.parentTopicId);
       if (parent) {
         await ctx.db.patch(topic.parentTopicId, {
-          childTopicIds: parent.childTopicIds.filter(childId => childId !== args.id),
+          childTopicIds: (parent.childTopicIds || []).filter(childId => childId !== args.id),
         });
       }
     }

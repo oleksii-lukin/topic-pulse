@@ -27,9 +27,16 @@ import {
   TrendingUp,
   CheckCircle,
   XCircle,
+  ArrowRight01Icon,
+  FolderOpenIcon,
+  List,
+  CollapseIcon,
+  ExpandIcon,
 } from "@hugeicons/core-free-icons";
 
 type Topic = Doc<"topics">;
+
+type TopicWithChildren = Topic & { children: TopicWithChildren[] };
 
 interface TopicWithRelationships extends Topic {
   parent?: Topic;
@@ -43,8 +50,14 @@ export function TopicsPanel() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
   const [viewingTopicId, setViewingTopicId] = useState<Id<'topics'> | null>(null);
+  const [viewMode, setViewMode] = useState<'flat' | 'hierarchical'>('hierarchical');
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
 
   const topics = useQuery(api.topics.list, { 
+    category: selectedCategory === 'all' ? undefined : selectedCategory,
+    activeOnly: false 
+  });
+  const hierarchicalTopics = useQuery(api.topics.getHierarchical, { 
     category: selectedCategory === 'all' ? undefined : selectedCategory,
     activeOnly: false 
   });
@@ -140,128 +153,95 @@ export function TopicsPanel() {
             ))}
           </SelectContent>
         </Select>
+        <div className="flex gap-1 p-1 bg-muted rounded-lg">
+          <Button
+            variant={viewMode === 'flat' ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => setViewMode('flat')}
+            className="flex items-center gap-2"
+          >
+            <HugeiconsIcon icon={List} className="size-4" />
+            Flat
+          </Button>
+          <Button
+            variant={viewMode === 'hierarchical' ? 'default' : 'ghost'}
+            size="sm"
+            onClick={() => setViewMode('hierarchical')}
+            className="flex items-center gap-2"
+          >
+            <HugeiconsIcon icon={FolderOpenIcon} className="size-4" />
+            Hierarchical
+          </Button>
+          {viewMode === 'hierarchical' && (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setExpandedNodes(new Set())}
+                className="flex items-center gap-2"
+                title="Collapse all"
+              >
+                <HugeiconsIcon icon={CollapseIcon} className="size-4" />
+                Collapse All
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const allNodeIds = new Set<string>();
+                  const collectIds = (topics: TopicWithChildren[]) => {
+                    topics.forEach(topic => {
+                      if (topic.children.length > 0) {
+                        allNodeIds.add(topic._id);
+                        collectIds(topic.children);
+                      }
+                    });
+                  };
+                  collectIds(hierarchicalTopics || []);
+                  setExpandedNodes(allNodeIds);
+                }}
+                className="flex items-center gap-2"
+                title="Expand all"
+              >
+                <HugeiconsIcon icon={ExpandIcon} className="size-4" />
+                Expand All
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Topics Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filteredTopics.map((topic) => (
-          <Card key={topic._id} className="hover:shadow-lg transition-shadow">
-            <CardHeader className="pb-3">
-              <div className="flex items-start justify-between overflow-hidden">
-                <div className="flex items-center gap-3 overflow-hidden">
-                  {topic.icon && <span className="text-2xl">{topic.icon}</span>}
-                  <div className="flex-1 min-w-0">
-                    <CardTitle className="text-lg truncate w-full">{topic.name}</CardTitle>
-                    {topic.category && (
-                      <Badge variant="secondary" className="mt-1">
-                        {topic.category}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  {topic.isActive ? (
-                    <HugeiconsIcon icon={CheckCircle} className="size-4 text-green-500" />
-                  ) : (
-                    <HugeiconsIcon icon={XCircle} className="size-4 text-red-500" />
-                  )}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {topic.description && (
-                <CardDescription className="mb-3 line-clamp-2">
-                  {topic.description}
-                </CardDescription>
-            )}
-              
-              <div className="flex flex-wrap gap-1 mb-3">
-                {topic.keywords.slice(0, 3).map((keyword, index) => (
-                  <Badge key={index} variant="outline" className="text-xs">
-                    {keyword}
-                  </Badge>
-                ))}
-                {topic.keywords.length > 3 && (
-                  <Badge variant="outline" className="text-xs">
-                    +{topic.keywords.length - 3}
-                  </Badge>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
-                <div className="flex items-center gap-4">
-                  {topic.difficulty && (
-                    <Badge className={getDifficultyColor(topic.difficulty)}>
-                      {topic.difficulty}
-                    </Badge>
-                  )}
-                  <span className="flex items-center gap-1">
-                    <HugeiconsIcon icon={TrendingUp} className="size-3" />
-                    {topic.usageCount}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setViewingTopicId(topic._id)}
-                  className="flex items-center gap-1"
-                >
-                  <HugeiconsIcon icon={EyeIcon} className="size-3" />
-                  View
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingTopic(topic)}
-                  className="flex items-center gap-1"
-                >
-                  <HugeiconsIcon icon={Edit02Icon} className="size-3" />
-                  Edit
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="flex items-center gap-1 text-red-600 hover:text-red-700"
-                    >
-                      <HugeiconsIcon icon={Delete01Icon} className="size-3" />
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete Topic</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Are you sure you want to delete &ldquo;{topic.name}&rdquo;? This action cannot be undone and will remove all relationships.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => handleDeleteTopic(topic._id)}
-                        className="bg-red-600 hover:bg-red-700"
-                      >
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {/* Topics Display */}
+      {viewMode === 'flat' ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredTopics.map((topic) => (
+            <TopicCard
+              key={topic._id}
+              topic={topic}
+              onView={() => setViewingTopicId(topic._id)}
+              onEdit={() => setEditingTopic(topic)}
+              onDelete={handleDeleteTopic}
+              isChild={false}
+            />
+          ))}
+        </div>
+      ) : (
+        <HierarchicalTopicsView
+          topics={hierarchicalTopics || []}
+          searchTerm={searchTerm}
+          onView={(id: Id<'topics'>) => setViewingTopicId(id)}
+          onEdit={(topic: Topic) => setEditingTopic(topic)}
+          onDelete={handleDeleteTopic}
+          expandedNodes={expandedNodes}
+          setExpandedNodes={setExpandedNodes}
+        />
+      )}
 
       {/* Create/Edit Topic Dialog */}
       {(isCreateDialogOpen || editingTopic) && (
         <TopicFormDialog
           topic={editingTopic}
-          topics={topics || []}
-          categories={categories || []}
+          categories={(categories || []).filter(Boolean) as string[]}
           onSubmit={editingTopic ? handleUpdateTopic : handleCreateTopic}
           onCancel={() => {
             setIsCreateDialogOpen(false);
@@ -774,6 +754,380 @@ function TopicViewDialog({ topic, onClose }: TopicViewDialogProps) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Topic Card Component
+interface TopicCardProps {
+  topic: Topic;
+  onView: () => void;
+  onEdit: () => void;
+  onDelete: (id: Id<'topics'>) => void;
+  isChild: boolean;
+}
+
+function TopicCard({ topic, onView, onEdit, onDelete, isChild }: TopicCardProps) {
+  const getDifficultyColor = (difficulty?: string) => {
+    switch (difficulty) {
+      case 'beginner': return 'bg-green-100 text-green-800';
+      case 'intermediate': return 'bg-yellow-100 text-yellow-800';
+      case 'advanced': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <Card className={`hover:shadow-lg transition-shadow ${isChild ? 'ml-6 border-l-4 border-l-blue-200' : ''}`}>
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between overflow-hidden">
+          <div className="flex items-center gap-3 overflow-hidden">
+            {topic.icon && <span className="text-2xl">{topic.icon}</span>}
+            <div className="flex-1 min-w-0">
+              <CardTitle className="text-lg truncate w-full">{topic.name}</CardTitle>
+              {topic.category && (
+                <Badge variant="secondary" className="mt-1">
+                  {topic.category}
+                </Badge>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            {topic.isActive ? (
+              <HugeiconsIcon icon={CheckCircle} className="size-4 text-green-500" />
+            ) : (
+              <HugeiconsIcon icon={XCircle} className="size-4 text-red-500" />
+            )}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {topic.description && (
+          <CardDescription className="mb-3 line-clamp-2">
+            {topic.description}
+          </CardDescription>
+        )}
+          
+        <div className="flex flex-wrap gap-1 mb-3">
+          {topic.keywords.slice(0, 3).map((keyword, index) => (
+            <Badge key={index} variant="outline" className="text-xs">
+              {keyword}
+            </Badge>
+          ))}
+          {topic.keywords.length > 3 && (
+            <Badge variant="outline" className="text-xs">
+              +{topic.keywords.length - 3}
+            </Badge>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
+          <div className="flex items-center gap-4">
+            {topic.difficulty && (
+              <Badge className={getDifficultyColor(topic.difficulty)}>
+                {topic.difficulty}
+              </Badge>
+            )}
+            <span className="flex items-center gap-1">
+              <HugeiconsIcon icon={TrendingUp} className="size-3" />
+              {topic.usageCount}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onView}
+            className="flex items-center gap-1"
+          >
+            <HugeiconsIcon icon={EyeIcon} className="size-3" />
+            View
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onEdit}
+            className="flex items-center gap-1"
+          >
+            <HugeiconsIcon icon={Edit02Icon} className="size-3" />
+            Edit
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="flex items-center gap-1 text-red-600 hover:text-red-700"
+              >
+                <HugeiconsIcon icon={Delete01Icon} className="size-3" />
+                Delete
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Topic</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete &ldquo;{topic.name}&rdquo;? This action cannot be undone and will remove all relationships.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => onDelete(topic._id)}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Hierarchical Topics View Component
+interface HierarchicalTopicsViewProps {
+  topics: TopicWithChildren[];
+  searchTerm: string;
+  onView: (id: Id<'topics'>) => void;
+  onEdit: (topic: Topic) => void;
+  onDelete: (id: Id<'topics'>) => void;
+  expandedNodes: Set<string>;
+  setExpandedNodes: (nodes: Set<string>) => void;
+}
+
+function HierarchicalTopicsView({ topics, searchTerm, onView, onEdit, onDelete, expandedNodes, setExpandedNodes }: HierarchicalTopicsViewProps) {
+  const filterTopics = (topicList: TopicWithChildren[]): TopicWithChildren[] => {
+    return topicList.filter(topic => 
+      topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      topic.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    ).map(topic => ({
+      ...topic,
+      children: filterTopics(topic.children)
+    }));
+  };
+
+  const filteredTopics = filterTopics(topics);
+
+  if (filteredTopics.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        No topics found matching your search.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {filteredTopics.map((topic) => (
+        <TopicTreeNode
+          key={topic._id}
+          topic={topic}
+          level={0}
+          onView={onView}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          expandedNodes={expandedNodes}
+          setExpandedNodes={setExpandedNodes}
+        />
+      ))}
+    </div>
+  );
+}
+
+// Topic Tree Node Component
+interface TopicTreeNodeProps {
+  topic: TopicWithChildren;
+  level: number;
+  onView: (id: Id<'topics'>) => void;
+  onEdit: (topic: Topic) => void;
+  onDelete: (id: Id<'topics'>) => void;
+  expandedNodes: Set<string>;
+  setExpandedNodes: (nodes: Set<string>) => void;
+}
+
+function TopicTreeNode({ topic, level, onView, onEdit, onDelete, expandedNodes, setExpandedNodes }: TopicTreeNodeProps) {
+  const isExpanded = expandedNodes.has(topic._id);
+  const hasChildren = topic.children.length > 0;
+  const isRoot = level === 0;
+
+  const toggleExpanded = () => {
+    const newExpanded = new Set(expandedNodes);
+    if (newExpanded.has(topic._id)) {
+      newExpanded.delete(topic._id);
+    } else {
+      newExpanded.add(topic._id);
+    }
+    setExpandedNodes(newExpanded);
+  };
+
+  const getDifficultyColor = (difficulty?: string) => {
+    switch (difficulty) {
+      case 'beginner': return 'bg-green-100 text-green-800';
+      case 'intermediate': return 'bg-yellow-100 text-yellow-800';
+      case 'advanced': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <div className={`${level > 0 ? 'ml-6' : ''}`}>
+      <Card className={`hover:shadow-lg transition-shadow relative ${
+        isRoot ? 'border-2 border-blue-200 bg-blue-50/30' : 
+        level === 1 ? 'border-l-4 border-l-green-200' : 
+        'border-l-2 border-l-gray-200'
+      }`}>
+        {hasChildren && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleExpanded}
+            className="absolute right-2 top-2 bottom-2 h-auto w-8 hover:bg-muted/50 flex items-center justify-center"
+          >
+            <HugeiconsIcon 
+              icon={ArrowRight01Icon} 
+              className={`size-4 transition-transform ${isExpanded ? 'rotate-90' : ''}`} 
+            />
+          </Button>
+        )}
+        <CardHeader className="pb-3 pr-12">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3 flex-1">
+              {topic.icon && <span className="text-2xl">{topic.icon}</span>}
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <CardTitle className="text-lg">{topic.name}</CardTitle>
+                  {isRoot && <Badge className="bg-blue-100 text-blue-800">Parent</Badge>}
+                  {level === 1 && <Badge variant="outline" className="text-green-700">Sub-topic</Badge>}
+                  {level > 1 && <Badge variant="outline" className="text-gray-600">Derived</Badge>}
+                </div>
+                {topic.category && (
+                  <Badge variant="secondary" className="mt-1">
+                    {topic.category}
+                  </Badge>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              {topic.isActive ? (
+                <HugeiconsIcon icon={CheckCircle} className="size-4 text-green-500" />
+              ) : (
+                <HugeiconsIcon icon={XCircle} className="size-4 text-red-500" />
+              )}
+              {hasChildren && (
+                <Badge variant="outline" className="text-xs">
+                  {topic.children.length} {topic.children.length === 1 ? 'child' : 'children'}
+                </Badge>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pr-12">
+          {topic.description && (
+            <CardDescription className="mb-3 line-clamp-2">
+              {topic.description}
+            </CardDescription>
+          )}
+            
+          <div className="flex flex-wrap gap-1 mb-3">
+            {topic.keywords.slice(0, 3).map((keyword, index) => (
+              <Badge key={index} variant="outline" className="text-xs">
+                {keyword}
+              </Badge>
+            ))}
+            {topic.keywords.length > 3 && (
+              <Badge variant="outline" className="text-xs">
+                +{topic.keywords.length - 3}
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
+            <div className="flex items-center gap-4">
+              {topic.difficulty && (
+                <Badge className={getDifficultyColor(topic.difficulty)}>
+                  {topic.difficulty}
+                </Badge>
+              )}
+              <span className="flex items-center gap-1">
+                <HugeiconsIcon icon={TrendingUp} className="size-3" />
+                {topic.usageCount}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onView(topic._id)}
+              className="flex items-center gap-1"
+            >
+              <HugeiconsIcon icon={EyeIcon} className="size-3" />
+              View
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onEdit(topic)}
+              className="flex items-center gap-1"
+            >
+              <HugeiconsIcon icon={Edit02Icon} className="size-3" />
+              Edit
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="flex items-center gap-1 text-red-600 hover:text-red-700"
+                >
+                  <HugeiconsIcon icon={Delete01Icon} className="size-3" />
+                  Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Topic</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to delete &ldquo;{topic.name}&rdquo;? This action cannot be undone and will remove all relationships.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => onDelete(topic._id)}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {hasChildren && isExpanded && (
+        <div className="mt-2 space-y-2">
+          {topic.children.map((child) => (
+            <TopicTreeNode
+              key={child._id}
+              topic={child}
+              level={level + 1}
+              onView={onView}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              expandedNodes={expandedNodes}
+              setExpandedNodes={setExpandedNodes}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
