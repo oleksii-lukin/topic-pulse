@@ -168,6 +168,16 @@ export function DaySchedulePanel() {
     return eventMap.get(timestamp.getTime()) || null;
   };
 
+  const handleEventEdit = useCallback((event: Event) => {
+    setDialogState({ mode: 'edit', event });
+  }, []);
+
+  const handleEventCreate = useCallback((hour: number) => {
+    const timestamp = new Date(currentDate);
+    timestamp.setHours(hour, 0, 0, 0);
+    setDialogState({ mode: 'create', start: timestamp.getTime() });
+  }, [currentDate]);
+
   const handleGenerate = useCallback(async () => {
     setGenerating(true);
     setGenResult(null);
@@ -270,12 +280,8 @@ export function DaySchedulePanel() {
               topics={topics ?? []}
               time={slot.label}
               isMainSlot={true}
-              onEdit={(event) => setDialogState({ mode: 'edit', event })}
-              onCreate={() => {
-                const timestamp = new Date(currentDate);
-                timestamp.setHours(slot.hour, 0, 0, 0);
-                setDialogState({ mode: 'create', start: timestamp.getTime() });
-              }}
+              onEdit={handleEventEdit}
+              onCreate={() => handleEventCreate(slot.hour)}
             />
           ))}
         </div>
@@ -295,12 +301,8 @@ export function DaySchedulePanel() {
               topics={topics ?? []}
               time={slot.label}
               isMainSlot={false}
-              onEdit={(event) => setDialogState({ mode: 'edit', event })}
-              onCreate={() => {
-                const timestamp = new Date(currentDate);
-                timestamp.setHours(slot.hour, 0, 0, 0);
-                setDialogState({ mode: 'create', start: timestamp.getTime() });
-              }}
+              onEdit={handleEventEdit}
+              onCreate={() => handleEventCreate(slot.hour)}
             />
           ))}
         </div>
