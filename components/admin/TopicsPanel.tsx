@@ -30,6 +30,15 @@ type Topic = Doc<"topics">;
 
 type TopicWithChildren = Topic & { children: TopicWithChildren[] };
 
+const getDifficultyColor = (difficulty?: string) => {
+  switch (difficulty) {
+    case 'beginner': return 'bg-green-100 text-green-800';
+    case 'intermediate': return 'bg-yellow-100 text-yellow-800';
+    case 'advanced': return 'bg-red-100 text-red-800';
+    default: return 'bg-gray-100 text-gray-800';
+  }
+};
+
 export function TopicsPanel() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -76,15 +85,7 @@ export function TopicsPanel() {
     }
   };
 
-  const getDifficultyColor = (difficulty?: string) => {
-    switch (difficulty) {
-      case 'beginner': return 'bg-green-100 text-green-800';
-      case 'intermediate': return 'bg-yellow-100 text-yellow-800';
-      case 'advanced': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
+  
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -669,15 +670,7 @@ function TopicTreeNode({ topic, level, expandedNodes, setExpandedNodes }: TopicT
     router.push(`/admin/topics/${topic._id}`);
   };
 
-  const getDifficultyColor = (difficulty?: string) => {
-    switch (difficulty) {
-      case 'beginner': return 'bg-green-100 text-green-800';
-      case 'intermediate': return 'bg-yellow-100 text-yellow-800';
-      case 'advanced': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
+  
   return (
     <div className={`${level > 0 ? 'ml-6' : ''}`}>
       <Card 
