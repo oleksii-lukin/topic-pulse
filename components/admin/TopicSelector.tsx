@@ -4,7 +4,6 @@ import { useState, useMemo } from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Doc } from '@/convex/_generated/dataModel';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,6 +99,7 @@ export function TopicSelector({
         <div className="grid gap-3">
           {filteredTopics.map((topic) => (
             <Card 
+              key={topic._id}
               className={`hover:shadow-lg transition-shadow cursor-pointer hover:bg-muted/50 ${
                 isTopicSelected(topic._id) ? 'ring-2 ring-primary bg-primary/5' : ''
               }`}
