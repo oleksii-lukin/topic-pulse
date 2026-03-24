@@ -1,12 +1,12 @@
 import { v } from "convex/values";
-import { internalMutation, internalAction, query, mutation } from "./_generated/server";
+import { mutation, query, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 
 /**
  * Logic for managing global "Pulse" events and modifiers.
  */
 
-export const generateNewCycle = internalAction({
+export const generateNewCycle = internalMutation({
   args: {},
   handler: async (ctx) => {
     await ctx.runMutation(internal.events.createEventInternal, {
@@ -106,17 +106,75 @@ export const createEvent = mutation({
 export const updateEvent = mutation({
   args: {
     id: v.id("events"),
-    mainTopicId: v.optional(v.id("topics")),
-    modifierIds: v.optional(v.array(v.id("topics"))),
-    status: v.optional(v.string()),
+    mainTopicId: v.id("topics"),
+    modifierIds: v.array(v.id("topics")),
+    status: v.string(),
   },
   handler: async (ctx, args) => {
-    const { id, ...fields } = args;
-    const update: Record<string, unknown> = {};
-    if (fields.mainTopicId !== undefined) update.mainTopicId = fields.mainTopicId;
-    if (fields.modifierIds !== undefined) update.modifierIds = fields.modifierIds;
-    if (fields.status !== undefined) update.status = fields.status;
-    await ctx.db.patch(id, update);
+    const { id, mainTopicId, modifierIds, status } = args;
+    
+    const event = await ctx.db.get(id);
+    if (!event) {
+      throw new Error("Event not found");
+    }
+
+    // Check if event is becoming active
+    const isBecomingActive = event.status !== "active" && status === "active";
+    
+    await ctx.db.patch(id, {
+      mainTopicId,
+      modifierIds,
+      status,
+    });
+
+    // Record topic activation if event is becoming active
+    if (isBecomingActive) {
+      await ctx.scheduler.runAfter(0, internal.events.recordTopicActivation, {
+        eventId: id,
+        mainTopicId,
+        modifierIds,
+      });
+    }
+
+    return id;
+  },
+});
+
+export const recordTopicActivation = internalMutation({
+  args: {
+    eventId: v.id("events"),
+    mainTopicId: v.id("topics"),
+    modifierIds: v.array(v.id("topics")),
+  },
+  handler: async (ctx, args) => {
+    const { eventId, mainTopicId, modifierIds } = args;
+    const now = Date.now();
+
+    // Record main topic activation
+    await ctx.db.patch(mainTopicId, {
+      lastActivatedAsMainAt: now,
+    });
+
+    await ctx.db.insert("topicActivationHistory", {
+      topicId: mainTopicId,
+      timestamp: now,
+      role: "main",
+      eventId,
+    });
+
+    // Record modifier activations
+    for (const modifierId of modifierIds) {
+      await ctx.db.patch(modifierId, {
+        lastActivatedAsModifierAt: now,
+      });
+
+      await ctx.db.insert("topicActivationHistory", {
+        topicId: modifierId,
+        timestamp: now,
+        role: "modifier",
+        eventId,
+      });
+    }
   },
 });
 

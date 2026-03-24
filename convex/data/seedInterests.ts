@@ -907,7 +907,8 @@ export const seed = mutation({
           childTopicIds: [],
           relatedTopicIds: [],
           isActive: true,
-          usageCount: 0
+          usageCount: 0,
+          sessionCount: 0
         });
         topicIds[topic.name] = topicId;
       } else {

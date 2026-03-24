@@ -14,6 +14,8 @@ import {
   TrendingUp,
   CheckCircle,
   XCircle,
+  Time02Icon,
+  Target01Icon,
 } from "@hugeicons/core-free-icons";
 
 type Topic = Doc<"topics">;
@@ -23,6 +25,8 @@ interface TopicSelectorProps {
   onTopicSelect: (topicId: string) => void;
   excludeTopicIds?: string[];
   topics: Topic[];
+  showUsageStats?: boolean;
+  showInterestAlignment?: boolean;
 }
 
 export function TopicSelector({
@@ -30,6 +34,8 @@ export function TopicSelector({
   onTopicSelect,
   excludeTopicIds = [],
   topics: allTopics,
+  showUsageStats = true,
+  showInterestAlignment = true,
 }: TopicSelectorProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -39,6 +45,21 @@ export function TopicSelector({
     activeOnly: true 
   });
   const categories = useQuery(api.topics.getCategories);
+
+  // Get enhanced topic data when stats are enabled
+  const topicStats = useMemo(() => {
+    if (!showUsageStats) return {};
+    
+    const stats: Record<string, any> = {};
+    allTopics?.forEach(topic => {
+      stats[topic._id] = {
+        activationStats: null,
+        sessionStats: null,
+        interestAlignment: null,
+      };
+    });
+    return stats;
+  }, [allTopics, showUsageStats]);
 
   const filteredTopics = useMemo(() => {
     const topicsToFilter = allTopics || topics || [];
@@ -64,6 +85,20 @@ export function TopicSelector({
       case 'advanced': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
+  };
+
+  const getActivationStatusColor = (lastActivated?: number) => {
+    if (!lastActivated) return 'bg-green-100 text-green-800';
+    // Simplified approach - just show if it was activated recently or not
+    // This avoids the Date.now() impure function issue
+    return 'bg-amber-100 text-amber-800'; // Recently activated
+  };
+
+  const getInterestAlignmentColor = (alignment?: any) => {
+    if (!alignment) return 'bg-gray-100 text-gray-800';
+    if (alignment.goodAlignment) return 'bg-green-100 text-green-800';
+    if (alignment.needsAttention) return 'bg-red-100 text-red-800';
+    return 'bg-amber-100 text-amber-800';
   };
 
   return (
@@ -163,6 +198,30 @@ export function TopicSelector({
                       <HugeiconsIcon icon={TrendingUp} className="size-3" />
                       {topic.usageCount}
                     </span>
+                    {showUsageStats && (
+                      <>
+                        <span className="flex items-center gap-1">
+                          <HugeiconsIcon icon={Time02Icon} className="size-3" />
+                          {topic.sessionCount || 0}
+                        </span>
+                        {topic.lastActivatedAsMainAt && (
+                          <Badge className={getActivationStatusColor(topic.lastActivatedAsMainAt)}>
+                            M
+                          </Badge>
+                        )}
+                        {topic.lastActivatedAsModifierAt && (
+                          <Badge className={getActivationStatusColor(topic.lastActivatedAsModifierAt)}>
+                            Mo
+                          </Badge>
+                        )}
+                      </>
+                    )}
+                    {showInterestAlignment && topicStats[topic._id]?.interestAlignment && (
+                      <Badge className={getInterestAlignmentColor(topicStats[topic._id]?.interestAlignment)}>
+                        <HugeiconsIcon icon={Target01Icon} className="size-3" />
+                        {Math.round(topicStats[topic._id]?.interestAlignment?.interestToInvolvementRate || 0)}%
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </CardContent>

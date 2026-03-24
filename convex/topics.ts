@@ -23,6 +23,7 @@ export const create = mutation({
       childTopicIds: [],
       isActive: true,
       usageCount: 0,
+      sessionCount: 0,
       keywords: args.keywords ?? [],
       vocabulary: args.vocabulary ?? [],
       questions: args.questions ?? [],
@@ -322,5 +323,181 @@ export const remove = mutation({
     }
 
     await ctx.db.delete(args.id);
+  },
+});
+
+export const getTopicActivationStats = query({
+  args: {
+    topicId: v.id("topics"),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const { topicId, limit } = args;
+    
+    const activations = await ctx.db
+      .query("topicActivationHistory")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .order("desc")
+      .take(limit ?? 50);
+
+    const mainActivations = activations.filter(a => a.role === "main").length;
+    const modifierActivations = activations.filter(a => a.role === "modifier").length;
+    
+    return {
+      totalActivations: activations.length,
+      mainActivations,
+      modifierActivations,
+      recentActivations: activations.slice(0, 10),
+    };
+  },
+});
+
+export const getTopicSessionStats = query({
+  args: {
+    topicId: v.id("topics"),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const { topicId, limit } = args;
+    
+    const usages = await ctx.db
+      .query("sessionTopicUsage")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .order("desc")
+      .take(limit ?? 50);
+
+    const mainSessions = usages.filter(u => u.role === "main").length;
+    const modifierSessions = usages.filter(u => u.role === "modifier").length;
+    const totalParticipants = usages.reduce((sum, usage) => sum + usage.participantCount, 0);
+    
+    return {
+      totalSessions: usages.length,
+      mainSessions,
+      modifierSessions,
+      totalParticipants,
+      averageParticipants: usages.length > 0 ? totalParticipants / usages.length : 0,
+      recentSessions: usages.slice(0, 10),
+    };
+  },
+});
+
+export const getTopicActivationHistory = query({
+  args: {
+    topicId: v.id("topics"),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const { topicId, limit } = args;
+    
+    return await ctx.db
+      .query("topicActivationHistory")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .order("desc")
+      .take(limit ?? 100);
+  },
+});
+
+export const getTopicActivationVsSession = query({
+  args: {
+    topicId: v.id("topics"),
+  },
+  handler: async (ctx, args) => {
+    const { topicId } = args;
+    
+    // Get activation stats
+    const activations = await ctx.db
+      .query("topicActivationHistory")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .collect();
+    
+    // Get session stats
+    const sessions = await ctx.db
+      .query("sessionTopicUsage")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .collect();
+    
+    const totalActivations = activations.length;
+    const totalSessions = sessions.length;
+    const conversionRate = totalActivations > 0 ? (totalSessions / totalActivations) * 100 : 0;
+    
+    return {
+      topicId,
+      totalActivations,
+      totalSessions,
+      conversionRate,
+      efficiency: conversionRate >= 70 ? "high" : conversionRate >= 40 ? "medium" : "low",
+    };
+  },
+});
+
+export const getTopicNextActivation = query({
+  args: {
+    topicId: v.id("topics"),
+  },
+  handler: async (ctx, args) => {
+    const { topicId } = args;
+    const now = Date.now();
+    
+    // Find upcoming events with this topic as main or modifier
+    const upcomingEvents = await ctx.db
+      .query("events")
+      .withIndex("by_start", (q) => q.gte("start", now))
+      .collect();
+    
+    const relevantEvents = upcomingEvents.filter(event => 
+      event.mainTopicId === topicId || event.modifierIds.includes(topicId)
+    );
+    
+    if (relevantEvents.length === 0) {
+      return null;
+    }
+    
+    // Sort by start time and get the next one
+    relevantEvents.sort((a, b) => a.start - b.start);
+    const nextEvent = relevantEvents[0];
+    
+    return {
+      eventId: nextEvent._id,
+      start: nextEvent.start,
+      isMain: nextEvent.mainTopicId === topicId,
+      timeUntilActivation: nextEvent.start - now,
+    };
+  },
+});
+
+export const getTopicInterestAlignment = query({
+  args: {
+    topicId: v.id("topics"),
+  },
+  handler: async (ctx, args) => {
+    const { topicId } = args;
+    
+    const stats = await ctx.db
+      .query("topicInterestStats")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .first();
+    
+    if (!stats) {
+      return null;
+    }
+    
+    const topic = await ctx.db.get(topicId);
+    if (!topic) {
+      return null;
+    }
+    
+    return {
+      topicId,
+      topicName: topic.name,
+      category: topic.category,
+      totalInterestedUsers: stats.totalInterestedUsers,
+      involvedUsers: stats.involvedUsers,
+      interestToInvolvementRate: stats.interestToInvolvementRate,
+      lastUpdated: stats.lastUpdated,
+      // Additional alignment metrics
+      highInterestLowInvolvement: stats.interestToInvolvementRate < 30 && stats.totalInterestedUsers > 5,
+      goodAlignment: stats.interestToInvolvementRate >= 70,
+      needsAttention: stats.interestToInvolvementRate < 20 && stats.totalInterestedUsers > 10,
+    };
   },
 });

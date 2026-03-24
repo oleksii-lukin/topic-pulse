@@ -1,32 +1,122 @@
 import { v } from "convex/values";
-import { internalMutation, query } from "./_generated/server";
+import { mutation, query, internalMutation } from "./_generated/server";
+import { internal } from "./_generated/api";
 
 export const cleanup = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = Date.now();
-    const activeSessions = await ctx.db
+    const twentyFourHoursAgo = now - 24 * 60 * 60 * 1000;
+
+    // Find sessions that have been inactive for 24+ hours
+    const staleSessions = await ctx.db
       .query("sessions")
       .withIndex("by_status", (q) => q.eq("status", "active"))
+      .filter((q) => q.lt(q.field("_creationTime"), twentyFourHoursAgo))
       .collect();
 
-    for (const session of activeSessions) {
-      // If session passed its end time + 5 mins grace
-      const gracePeriod = 5 * 60 * 1000;
-      if (session.endTime && now > session.endTime + gracePeriod) {
-        await ctx.db.patch(session._id, { status: "completed" });
-      }
+    // Mark them as cancelled
+    for (const session of staleSessions) {
+      await ctx.db.patch(session._id, { status: "cancelled" });
     }
   },
 });
 
 export const listRecent = query({
-  args: { userId: v.id("users") },
+  args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    // Basic query for user's history
     return await ctx.db
       .query("sessions")
-      .filter((q) => q.eq(q.field("status"), "completed"))
-      .collect(); // In production, filter by participants.userId
+      .withIndex("by_status", (q) => q.eq("status", "completed"))
+      .order("desc")
+      .take(args.limit ?? 10);
+  },
+});
+
+export const recordSessionTopicUsage = internalMutation({
+  args: {
+    sessionId: v.id("sessions"),
+    mainTopicId: v.id("topics"),
+    modifierId: v.optional(v.id("topics")),
+    participantCount: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const { sessionId, mainTopicId, modifierId, participantCount } = args;
+
+    // Record main topic usage
+    await ctx.db.insert("sessionTopicUsage", {
+      sessionId,
+      topicId: mainTopicId,
+      role: "main",
+      participantCount,
+    });
+
+    // Update topic session count
+    const mainTopic = await ctx.db.get(mainTopicId);
+    if (mainTopic) {
+      await ctx.db.patch(mainTopicId, {
+        sessionCount: mainTopic.sessionCount + 1,
+      });
+    }
+
+    // Record modifier usage if present
+    if (modifierId) {
+      await ctx.db.insert("sessionTopicUsage", {
+        sessionId,
+        topicId: modifierId,
+        role: "modifier",
+        participantCount,
+      });
+
+      const modifierTopic = await ctx.db.get(modifierId);
+      if (modifierTopic) {
+        await ctx.db.patch(modifierId, {
+          sessionCount: modifierTopic.sessionCount + 1,
+        });
+      }
+    }
+  },
+});
+
+export const getSessionTopicUsage = query({
+  args: {
+    topicId: v.id("topics"),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const { topicId, limit } = args;
+    
+    return await ctx.db
+      .query("sessionTopicUsage")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .order("desc")
+      .take(limit ?? 50);
+  },
+});
+
+export const getSessionStats = query({
+  args: {
+    topicId: v.id("topics"),
+  },
+  handler: async (ctx, args) => {
+    const { topicId } = args;
+    
+    const usages = await ctx.db
+      .query("sessionTopicUsage")
+      .withIndex("by_topic", (q) => q.eq("topicId", topicId))
+      .collect();
+
+    const totalSessions = usages.length;
+    const totalParticipants = usages.reduce((sum, usage) => sum + usage.participantCount, 0);
+    const mainRoleSessions = usages.filter(u => u.role === "main").length;
+    const modifierRoleSessions = usages.filter(u => u.role === "modifier").length;
+
+    return {
+      totalSessions,
+      totalParticipants,
+      averageParticipants: totalSessions > 0 ? totalParticipants / totalSessions : 0,
+      mainRoleSessions,
+      modifierRoleSessions,
+    };
   },
 });

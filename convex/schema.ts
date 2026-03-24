@@ -55,11 +55,16 @@ export default defineSchema({
     difficulty: v.optional(v.string()), // "beginner", "intermediate", "advanced"
     isActive: v.boolean(), // Whether topic is available for matching
     usageCount: v.number(), // Track popularity
+    lastActivatedAsMainAt: v.optional(v.number()), // Timestamp when topic's time slot became active as main pulse
+    lastActivatedAsModifierAt: v.optional(v.number()), // Timestamp when topic's time slot became active as modifier
+    sessionCount: v.number(), // Total number of sessions involving this topic
   })
     .index("by_name", ["name"])
     .index("by_category", ["category"])
     .index("by_parent", ["parentTopicId"])
-    .index("by_active", ["isActive"]),
+    .index("by_active", ["isActive"])
+    .index("by_last_activated_main", ["lastActivatedAsMainAt"])
+    .index("by_last_activated_modifier", ["lastActivatedAsModifierAt"]),
 
   keywords: defineTable({
     term: v.string(),
@@ -133,4 +138,37 @@ export default defineSchema({
     key: v.string(), // e.g. "llm_provider"
     value: v.any(),
   }).index("by_key", ["key"]),
+
+  topicActivationHistory: defineTable({
+    topicId: v.id("topics"), // Reference to topic
+    timestamp: v.number(), // When activation occurred
+    role: v.union(v.literal("main"), v.literal("modifier")), // Activation role
+    eventId: v.id("events"), // Reference to event that triggered activation
+  })
+    .index("by_topic", ["topicId"])
+    .index("by_timestamp", ["timestamp"])
+    .index("by_event", ["eventId"]),
+
+  sessionTopicUsage: defineTable({
+    sessionId: v.id("sessions"), // Reference to session
+    topicId: v.id("topics"), // Reference to topic
+    role: v.union(v.literal("main"), v.literal("modifier")), // Topic role in session
+    participantCount: v.number(), // Number of users who participated with this topic
+  })
+    .index("by_topic", ["topicId"]),
+
+  topicInterestStats: defineTable({
+    topicId: v.id("topics"), // Reference to topic
+    totalInterestedUsers: v.number(), // Total users with this topic in interests
+    temporaryInterestUsers: v.number(), // Users with temporary interest
+    involvedUsers: v.number(), // Users who actually joined sessions with this topic
+    interestToInvolvementRate: v.number(), // Percentage of interested users who participated
+    lastUpdated: v.number(), // Timestamp of last calculation
+    category: v.string(), // Topic category for filtering
+    isActive: v.boolean(), // Whether topic is currently active
+  })
+    .index("by_topic", ["topicId"])
+    .index("by_category", ["category"])
+    .index("by_involvement_rate", ["interestToInvolvementRate"])
+    .index("by_total_interested", ["totalInterestedUsers"]),
 });
