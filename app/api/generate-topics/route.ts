@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { generateMainTopics, generateModifiers, generateMissionCard } from "@/lib/ai/topic-generator";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import arcjet, { detectBot, fixedWindow } from "@arcjet/next";
 
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
@@ -110,8 +111,8 @@ export async function POST(req: Request) {
           await convex.mutation(api.events.createEvent, {
             start: pulseStart,
             durationHours: 6,
-            mainTopicId: mainTopic._id,
-            modifierIds: modifiers.map((m: { _id: string }) => m._id),
+            mainTopicId: mainTopic._id as Id<"topics">,
+            modifierIds: modifiers.map((m: { _id: string }) => m._id as Id<"topics">),
           });
           created++;
         }

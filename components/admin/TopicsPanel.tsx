@@ -120,7 +120,7 @@ export function TopicsPanel() {
           <SelectContent>
             <SelectItem value="all">All Categories</SelectItem>
             {categories?.map((category) => (
-              <SelectItem key={category} value={category}>
+              <SelectItem key={category} value={category || ''}>
                 {category}
               </SelectItem>
             ))}

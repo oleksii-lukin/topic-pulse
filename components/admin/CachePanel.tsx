@@ -35,6 +35,7 @@ interface CacheStats {
 export function CachePanel() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [cacheEntries, setCacheEntries] = useState<CacheEntry[]>([]);
 
   // Mock data for demonstration
   const now = new Date();
@@ -92,7 +93,7 @@ export function CachePanel() {
   ];
 
   const cacheStats = mockStats;
-  const cacheEntries = mockEntries;
+  const displayEntries = cacheEntries.length > 0 ? cacheEntries : mockEntries;
 
   const handleRefreshCache = async () => {
     setIsLoading(true);

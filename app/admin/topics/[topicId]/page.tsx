@@ -104,20 +104,26 @@ export default function TopicFocusPage() {
 
   const addToArray = (field: keyof Doc<'topics'>, value: string, setValue: (val: string) => void) => {
     if (value.trim() && editFormData) {
-      setEditFormDataState(prev => ({
-        ...prev,
-        [field]: [...(prev[field] as string[] || []), value.trim()]
-      }));
+      setEditFormDataState(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          [field]: [...(prev[field] as string[] || []), value.trim()]
+        };
+      });
       setValue('');
     }
   };
 
   const removeFromArray = (field: keyof Doc<'topics'>, index: number) => {
     if (editFormData) {
-      setEditFormDataState(prev => ({
-        ...prev,
-        [field]: (prev[field] as string[] || []).filter((_, i) => i !== index)
-      }));
+      setEditFormDataState(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          [field]: (prev[field] as string[] || []).filter((_, i) => i !== index)
+        };
+      });
     }
   };
 
@@ -392,7 +398,7 @@ export default function TopicFocusPage() {
                     </SelectTrigger>
                     <SelectContent>
                       {categories?.map((category) => (
-                        <SelectItem key={category} value={category}>
+                        <SelectItem key={category} value={category || ''}>
                           {category}
                         </SelectItem>
                       ))}
