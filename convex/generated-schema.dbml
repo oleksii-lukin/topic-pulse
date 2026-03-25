@@ -1,0 +1,209 @@
+// Use this at dbdiagram.io to visualize your schema
+
+Table users {
+  id string [pk]
+  clerkId string
+  email string
+  name string [note: 'optional']
+  username string [note: 'optional']
+  avatarUrl string [note: 'optional']
+  cefrLevel string [note: 'optional, A1-C2']
+  eloRating number [default: 1200, note: 'Hidden ELO']
+  role string [note: 'optional, admin | user, Access control']
+  interests "id<interests>[]"
+  goals "string[]"
+  weeklyAvailability "json[]" [note: 'optional']
+  slots "string[]"
+}
+
+Table interests {
+  id string [pk]
+  name string
+  category string [note: 'optional']
+
+  Indexes {
+    name [name: "by_name"]
+    category [name: "by_category"]
+  }
+}
+
+Table topics {
+  id string [pk]
+  name string
+  description string [note: 'optional']
+  icon string [note: 'optional, Icon name or emoji']
+  category string [note: 'optional, Main category (e.g., "Technology", "Culture")']
+  parentTopicId string [ref: > topics.id, note: 'optional, For backward compatibility - single parent']
+  parentTopicIds "id<topics>[]" [note: 'optional, Multiple parent relationships']
+  childTopicIds "id<topics>[]" [note: 'optional, Reverse relationship']
+  relatedTopicIds "id<topics>[]" [note: 'Cross-references']
+  keywords "string[]" [note: 'AI-relevant search/discovery keywords (not vocabulary terms)']
+  vocabulary "string[]" [note: 'Associated vocabulary terms']
+  questions "string[]" [note: 'Sample discussion questions']
+  options "string[]" [note: 'Multiple choice options for activities']
+  difficulty string [note: 'optional, beginner", "intermediate", "advanced']
+  isActive boolean [note: 'Whether topic is available for matching']
+  usageCount number [note: 'Track popularity']
+  lastActivatedAsMainAt number [note: 'optional, Timestamp when topic\'s time slot became active as main pulse']
+  lastActivatedAsModifierAt number [note: 'optional, Timestamp when topic\'s time slot became active as modifier']
+  sessionCount number [note: 'Total number of sessions involving this topic']
+
+  Indexes {
+    name [name: "by_name"]
+    category [name: "by_category"]
+    parentTopicId [name: "by_parent"]
+    isActive [name: "by_active"]
+    lastActivatedAsMainAt [name: "by_last_activated_main"]
+    lastActivatedAsModifierAt [name: "by_last_activated_modifier"]
+  }
+}
+
+Table keywords {
+  id string [pk]
+  term string
+  definition string [note: 'optional']
+  cefrLevel string [note: 'optional']
+
+  Indexes {
+    term [name: "by_term"]
+  }
+}
+
+Table events {
+  id string [pk]
+  mainTopicId string [ref: > topics.id]
+  modifierIds "id<topics>[]" [note: '2-hour secret modifiers']
+  start number
+  end number
+  status string [note: 'upcoming", "active", "completed']
+
+  Indexes {
+    start [name: "by_start"]
+    status [name: "by_status"]
+  }
+}
+
+Table sessions {
+  id string [pk]
+  eventId string [ref: > events.id]
+  mainTopicId string [ref: > topics.id]
+  modifierId string [ref: > topics.id, note: 'optional']
+  participants "json[]"
+  speakingTime number [note: 'in seconds']
+}
+
+Table queue {
+  id string [pk]
+  userId string [ref: > users.id]
+  cefrLevel string
+  eloRating number
+  interests "string[]"
+  joinTime number
+  eventId string [ref: > events.id]
+  status string [note: 'waiting", "matched", "expired']
+
+  Indexes {
+    status [name: "by_status"]
+    eventId [name: "by_event"]
+  }
+}
+
+Table feedback {
+  id string [pk]
+  sessionId string [ref: > sessions.id]
+  authorId string [ref: > users.id]
+  targetId string [ref: > users.id]
+  rating string [note: 'liked", "neutral", "not_liked']
+  levelAssessment string [note: 'higher", "same", "lower']
+
+  Indexes {
+    sessionId [name: "by_session"]
+  }
+}
+
+Table generationCache {
+  id string [pk]
+  key string [note: 'e.g. "main:X:modifier:Y:level:Z"']
+  content any
+
+  Indexes {
+    key [name: "by_key"]
+  }
+}
+
+Table webrtcSignals {
+  id string [pk]
+  sessionId string [ref: > sessions.id]
+  senderId string [ref: > users.id]
+  receiverId string [ref: > users.id]
+  type string [note: 'offer", "answer", "candidate']
+  data string [note: 'JSON stringified signal data']
+
+  Indexes {
+    sessionId [name: "by_session"]
+    receiverId [name: "by_receiver"]
+  }
+}
+
+Table adminSettings {
+  id string [pk]
+  key string [note: 'e.g. "llm_provider"']
+  value any
+
+  Indexes {
+    key [name: "by_key"]
+  }
+}
+
+Table topicActivationHistory {
+  id string [pk]
+  topicId string [ref: > topics.id, note: 'Reference to topic']
+  timestamp number [note: 'When activation occurred']
+  role string [note: 'main | modifier, Activation role']
+  eventId string [ref: > events.id, note: 'Reference to event that triggered activation']
+
+  Indexes {
+    topicId [name: "by_topic"]
+    timestamp [name: "by_timestamp"]
+    eventId [name: "by_event"]
+  }
+}
+
+Table sessionTopicUsage {
+  id string [pk]
+  sessionId string [ref: > sessions.id, note: 'Reference to session']
+  topicId string [ref: > topics.id, note: 'Reference to topic']
+  role string [note: 'main | modifier, Topic role in session']
+  participantCount number [note: 'Number of users who participated with this topic']
+
+  Indexes {
+    topicId [name: "by_topic"]
+  }
+}
+
+Table topicInterestStats {
+  id string [pk]
+  topicId string [ref: > topics.id, note: 'Reference to topic']
+  totalInterestedUsers number [note: 'Total users with this topic in interests']
+  temporaryInterestUsers number [note: 'Users with temporary interest']
+  involvedUsers number [note: 'Users who actually joined sessions with this topic']
+  interestToInvolvementRate number [note: 'Percentage of interested users who participated']
+  lastUpdated number [note: 'Timestamp of last calculation']
+  category string [note: 'Topic category for filtering']
+  isActive boolean [note: 'Whether topic is currently active']
+
+  Indexes {
+    topicId [name: "by_topic"]
+    category [name: "by_category"]
+    interestToInvolvementRate [name: "by_involvement_rate"]
+    totalInterestedUsers [name: "by_total_interested"]
+  }
+}
+
+// References for explicit connections
+Ref: "users"."interests" < "interests"."id"
+Ref: "topics"."parentTopicIds" < "topics"."id"
+Ref: "topics"."childTopicIds" < "topics"."id"
+Ref: "topics"."relatedTopicIds" < "topics"."id"
+Ref: "events"."modifierIds" < "topics"."id"
+

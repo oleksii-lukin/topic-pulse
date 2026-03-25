@@ -7,6 +7,7 @@
     "anseki.vscode-color",
     "swiftlydaniel.oklch-color-visualiser",
     "vitest.explorer",
-    "ms-playwright.playwright"
+    "ms-playwright.playwright",
+    "dbdiagram.dbdiagram-vscode"
   ]
 }
