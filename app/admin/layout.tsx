@@ -14,6 +14,7 @@ import {
   ArrowLeft01Icon,
   LockIcon,
   TrendingUp,
+  SparklesIcon,
 } from '@hugeicons/core-free-icons';
 
 interface NavItemProps {
@@ -96,6 +97,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <NavItem href="/admin/calendar" icon={Calendar03Icon} label="Calendar" active={pathname === '/admin/calendar'} />
             <NavItem href="/admin/topics" icon={BookOpen01Icon} label="Topics" active={pathname === '/admin/topics'} />
             <NavItem href="/admin/interests" icon={TrendingUp} label="Interest Insights" active={pathname === '/admin/interests'} />
+            <NavItem href="/admin/interest-processor" icon={SparklesIcon} label="Interest Processor" active={pathname === '/admin/interest-processor'} />
             <NavItem href="/admin/cache" icon={DatabaseIcon} label="Cache Stats" active={pathname === '/admin/cache'} />
             <NavItem href="/admin/settings" icon={Settings02Icon} label="Settings" active={pathname === '/admin/settings'} />
           </nav>
