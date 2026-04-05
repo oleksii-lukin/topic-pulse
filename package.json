@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "seed": "convex run data/seedInterests:seed",
-    "dbml:generate": "tsx scripts/convex-to-dbml.ts convex/schema.ts convex/generated-schema.dbml"
+    "dbml:generate": "tsx scripts/convex-to-dbml.ts convex/schema.ts convex/generated-schema.dbml",
+    "react-doctor": "npx -y react-doctor@latest . --verbose --diff"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.58",
