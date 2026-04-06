@@ -116,6 +116,13 @@ export const deleteFromClerk = mutation({
   },
 });
 
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("users").collect();
+  },
+});
+
 export const currentUser = query({
   args: {},
   handler: async (ctx) => {

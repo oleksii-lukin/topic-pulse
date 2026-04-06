@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useQuery } from "convex/react";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import {
   CrownIcon,
   Share01Icon,
   ViewOffIcon,
-  ViewIcon,
-  Award01Icon,
-  BookOpen01Icon,
   Calendar01Icon,
   Note01Icon,
   Compass01Icon,
@@ -24,8 +24,9 @@ interface SessionCardProps {
   host: { name: string; avatar: string; isModerator: boolean };
   level: string;
   duration: string;
-  modifiers: { label: string; icon: any; color: string }[];
+  modifiers: { label: string; icon: string; color: string }[];
   image: string;
+  eventId: Id<"events">;
 }
 
 function SessionCard({ topic, description, host, level, duration, modifiers, image }: SessionCardProps) {
@@ -80,7 +81,7 @@ function SessionCard({ topic, description, host, level, duration, modifiers, ima
           <div className="flex gap-4">
             {modifiers.map((mod, i) => (
               <div key={i} className={`flex items-center gap-1.5 ${mod.color}`}>
-                <HugeiconsIcon icon={mod.icon} className="size-4" />
+                <span className="text-lg">{mod.icon}</span>
                 <span className="text-[10px] font-black uppercase tracking-widest">{mod.label}</span>
               </div>
             ))}
@@ -95,44 +96,106 @@ function SessionCard({ topic, description, host, level, duration, modifiers, ima
 }
 
 export default function TimetablePage() {
-  const [activeDay, setActiveDay] = useState("MON");
+  const [activeDay, setActiveDay] = useState("day-0"); // Start with today (day-0)
   const [mode, setMode] = useState<"planner" | "adventurer">("planner");
 
-  const days = [
-    { id: "MON", label: "Monday", date: "Mar 21" },
-    { id: "TUE", label: "Tuesday", date: "Mar 22" },
-    { id: "WED", label: "Wednesday", date: "Mar 23" },
-    { id: "THU", label: "Thursday", date: "Mar 24" },
-    { id: "FRI", label: "Friday", date: "Mar 25" },
-    { id: "SAT", label: "Saturday", date: "Mar 26" },
-    { id: "SUN", label: "Sunday", date: "Mar 27" },
-  ];
+  // Fetch real data from Convex
+  const interests = useQuery(api.interests.list);
+  const topics = useQuery(api.topics.list, {});
+  const events = useQuery(api.events.listUpcoming, { days: 14 });
 
-  const sessions = [
-    {
-      topic: "The Future of Remote Work & Digital Nomads",
-      description: "A deep dive into how distributed teams are changing global culture and what it means for your career trajectory in the next decade.",
-      host: { name: "Elena Gilbert", avatar: MOCK_AVATAR_URL, isModerator: true },
-      level: "B2-C1",
-      duration: "45 MINS",
-      image: "https://picsum.photos/seed/remote/800/600",
-      modifiers: [
-        { label: "Secret Revealed", icon: ViewIcon, color: "text-primary" },
-        { label: "Double Elo", icon: Award01Icon, color: "text-amber-600" },
-      ],
-    },
-    {
-      topic: "Sustainable Urban Architecture & Green Cities",
-      description: "Discussing how modern cities are integrating nature into vertical spaces and the language of sustainable development.",
-      host: { name: "Jeremy Gilbert", avatar: MOCK_AVATAR_URL, isModerator: false },
-      level: "C1-C2",
-      duration: "60 MINS",
-      image: "https://picsum.photos/seed/urban/800/600",
-      modifiers: [
-        { label: "Vocab Booster", icon: BookOpen01Icon, color: "text-emerald-600" },
-      ],
-    },
-  ];
+  // Memoize data to prevent unnecessary re-renders
+  const memoizedInterests = useMemo(() => interests || [], [interests]);
+  const memoizedTopics = useMemo(() => topics || [], [topics]);
+  const memoizedEvents = useMemo(() => events || [], [events]);
+  
+  // Get current time for status calculations
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 60000); // Update every minute
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Generate days for the current 2-week period starting from today
+  const days = useMemo(() => {
+    const today = new Date();
+    const dayNames = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    
+    const weekDays = [];
+    
+    // Generate 14 days starting from today
+    for (let i = 0; i < 14; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      const dayIndex = date.getDay();
+      
+      weekDays.push({
+        id: `day-${i}`, // Unique ID for each day
+        dayName: dayNames[dayIndex], // Store day name separately for display
+        label: date.toLocaleDateString('en-US', { weekday: 'long' }),
+        date: `${monthNames[date.getMonth()]} ${date.getDate()}`,
+        timestamp: date.getTime()
+      });
+    }
+    return weekDays;
+  }, []);
+
+  // Get events for the selected day
+  const dayEvents = useMemo(() => {
+    const activeDayData = days.find(d => d.id === activeDay);
+    if (!activeDayData) return [];
+    
+    const startOfDay = new Date(activeDayData.timestamp);
+    startOfDay.setUTCHours(0, 0, 0, 0);
+    const endOfDay = new Date(activeDayData.timestamp);
+    endOfDay.setUTCHours(23, 59, 59, 999);
+    
+    return memoizedEvents.filter(event => 
+      event.start >= startOfDay.getTime() && event.start <= endOfDay.getTime()
+    );
+  }, [activeDay, days, memoizedEvents]);
+
+  // Convert events to session cards
+  const sessions = useMemo(() => {
+    return dayEvents.map(event => {
+      const interest = memoizedInterests.find(i => i._id === event.interestId);
+      const eventTopics = memoizedTopics.filter(t => event.topicIds.includes(t._id));
+      const mainTopic = eventTopics[0];
+      
+      // Find host (for now, use first participant or a mock host)
+      const host = { name: "Topic Master", avatar: MOCK_AVATAR_URL, isModerator: true };
+      // TODO: Get real host from session participants when sessions are linked
+      
+      // Get modifiers (other events for the same interest)
+      const modifiers = dayEvents
+        .filter(e => e.role === 'modifier' && e.interestId === event.interestId)
+        .map(modEvent => {
+          const modInterest = memoizedInterests.find(i => i._id === modEvent.interestId);
+          return {
+            label: modInterest?.name || 'Modifier',
+            icon: modInterest?.icon || '⚡',
+            color: "text-primary"
+          };
+        })
+        .slice(0, 2);
+      
+      return {
+        topic: mainTopic?.name || `${interest?.name} Session`,
+        description: mainTopic?.description || `Discussion about ${interest?.name}`,
+        host,
+        level: mainTopic?.difficulty || 'B2-C1',
+        duration: `${Math.round((event.end - event.start) / (1000 * 60))} MINS`,
+        image: `https://picsum.photos/seed/${event._id}/800/600`,
+        modifiers,
+        eventId: event._id
+      };
+    });
+  }, [dayEvents, memoizedInterests, memoizedTopics]);
 
   return (
     <div className="p-10 space-y-10 max-w-7xl mx-auto">
@@ -170,29 +233,54 @@ export default function TimetablePage() {
 
       {mode === "planner" ? (
         <div className="space-y-8">
-          {/* Horizontal Date Tabs */}
-          <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar no-scrollbar">
-            {days.map((day) => (
-              <button
-                key={day.id}
-                onClick={() => setActiveDay(day.id)}
-                className={`flex flex-col items-center min-w-[120px] p-5 border-2 transition-all group ${activeDay === day.id
-                  ? "bg-primary border-primary text-primary-foreground shadow-2xl shadow-primary/20"
-                  : "bg-card border-border text-muted-foreground hover:border-primary hover:bg-primary/5 hover:text-foreground"
+          {/* Horizontal Date Tabs - Grouped by Weeks */}
+          <div className="flex gap-6 overflow-x-auto pb-4 custom-scrollbar no-scrollbar">
+            {Array.from({ length: Math.ceil(days.length / 7) }, (_, weekIndex) => {
+              const weekDays = days.slice(weekIndex * 7, (weekIndex + 1) * 7);
+              const isFirstWeek = weekIndex === 0;
+              const isLastWeek = weekIndex === Math.ceil(days.length / 7) - 1;
+              const isCurrentWeek = weekDays.some(day => day.id === activeDay);
+              
+              return (
+                <div 
+                  key={`week-${weekIndex}`}
+                  className={`flex gap-4 p-4 border-2 transition-all ${
+                    isCurrentWeek 
+                      ? "border-primary bg-primary/5 shadow-lg shadow-primary/10" 
+                      : "border-border bg-card"
+                  } ${
+                    isFirstWeek ? "rounded-r-lg" : isLastWeek ? "rounded-l-lg" : "rounded-lg"
                   }`}
-              >
-                <span className={`text-[10px] font-black uppercase tracking-widest mb-1 ${activeDay === day.id ? "text-primary-foreground/70" : "text-muted-foreground group-hover:text-primary"}`}>
-                  {day.label}
-                </span>
-                <span className="text-xl font-black">{day.date}</span>
-              </button>
-            ))}
+                >
+                  {weekDays.map((day) => (
+                    <button
+                      key={day.id}
+                      onClick={() => setActiveDay(day.id)}
+                      className={`flex flex-col items-center min-w-[120px] p-5 border-2 transition-all group ${
+                        activeDay === day.id
+                          ? "bg-primary border-primary text-primary-foreground shadow-2xl shadow-primary/20"
+                          : "bg-background border-border text-muted-foreground hover:border-primary hover:bg-primary/5 hover:text-foreground"
+                      }`}
+                    >
+                      <span className={`text-[10px] font-black uppercase tracking-widest mb-1 ${
+                        activeDay === day.id 
+                          ? "text-primary-foreground/70" 
+                          : "text-muted-foreground group-hover:text-primary"
+                      }`}>
+                        {day.dayName}
+                      </span>
+                      <span className="text-xl font-black">{day.date}</span>
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
           </div>
 
           {/* Session Cards */}
           <div className="grid grid-cols-1 gap-8">
-            {sessions.map((session, i) => (
-              <div key={i} className="h-full">
+            {sessions.map((session) => (
+              <div key={session.eventId} className="h-full">
                 <SessionCard {...session} />
               </div>
             ))}
@@ -262,11 +350,24 @@ export default function TimetablePage() {
             <div className="lg:col-span-8 space-y-12 relative px-6">
               <div className="absolute left-[33px] top-4 bottom-4 w-0.5 bg-slate-200"></div>
 
-              {[
-                { time: "09:00 AM", topic: "The Art of Storytelling", host: "Sarah Connor", status: "completed" },
-                { time: "11:30 AM", topic: "Modern Psychology in Design", host: "Jordan Smith", status: "live" },
-                { time: "02:00 PM", topic: "Quantum Computing Basics", host: "Elena Gilbert", status: "upcoming" },
-              ].map((item, i) => (
+              {/* Get today's live events for timeline */}
+              {dayEvents
+                .sort((a, b) => a.start - b.start)
+                .map((event) => {
+                  const interest = memoizedInterests.find(interest => interest._id === event.interestId);
+                  const eventTopics = memoizedTopics.filter(t => event.topicIds.includes(t._id));
+                  const mainTopic = eventTopics[0];
+                  const status = currentTime >= event.start && currentTime <= event.end ? "live" : currentTime > event.end ? "completed" : "upcoming";
+                  
+                  return {
+                    time: new Date(event.start).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+                    topic: mainTopic?.name || `${interest?.name} Session`,
+                    host: "Topic Master", // TODO: Get real host
+                    status,
+                    eventId: event._id
+                  };
+                })
+                .map((item, i) => (
                 <div key={i} className="relative pl-16 group">
                   <div className={`absolute left-0 top-1 w-4 h-4 rounded-full border-4 border-background z-10 transition-transform group-hover:scale-125 ${item.status === "live" ? "bg-primary scale-125 shadow-lg shadow-primary/10 ring-4 ring-primary/5" : "bg-muted-foreground/30"
                     }`}></div>
@@ -294,11 +395,21 @@ export default function TimetablePage() {
             <div className="lg:col-span-4 space-y-8">
               <h2 className="text-2xl font-black text-foreground tracking-tight">Topic Echoes</h2>
               <div className="bg-card p-6 border border-border shadow-xl shadow-slate-200/50 space-y-6">
-                {[
-                  { label: "AI & Society", progress: 85, color: "bg-primary" },
-                  { label: "Global Economics", progress: 62, color: "bg-amber-500" },
-                  { label: "Future of Food", progress: 45, color: "bg-emerald-500" },
-                ].map((echo, i) => (
+              {/* Get top interests by popularity */}
+              {memoizedInterests
+                .slice(0, 3)
+                .map((interest, i) => {
+                  const interestEvents = memoizedEvents.filter(e => e.interestId === interest._id);
+                  const progress = Math.min(100, Math.round((interestEvents.length / 10) * 100)); // Mock progress based on events
+                  const colors = ["bg-primary", "bg-amber-500", "bg-emerald-500"];
+                  
+                  return {
+                    label: interest.name,
+                    progress,
+                    color: colors[i % colors.length]
+                  };
+                })
+                .map((echo, i) => (
                   <div key={i} className="space-y-2">
                     <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
                       <span className="text-muted-foreground">{echo.label}</span>
