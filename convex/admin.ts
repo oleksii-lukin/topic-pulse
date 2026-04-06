@@ -1,28 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
-/**
- * Admin-only Convex functions.
- * These are called from the admin panel UI. Route-level access control is
- * enforced in the Next.js layout; these functions do a secondary Convex-side
- * check so the data is never exposed even via direct API calls.
- */
-
-async function requireAdmin(ctx: { auth: { getUserIdentity: () => Promise<{ subject: string } | null> }; db: any }) {
-  const identity = await ctx.auth.getUserIdentity();
-  if (!identity) throw new Error("Not authenticated");
-
-  const user = await ctx.db
-    .query("users")
-    .withIndex("by_clerk_id", (q: any) => q.eq("clerkId", identity.subject))
-    .unique();
-
-  if (!user || user.role !== "admin") {
-    throw new Error("Forbidden: admin access required");
-  }
-
-  return user;
-}
+import { requireAdmin } from "./utils";
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
@@ -41,7 +20,7 @@ export const setAdminSetting = mutation({
 
     const existing = await ctx.db
       .query("adminSettings")
-      .withIndex("by_key", (q: any) => q.eq("key", args.key))
+      .withIndex("by_key", (q) => q.eq("key", args.key))
       .unique();
 
     if (existing) {
@@ -62,13 +41,13 @@ export const getCacheStats = query({
     const entries = await ctx.db.query("generationCache").collect();
 
     const totalEntries = entries.length;
-    const totalUsage = entries.reduce((sum: number, e: any) => sum + (e.usageCount ?? 0), 0);
+    const totalUsage = entries.reduce((sum: number, e) => sum + (e.usageCount ?? 0), 0);
 
     // Top 5 most-used entries
     const topEntries = [...entries]
-      .sort((a: any, b: any) => (b.usageCount ?? 0) - (a.usageCount ?? 0))
+      .sort((a, b) => (b.usageCount ?? 0) - (a.usageCount ?? 0))
       .slice(0, 5)
-      .map((e: any) => ({ key: e.key, usageCount: e.usageCount ?? 0 }));
+      .map((e) => ({ key: e.key, usageCount: e.usageCount ?? 0 }));
 
     return { totalEntries, totalUsage, topEntries };
   },

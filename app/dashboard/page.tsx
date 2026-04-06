@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -31,7 +32,7 @@ function BuddyCard({ name, status, activity, avatar }: BuddyCardProps) {
   return (
     <div className="bg-white p-5 border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center gap-4 group cursor-pointer hover:border-primary/20 ring-1 ring-slate-200/50 hover:ring-primary/10 rounded-none">
       <div className="relative">
-        <img src={avatar} alt={name} className="w-14 h-14 rounded-none object-cover shadow-lg" />
+        <Image src={avatar} alt={name} width={56} height={56} className="w-14 h-14 rounded-none object-cover shadow-lg" />
         <div className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-none border-4 border-white shadow-sm ${status === "online" ? "bg-emerald-500" : status === "busy" ? "bg-rose-500" : "bg-amber-500"
           }`}></div>
       </div>
@@ -128,7 +129,7 @@ export default function DashboardPage() {
               <div className="flex flex-col items-center sm:items-start gap-2">
                 <div className="flex -space-x-3">
                   {[1, 2, 3, 4].map((i) => (
-                    <img key={i} src={MOCK_AVATAR_URL} className="w-10 h-10 rounded-none border-2 border-slate-900 object-cover ring-2 ring-primary/20 shadow-xl shadow-black/40" />
+                    <Image key={i} src={MOCK_AVATAR_URL} alt="User avatar" width={40} height={40} className="w-10 h-10 rounded-none border-2 border-slate-900 object-cover ring-2 ring-primary/20 shadow-xl shadow-black/40" />
                   ))}
                   <div className="w-10 h-10 rounded-none border-2 border-slate-900 bg-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-400 ring-2 ring-primary/20">
                     +8
@@ -173,7 +174,7 @@ export default function DashboardPage() {
                     <p className="text-[10px] font-black uppercase tracking-[0.15em] text-primary/70">Group Prediction</p>
                   </div>
                   <p className="text-[11px] text-primary-foreground/50 font-medium leading-relaxed italic">
-                    "Analyzing interests & proficiency levels for optimal group composition..."
+                    &ldquo;Analyzing interests &amp; proficiency levels for optimal group composition...&rdquo;
                   </p>
                 </div>
               </div>
@@ -235,14 +236,14 @@ export default function DashboardPage() {
       {/* Section: Today's History */}
       <section className="space-y-8">
         <div className="flex items-center justify-between">
-          <h2 className="text-3xl font-black text-foreground tracking-tight">Today's Pulses</h2>
+          <h2 className="text-3xl font-black text-foreground tracking-tight">Today&apos;s Pulses</h2>
           <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">March 21, 2026</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {[1, 2].map((i) => (
             <div key={i} className="group relative bg-white border border-slate-100 overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/10 hover:border-primary/20 transition-all duration-500 cursor-pointer ring-1 ring-slate-200/50 hover:ring-primary/10 rounded-none">
               <div className="h-40 bg-slate-100 relative overflow-hidden rounded-none">
-                <img src={`https://picsum.photos/seed/${i + 50}/600/400`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Pulse topic" />
+                <Image src={`https://picsum.photos/seed/${i + 50}/600/400`} alt="Pulse topic" width={600} height={400} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                 <div className="absolute inset-0 bg-linear-to-t from-slate-900/80 to-transparent"></div>
                 <div className="absolute bottom-4 left-4 flex gap-2">
                   <span className="px-2 py-1 rounded-none bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">B2-C1</span>

@@ -49,3 +49,5 @@ node_modules/
 /playwright/.auth/
 
 app/api/analyze-interest/last-prompt.txt
+
+unique-interests_processing.txt

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
 import {
@@ -31,7 +32,7 @@ function SessionCard({ topic, description, host, level, duration, modifiers, ima
   return (
     <div className="group bg-card border border-border overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/10 hover:border-primary transition-all duration-500 cursor-pointer ring-1 ring-border/50 hover:ring-primary flex flex-col md:flex-row h-full">
       <div className="w-full md:w-80 relative overflow-hidden shrink-0">
-        <img src={image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={topic} />
+        <Image src={image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={topic} fill />
         <div className="absolute inset-0 bg-linear-to-r from-slate-900/60 to-transparent"></div>
         <div className="absolute bottom-6 left-6 flex flex-col gap-2">
           <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/30 text-white px-3 py-1 text-[10px] font-black uppercase tracking-widest">
@@ -46,7 +47,7 @@ function SessionCard({ topic, description, host, level, duration, modifiers, ima
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="relative">
-                <img src={host.avatar} className="w-8 h-8 rounded-full border-2 border-white shadow-sm" alt={host.name} />
+                <Image src={host.avatar} className="w-8 h-8 rounded-full border-2 border-white shadow-sm" alt={host.name} width={32} height={32} />
                 {host.isModerator && (
                   <div className="absolute -top-1 -right-1 bg-amber-400 text-white p-0.5 rounded-full ring-2 ring-white flex items-center justify-center">
                     <HugeiconsIcon icon={CrownIcon} className="size-2.5" />

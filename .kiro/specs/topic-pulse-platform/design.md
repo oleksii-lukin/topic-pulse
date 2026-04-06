@@ -130,16 +130,13 @@ graph TB
 7. Session timer managed client-side with Convex timestamp sync
 8. Session end → WebRTC cleanup, transition to feedback
 
-#### Topic Generation Flow
-1. Convex cron job runs daily at midnight UTC
-2. Cron checks if topics exist for next 2 weeks
-3. If missing, cron calls Next.js API route `/api/generate-topics`
-4. API route protected by Arcjet rate limiting
-5. API uses Vercel AI SDK to call LLM provider
-6. Generated topics stored in Convex with cache keys
-7. Secret modifiers scheduled with reveal timestamps
-8. At reveal time, cron updates modifier visibility flag
-9. All subscribed clients receive instant update
+#### Topic and Event Flow
+1. Admins define a hierarchical structure of **Interests** (Taxonomy).
+2. Admins create/curate **Topics** (Content) and link them to one or more Interests.
+3. Pulse events are scheduled by admins as single-slot containers for an **Interest**, a **Role** (Main or Modifier), and several pre-planned **Topics**.
+4. A maintenance cron job handles status transitions (Upcoming -> Active -> Completed) and schedules secret reveals for modifier roles.
+5. Users see active pulses based on their interests and can join sessions immediately.
+6. The system tracks activation history and engagement stats at both Interest and Topic levels to inform future planning.
 
 ## Components and Interfaces
 
@@ -185,11 +182,20 @@ graph TB
   - `getBuddies(userId)` - Get user's buddy list with online status
   - `getBlacklist(userId)` - Get user's blacklist
   
+- `interests.ts`
+  - `list()` - Get all interests
+  - `getHierarchical()` - Get interests in a parent-child tree structure
+  - `getInterestInvolvementMetrics()` - Get engagement stats for interests
+  
 - `topics.ts`
-  - `getCurrentPulse()` - Get active 6-hour pulse with main topic
-  - `getUpcomingPulses(days)` - Get future pulses for timetable
-  - `getModifiersForPulse(pulseId)` - Get secret modifiers (respecting reveal time)
-  - `getCachedContent(topicKey)` - Get pre-generated LLM content
+  - `list(interestId?)` - Get topics, optionally filtered by interest
+  - `getWithRelationships(topicId)` - Get topic with its associated interests
+  - `getByEvent(eventId)` - Get pre-planned topics for an event
+  
+- `events.ts`
+  - `listActive()` - Get all currently active pulse events (main and modifiers)
+  - `listUpcoming(days)` - Get scheduled future events for the timetable
+  - `getTopicNextActivation(topicId)` - Find when a topic is next scheduled
   
 - `sessions.ts`
   - `getSession(sessionId)` - Get session details and participants
@@ -242,10 +248,8 @@ graph TB
 **Cron Jobs** (scheduled functions)
 - `crons.ts`
   - `matchUsers()` - Run every 10s, match compatible queue users
-  - `revealSecretModifiers()` - Run every minute, check for modifiers to reveal
-  - `generateUpcomingTopics()` - Run daily at midnight, ensure 2 weeks of topics
+  - `eventMaintenance()` - Run every minute, handle status transitions and modifier reveals
   - `cleanupOldSessions()` - Run hourly, archive sessions older than 24 hours
-  - `updateOccupancyCache()` - Run every 30s, update occupancy indicators
 
 ### API Routes (Next.js)
 
@@ -620,125 +624,81 @@ export default defineSchema({
     .index('by_elo', ['eloRating']),
 
   interests: defineTable({
-    name: v.string(), // e.g., "Technology", "Sports", "Music"
-    category: v.string(), // e.g., "Hobbies", "Professional", "Entertainment"
+    name: v.string(),
+    slug: v.string(),
     description: v.optional(v.string()),
-    createdAt: v.number(),
-  }).index('by_name', ['name']),
+    icon: v.optional(v.string()),
+    parentInterestIds: v.optional(v.array(v.id("interests"))),
+    childInterestIds: v.optional(v.array(v.id("interests"))),
+    relatedInterestIds: v.optional(v.array(v.id("interests"))),
+    isActive: v.boolean(),
+    lastActivatedAsMainAt: v.optional(v.number()),
+    lastActivatedAsModifierAt: v.optional(v.number()),
+  })
+    .index("by_name", ["name"])
+    .index("by_slug", ["slug"])
+    .index("by_active", ["isActive"]),
 
   topics: defineTable({
-    name: v.string(), // e.g., "Remote Work Culture"
-    description: v.string(),
-    keywords: v.array(v.id('keywords')), // References to keyword documents
-    relatedInterests: v.array(v.id('interests')), // Topics aligned with interests
-    difficulty: v.union(
-      v.literal('beginner'), // A1-A2
-      v.literal('intermediate'), // B1-B2
-      v.literal('advanced') // C1-C2
-    ),
-    type: v.union(
-      v.literal('main'), // Can be used as Main_Topic
-      v.literal('modifier'), // Can be used as Secret_Modifier
-      v.literal('both') // Can be used as either
-    ),
-    usageCount: v.number(), // Track how often used
-    lastUsed: v.optional(v.number()), // Timestamp of last use
-    createdAt: v.number(),
+    name: v.string(),
+    description: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    interestIds: v.array(v.id("interests")), // Linked to multiple interests
+    relatedTopicIds: v.array(v.id("topics")),
+    keywords: v.array(v.string()),
+    vocabulary: v.array(v.string()),
+    questions: v.array(v.string()),
+    options: v.array(v.string()),
+    difficulty: v.optional(v.string()),
+    isActive: v.boolean(),
+    usageCount: v.number(),
+    sessionCount: v.number(),
+    lastActivatedAsMainAt: v.optional(v.number()),
+    lastActivatedAsModifierAt: v.optional(v.number()),
   })
-    .index('by_type', ['type'])
-    .index('by_difficulty', ['difficulty'])
-    .index('by_last_used', ['lastUsed']),
-
-  keywords: defineTable({
-    word: v.string(), // e.g., "collaboration"
-    definition: v.string(),
-    cefrLevel: v.union(
-      v.literal('A1'),
-      v.literal('A2'),
-      v.literal('B1'),
-      v.literal('B2'),
-      v.literal('C1'),
-      v.literal('C2')
-    ),
-    exampleSentence: v.optional(v.string()),
-    createdAt: v.number(),
-  }).index('by_word', ['word']),
+    .index("by_name", ["name"])
+    .index("by_active", ["isActive"]),
 
   events: defineTable({
-    startTime: v.number(), // Unix timestamp for 6-hour pulse start
-    endTime: v.number(), // Unix timestamp for 6-hour pulse end
-    mainTopicId: v.id('topics'), // Reference to main topic
-    modifiers: v.array(
-      v.object({
-        topicId: v.id('topics'), // Reference to modifier topic
-        revealTime: v.number(), // When to reveal (15 min before 2-hour cycle)
-        revealed: v.boolean(), // Whether currently visible to users
-        cycleStart: v.number(), // Start of 2-hour cycle
-        cycleEnd: v.number(), // End of 2-hour cycle
-      })
-    ), // 3 modifiers per 6-hour pulse
-    status: v.union(
-      v.literal('upcoming'),
-      v.literal('active'),
-      v.literal('completed')
-    ),
-    createdAt: v.number(),
+    interestId: v.id("interests"), // Single interest per slot
+    topicIds: v.array(v.id("topics")), // Pre-planned topics
+    role: v.union(v.literal("main"), v.literal("modifier")),
+    start: v.number(),
+    end: v.number(),
+    revealTime: v.optional(v.number()),
+    revealed: v.optional(v.boolean()),
+    status: v.string(), // "upcoming", "active", "completed"
   })
-    .index('by_start_time', ['startTime'])
-    .index('by_status', ['status']),
+    .index("by_start", ["start"])
+    .index("by_status", ["status"])
+    .index("by_interest", ["interestId"]),
 
   sessions: defineTable({
-    eventId: v.id('events'), // Reference to pulse event
-    mainTopicId: v.id('topics'),
-    modifierId: v.id('topics'),
+    eventId: v.id("events"),
+    mainTopicId: v.id("topics"),
+    modifierId: v.optional(v.id("topics")),
     participants: v.array(
       v.object({
-        userId: v.id('users'),
-        joinedAt: v.number(),
-        leftAt: v.optional(v.number()),
-        speakingTime: v.number(), // Milliseconds of speaking time
+        userId: v.id("users"),
+        speakingTime: v.number(),
       })
     ),
-    status: v.union(
-      v.literal('waiting'), // Created but not all participants joined
-      v.literal('active'),
-      v.literal('ended')
-    ),
+    status: v.string(), // "active", "completed", "cancelled"
     startTime: v.number(),
     endTime: v.optional(v.number()),
-    scheduledDuration: v.number(), // Based on participant count
-    actualDuration: v.optional(v.number()),
-    createdAt: v.number(),
-    deletedAt: v.optional(v.number()), // Soft delete after 24 hours
-  })
-    .index('by_status', ['status'])
-    .index('by_event', ['eventId'])
-    .index('by_start_time', ['startTime']),
+  }).index("by_status", ["status"]),
 
   queue: defineTable({
-    userId: v.id('users'),
-    eventId: v.id('events'), // Which pulse they want to join
-    preferredModifierId: v.optional(v.id('topics')), // Specific modifier preference
-    joinedAt: v.number(),
-    preferences: v.object({
-      cefrLevel: v.string(),
-      eloRating: v.number(),
-      interests: v.array(v.id('interests')),
-      buddyIds: v.array(v.id('users')),
-      blacklistIds: v.array(v.id('users')),
-    }),
-    status: v.union(
-      v.literal('waiting'),
-      v.literal('matched'),
-      v.literal('expired')
-    ),
-    matchedSessionId: v.optional(v.id('sessions')),
-    createdAt: v.number(),
+    userId: v.id("users"),
+    eventId: v.id("events"),
+    cefrLevel: v.string(),
+    eloRating: v.number(),
+    interests: v.array(v.string()),
+    joinTime: v.number(),
+    status: v.string(), // "waiting", "matched", "expired"
   })
-    .index('by_user', ['userId'])
-    .index('by_status', ['status'])
-    .index('by_event', ['eventId'])
-    .index('by_joined_at', ['joinedAt']),
+    .index("by_status", ["status"])
+    .index("by_event", ["eventId"]),
 
   feedback: defineTable({
     sessionId: v.id('sessions'),

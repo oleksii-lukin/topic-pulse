@@ -8,26 +8,27 @@ Topic-Pulse is an AI-enhanced language exchange platform that connects language 
 
 - **System**: The Topic-Pulse platform
 - **User**: A language learner using the platform
-- **Main_Topic**: A primary conversation theme assigned to a 6-hour event block
-- **Secret_Modifier**: A surprise topic element revealed 15 minutes before each 2-hour cycle
-- **Pulse**: A 6-hour event block with an assigned Main Topic
-- **Session**: A live video conversation between 2-4 participants
-- **Mission_Card**: An AI-generated conversation prompt combining Main Topic and Secret Modifier
-- **CEFR_Level**: Common European Framework of Reference language proficiency level (A1-C2)
-- **ELO_Rating**: A hidden skill rating calculated from user feedback and self-assessment used for matching
-- **Buddy**: A user marked as a preferred conversation partner
-- **Blacklist**: A list of users to avoid matching with
-- **Queue**: A waiting area for users seeking to join a session
-- **Mesh_WebRTC**: Peer-to-peer video connection topology without a central media server
-- **Convex**: The real-time database-as-a-service backend
-- **Occupancy_Indicator**: Real-time display of active users in a topic/session
-- **UploadThing**: File upload and storage service for user avatars and media
-- **Clerk**: Authentication and user management service
-- **AI_SDK**: Vercel's AI SDK used for LLM access and generation
-- **Generation_Cache**: Persistent storage for pre-generated LLM content (topics, vocabulary, questions)
-- **Cron_Job**: Scheduled Convex function for automated event generation and updates
-- **PostHog**: Analytics and error tracking platform for monitoring user behavior and system errors
-- **Arcjet**: Security service for rate limiting, bot protection, and API security
+- **Interest**: A high-level category in the platform's taxonomy (e.g., "Technology", "Art"). Handles hierarchy and activation tracking.
+- **Topic**: A specific, content-rich conversation theme linked to one or more Interests (e.g., "AI Ethics", "Impressionism").
+- **Event**: A single-slot time container for an Interest and its associated pre-planned Topics.
+- **Main_Topic**: A primary conversation theme assigned to a pulse slot.
+- **Secret_Modifier**: A surprise topic element revealed on a schedule.
+- **Pulse**: An active window for a specific Interest slot.
+- **Mission_Card**: An AI-generated conversation prompt based on pre-planned Topic content.
+- **CEFR_Level**: Common European Framework of Reference language proficiency level (A1-C2).
+- **ELO_Rating**: A hidden skill rating used for matching.
+- **Buddy**: A user marked as a preferred conversation partner.
+- **Blacklist**: A list of users to avoid matching with.
+- **Queue**: A waiting area for users seeking to join a session.
+- **Mesh_WebRTC**: Peer-to-peer video connection topology.
+- **Convex**: The real-time backend.
+- **Occupancy_Indicator**: Real-time display of active users.
+- **UploadThing**: File upload service.
+- **Clerk**: Authentication and user management.
+- **AI_SDK**: Vercel's AI SDK for LLM access.
+- **Activation_History**: Tracking of when Interests and Topics were last used in an Event.
+- **PostHog**: Analytics and error tracking.
+- **Arcjet**: Security service for rate limiting and protection.
 
 ## Requirements
 
@@ -95,28 +96,17 @@ Topic-Pulse is an AI-enhanced language exchange platform that connects language 
 
 #### Acceptance Criteria
 
-1. THE System SHALL generate Main_Topics for each 6-hour Pulse block
-2. THE System SHALL generate Secret_Modifiers for each 2-hour cycle within a Pulse
-3. THE System SHALL use Vercel's AI_SDK to access LLM providers for content generation
-4. THE System SHALL allow configuration of the specific LLM provider (OpenAI, Anthropic, etc.) through admin dashboard settings
-5. THE System SHALL generate Mission_Cards combining Main_Topic and Secret_Modifier
-6. WHEN generating a Mission_Card, THE System SHALL include 3-5 context-aware vocabulary keywords
-7. THE System SHALL generate Mission_Cards appropriate for the participants' CEFR_Level range
-8. THE System SHALL store generated topics in the Convex database
-9. THE System SHALL schedule Secret_Modifier reveals 15 minutes before each 2-hour cycle
-10. WHEN a Secret_Modifier is revealed, THE System SHALL update all relevant dashboard displays
-11. THE System SHALL ensure Main_Topics are diverse and not repeated within a 7-day period
-12. THE System SHALL maintain a Generation_Cache for all LLM-generated content (topics, vocabulary, questions)
-13. WHEN generating content, THE System SHALL first check the Generation_Cache for existing content
-14. THE System SHALL reuse cached content when available to minimize LLM API calls
-15. THE System SHALL allow administrators to prefill the Generation_Cache through an admin interface
-16. THE System SHALL allow administrators to view and prepare Secret_Modifiers for upcoming weeks
-17. THE System SHALL keep Secret_Modifiers hidden from regular users until their scheduled reveal time
-18. THE System SHALL display live user interest trends in the admin interface
-19. THE System SHALL allow administrators to adapt cached and planned content based on changing user interests
-20. THE System SHALL use Convex Cron_Jobs to schedule automated topic generation and updates
-21. WHEN a Cron_Job requires extensive processing, THE System SHALL call Next.js API endpoints or third-party LLM queueing services
-22. WHEN a Cron_Job requires minimal processing, THE System SHALL execute directly within Convex functions
+1. THE System SHALL support a 3-tier taxonomy: Interests (Taxonomy) -> Topics (Content) -> Events (Scheduling)
+2. THE System SHALL allow admins to manage Interest hierarchies (parent/child/related)
+3. THE System SHALL allow admins to link Topics to one or more Interests
+4. THE System SHALL support pre-planned Topic sets for each Event slot
+5. THE System SHALL allow admins to schedule Events by Interest, Role, and Start/End times
+6. THE System SHALL provide an interface for AI-assisted Topic and Interest generation
+7. THE System SHALL track Activation_History for both Interests and Topics
+8. THE System SHALL generate engagement stats (sessions, participants) per Interest and Topic
+9. THE System SHALL automatically transition Event status (Upcoming -> Active -> Completed) via maintenance crons
+10. THE System SHALL handle scheduled Secret_Modifier reveals based on event-specific reveal times
+11. THE System SHALL notify all relevant dashboard displays when an event status or reveal state changes
 
 ### Requirement 5: Matching System
 
@@ -265,21 +255,17 @@ Topic-Pulse is an AI-enhanced language exchange platform that connects language 
 
 #### Acceptance Criteria
 
-1. THE System SHALL define a Users table storing profile, CEFR_Level, ELO_Rating, interests, goals, buddies, and blacklist
-2. THE System SHALL define a Topics table storing topic names, keywords, and metadata
-3. THE System SHALL define an Interests table storing predefined interest categories for user selection and filtering
-4. THE System SHALL define a Keywords table storing vocabulary terms associated with topics
-5. THE System SHALL define an Events table storing 6-hour Pulse blocks with references to assigned topics (main and modifiers)
-6. THE System SHALL allow the same topic to be used as either a Main_Topic or Secret_Modifier in different Events
-7. THE System SHALL define a Sessions table storing active rooms, participants, topic combinations, and timestamps
-8. THE System SHALL define a Feedback table storing ratings and level assessments
-9. THE System SHALL define a Queue table storing waiting users, preferences, and join timestamps
-10. THE System SHALL define a Generation_Cache table storing pre-generated LLM content with topic combinations as keys
-11. THE System SHALL use relational references between tables (Users-Interests, Topics-Keywords, Events-Topics)
-12. THE System SHALL create indexes on frequently queried fields (user_id, session_id, timestamp, topic_id)
-13. THE System SHALL enforce referential integrity between related tables
-14. THE System SHALL use Convex validators to ensure data type correctness
-15. THE System SHALL implement soft deletes for user accounts and sessions to preserve historical data
+1. THE System SHALL define an Interests table for taxonomy management (hierarchy, slugs, icons)
+2. THE System SHALL define a Topics table for content storage (linked to Interests, pre-planned vocabulary/questions)
+3. THE System SHALL define an Events table for slot scheduling (Interest, Role, Start/End, RevealTime)
+4. THE System SHALL define an InterestActivationHistory table for granular tracking of taxonomy usage
+5. THE System SHALL define a TopicActivationHistory table for granular tracking of content usage
+6. THE System SHALL define an InterestStats table for engagement metrics
+7. THE System SHALL define a Users table storing profile, CEFR_Level, ELO_Rating, and Interest IDs
+8. THE System SHALL define a Sessions table storing active rooms, participants, and Topic references
+9. THE System SHALL define a Queue table storing waiting users, CEFR_Level, and ELO_Rating
+10. THE System SHALL use Convex validators to ensure data type correctness across all tables
+11. THE System SHALL implement soft deletes for user accounts and sessions
 
 ### Requirement 14: Queue Management
 

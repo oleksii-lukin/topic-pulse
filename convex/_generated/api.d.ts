@@ -18,6 +18,7 @@ import type * as interests from "../interests.js";
 import type * as sessions from "../sessions.js";
 import type * as topics from "../topics.js";
 import type * as users from "../users.js";
+import type * as utils from "../utils.js";
 
 import type {
   ApiFromModules,
@@ -36,6 +37,7 @@ declare const fullApi: ApiFromModules<{
   sessions: typeof sessions;
   topics: typeof topics;
   users: typeof users;
+  utils: typeof utils;
 }>;
 
 /**

@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
-import { Id } from '@/convex/_generated/dataModel';
+import { Id, Doc } from '@/convex/_generated/dataModel';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -13,29 +13,15 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { TopicSelector } from './TopicSelector';
-import { Doc } from '@/convex/_generated/dataModel';
-import { HugeiconsIcon } from '@hugeicons/react';
-import {
-  Alert01Icon,
-} from "@hugeicons/core-free-icons";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-type Event = {
-  _id: Id<'events'>;
-  start: number;
-  end: number;
-  status: string;
-  mainTopicId: Id<'topics'>;
-  modifierIds: Id<'topics'>[];
-};
-
-type Topic = Doc<"topics">;
+type Event = Doc<"events">;
 
 type EventEditDialogProps = {
   mode: 'create' | 'edit';
   event?: Event;
   initialStart?: number;
-  topics: Topic[];
+  fixedRole?: 'main' | 'modifier';
   onClose: () => void;
 };
 
@@ -43,118 +29,73 @@ export function EventEditDialog({
   mode,
   event,
   initialStart,
-  topics,
+  fixedRole,
   onClose,
 }: EventEditDialogProps) {
   const createEvent = useMutation(api.events.createEvent);
   const updateEvent = useMutation(api.events.updateEvent);
   const deleteEvent = useMutation(api.events.deleteEvent);
 
-  const [selectedTopicId, setSelectedTopicId] = useState<Id<'topics'> | ''>('');
+  const interests = useQuery(api.interests.list) || [];
+  const allTopics = useQuery(api.topics.list, {}) || [];
+
+  const [selectedInterestId, setSelectedInterestId] = useState<Id<'interests'> | ''>('');
+  const [selectedTopicIds, setSelectedTopicIds] = useState<Id<'topics'>[]>([]);
+  const [role, setRole] = useState<'main' | 'modifier'>('main');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Get selected topic data
-  const selectedTopic = useMemo(() => {
-    return topics.find(topic => topic._id === selectedTopicId);
-  }, [selectedTopicId, topics]);
-
-  // Get topic stats for selected topic
-  const selectedTopicStats = useQuery(api.topics.getTopicActivationStats, 
-    selectedTopicId ? { topicId: selectedTopicId, limit: 10 } : "skip"
-  );
-
-  const selectedTopicSessionStats = useQuery(api.topics.getTopicSessionStats,
-    selectedTopicId ? { topicId: selectedTopicId, limit: 10 } : "skip"
-  );
-
-  // Calculate warnings for selected topic
-  const topicWarnings = useMemo(() => {
-    if (!selectedTopicId || !selectedTopic || !selectedTopicSessionStats) {
-      return [];
-    }
-
-    const warnings = [];
-    const now = Date.now();
-    
-    // Check if recently activated as main
-    if (selectedTopic.lastActivatedAsMainAt) {
-      const daysSinceActivation = (now - selectedTopic.lastActivatedAsMainAt) / (1000 * 60 * 60 * 24);
-      if (daysSinceActivation < 7) {
-        warnings.push({
-          type: 'recent-activation',
-          message: 'Recently activated as main topic',
-          severity: 'warning'
-        });
-      }
-    }
-
-    // Check if recently activated as modifier
-    if (selectedTopic.lastActivatedAsModifierAt) {
-      const daysSinceActivation = (now - selectedTopic.lastActivatedAsModifierAt) / (1000 * 60 * 60 * 24);
-      if (daysSinceActivation < 7) {
-        warnings.push({
-          type: 'recent-modifier',
-          message: 'Recently activated as modifier',
-          severity: 'info'
-        });
-      }
-    }
-
-    // Check high session usage
-    if (selectedTopicSessionStats.totalSessions >= 20) {
-      warnings.push({
-        type: 'high-usage',
-        message: `High session usage (${selectedTopicSessionStats.totalSessions} sessions)`,
-        severity: 'warning'
-      });
-    }
-
-    return warnings;
-  }, [selectedTopicId, selectedTopic, selectedTopicSessionStats]);
+  // Filter topics based on selected interest
+  const interestTopics = useMemo(() => {
+    if (!selectedInterestId) return [];
+    return allTopics.filter(t => t.interestIds.includes(selectedInterestId as Id<'interests'>));
+  }, [selectedInterestId, allTopics]);
 
   // Initialize form state
   useEffect(() => {
     if (mode === 'edit' && event) {
-      setSelectedTopicId(event.mainTopicId);
+      setSelectedInterestId(event.interestId);
+      setSelectedTopicIds(event.topicIds.filter((id): id is Id<'topics'> => id !== null));
+      setRole(event.role);
     } else if (mode === 'create') {
-      setSelectedTopicId('');
+      setSelectedInterestId('');
+      setSelectedTopicIds([]);
+      setRole(fixedRole || 'main');
     }
-  }, [mode, event]);
+  }, [mode, event, fixedRole]);
 
-  // Handle click outside
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dialogRef.current && !dialogRef.current.contains(event.target as Node)) {
-        onClose();
-      }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
     };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
   const handleSubmit = async () => {
-    if (!selectedTopicId) return;
+    if (!selectedInterestId) return;
 
     setIsSubmitting(true);
     try {
       if (mode === 'create') {
+        const start = initialStart || Date.now();
+        // Duration: 6h for main, 2h for modifier
+        const durationHours = role === 'main' ? 6 : 2;
+
         await createEvent({
-          start: initialStart || Date.now(),
-          durationHours: 6,
-          mainTopicId: selectedTopicId,
-          modifierIds: [],
+          start,
+          end: start + (durationHours * 60 * 60 * 1000),
+          interestId: selectedInterestId as Id<'interests'>,
+          topicIds: selectedTopicIds,
+          role,
         });
       } else if (event) {
         await updateEvent({
           id: event._id,
-          mainTopicId: selectedTopicId,
-          modifierIds: [],
+          interestId: selectedInterestId as Id<'interests'>,
+          topicIds: selectedTopicIds,
           status: event.status,
+          role,
         });
       }
       onClose();
@@ -165,101 +106,121 @@ export function EventEditDialog({
     }
   };
 
-  const handleDelete = async () => {
-    if (!event) return;
-    
-    setIsDeleting(true);
-    try {
-      await deleteEvent({ id: event._id });
-      onClose();
-    } catch (error) {
-      console.error('Failed to delete event:', error);
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  const formatDateTime = (timestamp: number) => {
-    return new Date(timestamp).toLocaleString('default', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const toggleTopic = (topicId: Id<'topics'>) => {
+    setSelectedTopicIds(prev =>
+      prev.includes(topicId)
+        ? prev.filter(id => id !== topicId)
+        : [...prev, topicId]
+    );
   };
 
   return (
     <AlertDialog open={true} onOpenChange={onClose}>
-      <AlertDialogContent ref={dialogRef} className="max-w-[95vw]! max-h-[90vh] overflow-y-auto">
+      <AlertDialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {mode === 'create' ? 'Select Topic for Time Slot' : 'Change Topic for Time Slot'}
+            {mode === 'create' ? 'Schedule New Pulse Slot' : 'Edit Pulse Slot'}
           </AlertDialogTitle>
         </AlertDialogHeader>
 
-        <div className="space-y-4">
-          {/* Time Display */}
-          <div>
-            <Label className="text-sm font-medium text-muted-foreground">
-              Time Slot
-            </Label>
-            <p className="text-sm">
-              {formatDateTime(mode === 'create' ? (initialStart || Date.now()) : event?.start || Date.now())}
-            </p>
-            <p className="text-xs text-muted-foreground">6-hour Pulse event</p>
-          </div>
-
-          {/* Topic Selection */}
-          <div className="border-t pt-4">
-            <TopicSelector
-              selectedTopicId={selectedTopicId || undefined}
-              onTopicSelect={(topicId) => setSelectedTopicId(topicId as Id<'topics'>)}
-              topics={topics}
-              showUsageStats={true}
-            />
-            
-            {/* Topic Warnings */}
-            {topicWarnings.length > 0 && (
-              <div className="mt-4 space-y-2">
-                <Label className="text-sm font-medium text-muted-foreground">
-                  Topic Warnings
-                </Label>
-                {topicWarnings.map((warning, index) => (
-                  <div key={index} className={`flex items-center gap-2 p-3 rounded-lg border ${
-                    warning.severity === 'warning' 
-                      ? 'bg-amber-50 border-amber-200 text-amber-800' 
-                      : 'bg-blue-50 border-blue-200 text-blue-800'
-                  }`}>
-                    <HugeiconsIcon icon={Alert01Icon} className="h-4 w-4" />
-                    <span className="text-sm">{warning.message}</span>
-                  </div>
-                ))}
+        <div className="space-y-6 pt-4">
+          {/* Time & Role */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <Label className="text-xs font-black uppercase text-muted-foreground">Start Time</Label>
+              <p className="text-sm font-bold">
+                {new Date(mode === 'create' ? (initialStart || Date.now()) : event?.start || Date.now()).toLocaleString()}
+              </p>
+            </div>
+            {!fixedRole && (
+              <div className="space-y-1">
+                <Label className="text-xs font-black uppercase text-muted-foreground">Pulse Role</Label>
+                <Select value={role} onValueChange={(val) => setRole(val as "main" | "modifier")}>
+                  <SelectTrigger className="h-8 font-bold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="main">Main (6h)</SelectItem>
+                    <SelectItem value="modifier">Modifier (2h)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </div>
+
+          {/* Interest Selection */}
+          <div className="space-y-2">
+            <Label className="text-xs font-black uppercase text-muted-foreground">Target Interest (Interests Tier)</Label>
+            <Select
+              value={selectedInterestId}
+              onValueChange={(val) => {
+                setSelectedInterestId(val as Id<'interests'>);
+                setSelectedTopicIds([]); // Reset topics when interest changes
+              }}
+            >
+              <SelectTrigger className="font-bold">
+                <SelectValue placeholder="Select interest..." />
+              </SelectTrigger>
+              <SelectContent>
+                {interests.map((i) => (
+                  <SelectItem key={i._id} value={i._id}>{i.icon} {i.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Topic Planning */}
+          <div className="space-y-2">
+            <Label className="text-xs font-black uppercase text-muted-foreground">Pre-planned Topics (Topics Tier)</Label>
+            <div className="flex flex-wrap gap-2 p-3 border rounded-lg bg-muted/20">
+              {interestTopics.map((topic) => (
+                <button
+                  key={topic._id}
+                  type="button"
+                  onClick={() => toggleTopic(topic._id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${selectedTopicIds.includes(topic._id)
+                    ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                    : 'bg-background text-muted-foreground border-border hover:border-primary/50'
+                    }`}
+                >
+                  {topic.icon} {topic.name}
+                </button>
+              ))}
+              {interestTopics.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {selectedInterestId ? "No topics found for this interest." : "Select an interest first."}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
-        <AlertDialogFooter className="flex gap-2">
+        <AlertDialogFooter className="flex gap-2 pt-6">
           {mode === 'edit' && (
             <Button
               variant="destructive"
-              onClick={handleDelete}
+              onClick={async () => {
+                if (confirm("Delete this event?")) {
+                  setIsDeleting(true);
+                  await deleteEvent({ id: event!._id });
+                  onClose();
+                }
+              }}
               disabled={isDeleting}
               className="mr-auto"
             >
               {isDeleting ? 'Deleting...' : 'Delete'}
             </Button>
           )}
-          
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          
+
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+
           <Button
             onClick={handleSubmit}
-            disabled={!selectedTopicId || isSubmitting}
+            disabled={!selectedInterestId || isSubmitting}
+            className="font-black"
           >
-            {isSubmitting ? 'Saving...' : mode === 'create' ? 'Create Event' : 'Update Event'}
+            {isSubmitting ? 'Saving...' : mode === 'create' ? 'Create Slot' : 'Update Slot'}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

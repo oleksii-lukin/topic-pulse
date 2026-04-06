@@ -27,6 +27,9 @@ export const insert = mutation({
       return existing._id;
     }
 
-    return await ctx.db.insert("generationCache", args);
+    return await ctx.db.insert("generationCache", {
+      ...args,
+      usageCount: 1,
+    });
   },
 });

@@ -161,7 +161,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
                   The ethics of AI-generated character voices in modern Japanese media.
                 </h3>
                 <p className="text-slate-300 text-[15px] leading-relaxed opacity-90">
-                  If an AI could perfectly replicate your favorite voice actor, would that make the anime feel "soulless" or more "advanced"? Discuss the impact on the industry.
+                  If an AI could perfectly replicate your favorite voice actor, would that make the anime feel &quot;soulless&quot; or more &quot;advanced&quot;? Discuss the impact on the industry.
                 </p>
                 <div className="pt-6 flex items-center justify-between border-t border-white/10">
                   <div className="flex gap-2">
@@ -270,7 +270,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
               ))}
               <div className="border-l-2 border-slate-700 border-dashed pl-4">
                 <div className="flex items-center gap-3 mb-1.5">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest text-[14px]">Alex (You)</span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Alex (You)</span>
                   <div className="flex gap-1">
                     <span className="w-1 h-1 rounded-none bg-slate-500 animate-bounce [animation-delay:-0.3s]" />
                     <span className="w-1 h-1 rounded-none bg-slate-500 animate-bounce [animation-delay:-0.15s]" />
@@ -289,7 +289,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
                 <div>
                   <p className="text-xs font-bold text-primary-foreground/70 mb-1">Speaking Tip</p>
                   <p className="text-[12px] text-primary-foreground/50 leading-snug">
-                    Try using the phrase <strong className="text-primary-foreground/80 font-semibold">"From my perspective..."</strong> to express your opinion more naturally.
+                    Try using the phrase <strong className="text-primary-foreground/80 font-semibold">&quot;From my perspective...&quot;</strong> to express your opinion more naturally.
                   </p>
                 </div>
               </div>
@@ -300,8 +300,8 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
 
       {/* Dynamic Background */}
       <div className="absolute top-0 left-0 w-full h-full -z-10 pointer-events-none overflow-hidden opacity-50">
-        <div className="absolute top-[-10%] left-[-10%] w-[60rem] h-[60rem] bg-primary/10 rounded-none blur-[160px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50rem] h-[50rem] bg-primary/5 rounded-none blur-[140px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-240 h-240 bg-primary/10 rounded-none blur-[160px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-200 h-200 bg-primary/5 rounded-none blur-[140px]" />
       </div>
 
       <style jsx global>{`

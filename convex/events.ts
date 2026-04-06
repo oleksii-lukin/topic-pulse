@@ -1,47 +1,63 @@
 import { v } from "convex/values";
 import { mutation, query, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { requireAdmin } from "./utils";
 
 /**
  * Logic for managing global "Pulse" events and modifiers.
  */
 
 export const generateNewCycle = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { interestId: v.id("interests"), role: v.union(v.literal("main"), v.literal("modifier")) },
+  handler: async (ctx, args) => {
     await ctx.runMutation(internal.events.createEventInternal, {
+      interestId: args.interestId,
+      role: args.role,
       startTime: Date.now(),
-      durationHours: 6,
     });
   },
 });
 
 export const createEventInternal = internalMutation({
-  args: { startTime: v.number(), durationHours: v.number() },
+  args: {
+    interestId: v.id("interests"),
+    role: v.union(v.literal("main"), v.literal("modifier")),
+    startTime: v.number()
+  },
   handler: async (ctx, args) => {
-    const topics = await ctx.db.query("topics").collect();
-    if (topics.length === 0) return;
+    const { interestId, role, startTime } = args;
 
-    const mainTopic = topics[Math.floor(Math.random() * topics.length)];
-    const modifiers = topics
-      .filter(t => t._id !== mainTopic._id)
+    // Find topics for this interest
+    const topics = await ctx.db
+      .query("topics")
+      .withIndex("by_active", (q) => q.eq("isActive", true))
+      .collect();
+
+    const interestTopics = topics.filter(t => t.interestIds.includes(interestId));
+    if (interestTopics.length === 0) return;
+
+    // Pick 1-3 topics for this event slot
+    const selectedTopics = interestTopics
       .sort(() => 0.5 - Math.random())
-      .slice(0, 3);
+      .slice(0, Math.min(3, interestTopics.length));
+
+    const durationHours = role === "main" ? 6 : 2;
+    const endTime = startTime + (durationHours * 60 * 60 * 1000);
+
+    // Reveal time for modifiers is usually at the start or mid-way? 
+    // Spec says 15m secret reveals. For a 2h modifier, maybe it's revealed 15m in?
+    // Let's keep it simple for now: revealed = true for main, false for modifier (planned)
 
     await ctx.db.insert("events", {
-      mainTopicId: mainTopic._id,
-      modifierIds: modifiers.map(m => m._id),
-      start: args.startTime,
-      end: args.startTime + (args.durationHours * 60 * 60 * 1000),
+      interestId,
+      topicIds: selectedTopics.map(t => t._id),
+      role,
+      start: startTime,
+      end: endTime,
       status: "upcoming",
+      revealTime: role === "modifier" ? startTime + (15 * 60 * 1000) : startTime,
+      revealed: role === "main",
     });
-  },
-});
-
-export const revealModifier = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    console.log("Modifier revealed at", new Date().toISOString());
   },
 });
 
@@ -54,13 +70,12 @@ export const listActive = query({
       .query("events")
       .withIndex("by_status", (q) => q.eq("status", "active"))
       .order("desc")
-      .first();
+      .collect();
   },
 });
 
 /**
  * List upcoming events within a given number of days.
- * Default 14 days (for regular users); pass 30 for admin views.
  */
 export const listUpcoming = query({
   args: { days: v.optional(v.number()) },
@@ -77,62 +92,63 @@ export const listUpcoming = query({
   },
 });
 
+export const listRange = query({
+  args: { from: v.number(), to: v.number() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("events")
+      .withIndex("by_start", (q) => q.gte("start", args.from).lte("start", args.to))
+      .order("asc")
+      .collect();
+  },
+});
+
 // ── Admin mutations ────────────────────────────────────────────────────────────
 
-/**
- * Create a new Pulse event (admin only — client-facing wrapper).
- */
 export const createEvent = mutation({
   args: {
+    interestId: v.id("interests"),
+    topicIds: v.array(v.union(v.id("topics"), v.null())),
+    role: v.union(v.literal("main"), v.literal("modifier")),
     start: v.number(),
-    durationHours: v.number(),
-    mainTopicId: v.id("topics"),
-    modifierIds: v.array(v.id("topics")),
+    end: v.number(),
+    revealTime: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     return await ctx.db.insert("events", {
-      mainTopicId: args.mainTopicId,
-      modifierIds: args.modifierIds,
-      start: args.start,
-      end: args.start + args.durationHours * 60 * 60 * 1000,
+      ...args,
       status: "upcoming",
+      revealed: args.role === "main",
     });
   },
 });
 
-/**
- * Update an existing event's topic or modifier assignments.
- */
 export const updateEvent = mutation({
   args: {
     id: v.id("events"),
-    mainTopicId: v.id("topics"),
-    modifierIds: v.array(v.id("topics")),
-    status: v.string(),
+    interestId: v.optional(v.id("interests")),
+    topicIds: v.optional(v.array(v.union(v.id("topics"), v.null()))),
+    role: v.optional(v.union(v.literal("main"), v.literal("modifier"))),
+    status: v.optional(v.string()),
+    start: v.optional(v.number()),
+    end: v.optional(v.number()),
+    revealed: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const { id, mainTopicId, modifierIds, status } = args;
-    
+    await requireAdmin(ctx);
+    const { id, ...fields } = args;
+
     const event = await ctx.db.get(id);
-    if (!event) {
-      throw new Error("Event not found");
-    }
+    if (!event) throw new Error("Event not found");
 
-    // Check if event is becoming active
-    const isBecomingActive = event.status !== "active" && status === "active";
-    
-    await ctx.db.patch(id, {
-      mainTopicId,
-      modifierIds,
-      status,
-    });
+    const isBecomingActive = event.status !== "active" && fields.status === "active";
 
-    // Record topic activation if event is becoming active
+    await ctx.db.patch(id, fields);
+
     if (isBecomingActive) {
-      await ctx.scheduler.runAfter(0, internal.events.recordTopicActivation, {
+      await ctx.scheduler.runAfter(0, internal.events.recordActivation, {
         eventId: id,
-        mainTopicId,
-        modifierIds,
       });
     }
 
@@ -140,50 +156,97 @@ export const updateEvent = mutation({
   },
 });
 
-export const recordTopicActivation = internalMutation({
+export const recordActivation = internalMutation({
   args: {
     eventId: v.id("events"),
-    mainTopicId: v.id("topics"),
-    modifierIds: v.array(v.id("topics")),
   },
   handler: async (ctx, args) => {
-    const { eventId, mainTopicId, modifierIds } = args;
+    const { eventId } = args;
+    const event = await ctx.db.get(eventId);
+    if (!event) return;
+
     const now = Date.now();
+    const role = event.role;
 
-    // Record main topic activation
-    await ctx.db.patch(mainTopicId, {
-      lastActivatedAsMainAt: now,
-    });
+    // 1. Record Interest Activation
+    const interestPatch = role === "main"
+      ? { lastActivatedAsMainAt: now, isActive: true }
+      : { lastActivatedAsModifierAt: now, isActive: true };
 
-    await ctx.db.insert("topicActivationHistory", {
-      topicId: mainTopicId,
+    await ctx.db.patch(event.interestId, interestPatch);
+
+    await ctx.db.insert("interestActivationHistory", {
+      interestId: event.interestId,
       timestamp: now,
-      role: "main",
+      role,
       eventId,
     });
 
-    // Record modifier activations
-    for (const modifierId of modifierIds) {
-      await ctx.db.patch(modifierId, {
-        lastActivatedAsModifierAt: now,
-      });
+    // 2. Record Topic Activations
+    for (const topicId of event.topicIds) {
+      if (!topicId) continue;
+      const topicPatch = role === "main"
+        ? { lastActivatedAsMainAt: now, isActive: true }
+        : { lastActivatedAsModifierAt: now, isActive: true };
+
+      await ctx.db.patch(topicId, topicPatch);
 
       await ctx.db.insert("topicActivationHistory", {
-        topicId: modifierId,
+        topicId,
         timestamp: now,
-        role: "modifier",
+        role,
         eventId,
       });
     }
   },
 });
 
-/**
- * Hard-delete an event (admin convenience during content planning).
- */
 export const deleteEvent = mutation({
   args: { id: v.id("events") },
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     await ctx.db.delete(args.id);
+  },
+});
+
+export const handleEventMaintenance = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+
+    // 1. Activate upcoming events
+    const upcoming = await ctx.db
+      .query("events")
+      .withIndex("by_status", (q) => q.eq("status", "upcoming"))
+      .collect();
+
+    for (const event of upcoming) {
+      if (event.start <= now) {
+        await ctx.db.patch(event._id, { status: "active" });
+        await ctx.scheduler.runAfter(0, internal.events.recordActivation, {
+          eventId: event._id,
+        });
+      }
+    }
+
+    // 2. Complete active events
+    const active = await ctx.db
+      .query("events")
+      .withIndex("by_status", (q) => q.eq("status", "active"))
+      .collect();
+
+    for (const event of active) {
+      if (event.end <= now) {
+        await ctx.db.patch(event._id, { status: "completed" });
+      } else if (
+        event.role === "modifier" &&
+        !event.revealed &&
+        event.revealTime &&
+        event.revealTime <= now
+      ) {
+        // 3. Reveal modifiers
+        await ctx.db.patch(event._id, { revealed: true });
+      }
+    }
   },
 });

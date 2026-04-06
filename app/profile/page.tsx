@@ -16,9 +16,7 @@ import {
   InformationCircleIcon,
   Video01Icon,
   MoreVerticalIcon,
-  Notification01Icon,
   StarIcon,
-  UserCircleIcon,
   CheckmarkCircle01Icon
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
@@ -144,7 +142,7 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="p-5">
               <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-                You won't be matched with users you've marked as "Not Liked". This maintains your safe conversation environment.
+                You won&apos;t be matched with users you&apos;ve marked as &quot;Not Liked&quot;. This maintains your safe conversation environment.
               </p>
               <Button variant="outline" className="w-full text-xs font-bold py-2.5">
                 Manage Restricted List
@@ -184,7 +182,7 @@ export default function ProfilePage() {
                 <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6">
                   <div>
                     <h3 className="text-2xl font-black text-foreground tracking-tight">Personal Interest Cloud</h3>
-                    <p className="text-sm text-muted-foreground mt-1">Our AI uses these to mix custom "Mission Cards" for your conversations.</p>
+                    <p className="text-sm text-muted-foreground mt-1">Our AI uses these to mix custom &quot;Mission Cards&quot; for your conversations.</p>
                   </div>
                   <div className="flex items-center gap-2 bg-muted px-3 py-1.5">
                     <div className="w-24 bg-muted-foreground/10 h-1.5 overflow-hidden">
@@ -248,7 +246,7 @@ export default function ProfilePage() {
                     <div className="mt-6 p-4 bg-muted border border-border flex items-start gap-3">
                       <HugeiconsIcon icon={InformationCircleIcon} className="size-5 text-primary" />
                       <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                        AI will temporarily prioritize combining <span className="text-primary font-bold">"AI Ethics"</span> and <span className="text-primary font-bold">"Cyberpunk 2077"</span> with your Permanent Interests in the upcoming 15-minute conversation cycle.
+                        AI will temporarily prioritize combining <span className="text-primary font-bold">&quot;AI Ethics&quot;</span> and <span className="text-primary font-bold">&quot;Cyberpunk 2077&quot;</span> with your Permanent Interests in the upcoming 15-minute conversation cycle.
                       </p>
                     </div>
                   </div>
@@ -325,7 +323,7 @@ export default function ProfilePage() {
               <HugeiconsIcon icon={CircleLock01Icon} className="size-4" />
             </button>
           </div>
-          <p className="text-base font-black leading-tight mb-2">"Technology" event starts in 4 minutes.</p>
+          <p className="text-base font-black leading-tight mb-2">&quot;Technology&quot; event starts in 4 minutes.</p>
           <p className="text-xs text-primary-foreground/90 leading-relaxed font-medium">
             We've combined <span className="text-primary-foreground font-black italic underline decoration-primary-foreground/40">Coding</span> and <span className="text-primary-foreground font-black italic underline decoration-primary-foreground/40">AI Ethics</span> for your next topic card.
           </p>

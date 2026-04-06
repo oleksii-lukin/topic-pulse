@@ -3,246 +3,159 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   TrendingUp,
   User02Icon,
   Target01Icon,
   Alert01Icon,
-  Refresh01Icon,
 } from "@hugeicons/core-free-icons";
 
 export function InterestDashboard() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [timeRange, setTimeRange] = useState<'week' | 'month' | 'all'>('all');
+  const [limit, setLimit] = useState(20);
 
   const interestMetrics = useQuery(api.interests.getInterestInvolvementMetrics, {
-    categoryId: selectedCategory === 'all' ? undefined : selectedCategory,
-    limit: 50,
+    limit,
   });
 
-  const opportunities = useQuery(api.interests.getInterestOpportunities, { limit: 20 });
+  const opportunities = useQuery(api.interests.getInterestOpportunities, { limit: 10 });
 
-  const categories = useQuery(api.topics.getCategories);
-
-  const filteredMetrics = useMemo(() => {
+  const metrics = useMemo(() => {
     if (!interestMetrics) return [];
-    
+
     return interestMetrics.map(metric => ({
       ...metric,
       alignmentStatus: metric.interestToInvolvementRate >= 70 ? 'good' :
-                   metric.interestToInvolvementRate >= 40 ? 'moderate' : 'poor',
+        metric.interestToInvolvementRate >= 40 ? 'moderate' : 'poor',
       gapSize: metric.totalInterestedUsers - metric.involvedUsers,
     }));
   }, [interestMetrics]);
 
-  const totalInterestedUsers = useMemo(() => {
-    return filteredMetrics.reduce((sum, metric) => sum + metric.totalInterestedUsers, 0);
-  }, [filteredMetrics]);
-
-  const totalInvolvedUsers = useMemo(() => {
-    return filteredMetrics.reduce((sum, metric) => sum + metric.involvedUsers, 0);
-  }, [filteredMetrics]);
+  const totalPossibleUsers = useMemo(() => {
+    // This is a rough estimation based on unique users across top interests
+    return Math.max(...(metrics.map(m => m.totalInterestedUsers) || [0]));
+  }, [metrics]);
 
   const averageInvolvementRate = useMemo(() => {
-    if (filteredMetrics.length === 0) return 0;
-    const totalRate = filteredMetrics.reduce((sum, metric) => sum + metric.interestToInvolvementRate, 0);
-    return totalRate / filteredMetrics.length;
-  }, [filteredMetrics]);
+    if (metrics.length === 0) return 0;
+    const totalRate = metrics.reduce((sum, metric) => sum + metric.interestToInvolvementRate, 0);
+    return totalRate / metrics.length;
+  }, [metrics]);
 
   const getAlignmentColor = (rate: number) => {
-    if (rate >= 70) return 'bg-green-100 text-green-800';
-    if (rate >= 40) return 'bg-yellow-100 text-yellow-800';
-    return 'bg-red-100 text-red-800';
+    if (rate >= 70) return 'bg-green-100 text-green-700 border-green-200';
+    if (rate >= 40) return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+    return 'bg-red-100 text-red-700 border-red-200';
   };
 
   const getGapColor = (gap: number) => {
-    if (gap <= 2) return 'bg-green-100 text-green-800';
-    if (gap <= 5) return 'bg-yellow-100 text-yellow-800';
-    return 'bg-red-100 text-red-800';
+    if (gap <= 2) return 'bg-green-100 text-green-700';
+    if (gap <= 10) return 'bg-yellow-100 text-yellow-700';
+    return 'bg-red-100 text-red-700';
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Interest & Involvement Analytics</h1>
-          <p className="text-muted-foreground">
-            Analyze user interests vs actual topic participation to identify content gaps
-          </p>
-        </div>
-        <Button variant="outline" size="sm">
-          <HugeiconsIcon icon={Refresh01Icon} className="mr-2 h-4 w-4" />
-          Refresh Data
-        </Button>
-      </div>
-
+    <div className="space-y-8">
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-3">
+        <Card className="border-primary/10 shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Interested Users</CardTitle>
-            <HugeiconsIcon icon={User02Icon} className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Market Reach</CardTitle>
+            <HugeiconsIcon icon={User02Icon} className="size-4 text-primary/40" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalInterestedUsers}</div>
-            <p className="text-xs text-muted-foreground">
-              Users with topics in their interests
-            </p>
+            <div className="text-3xl font-black tracking-tighter">{totalPossibleUsers}</div>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase opacity-60">Max Potential Audience</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-primary/10 shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Involved Users</CardTitle>
-            <HugeiconsIcon icon={Target01Icon} className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Engagement Rate</CardTitle>
+            <HugeiconsIcon icon={TrendingUp} className="size-4 text-primary/40" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalInvolvedUsers}</div>
-            <p className="text-xs text-muted-foreground">
-              Users who joined sessions
-            </p>
+            <div className="text-3xl font-black tracking-tighter">{averageInvolvementRate.toFixed(1)}%</div>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase opacity-60">Avg. Pulse Conversion</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-primary/10 shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Average Involvement Rate</CardTitle>
-            <HugeiconsIcon icon={TrendingUp} className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Expansion Gaps</CardTitle>
+            <HugeiconsIcon icon={Alert01Icon} className="size-4 text-amber-500/40" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{averageInvolvementRate.toFixed(1)}%</div>
-            <p className="text-xs text-muted-foreground">
-              Interest-to-involvement conversion
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Content Gaps</CardTitle>
-            <HugeiconsIcon icon={Alert01Icon} className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {opportunities?.length || 0}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              High interest, low involvement topics
-            </p>
+            <div className="text-3xl font-black tracking-tighter">{opportunities?.length || 0}</div>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase opacity-60">Underserved Interests</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Filters */}
-      <div className="flex gap-4">
-        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories?.map((category) => (
-              <SelectItem key={category} value={category || ''}>
-                {category}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Select value={timeRange} onValueChange={(value: any) => setTimeRange(value)}>
-          <SelectTrigger className="w-32">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="week">Last Week</SelectItem>
-            <SelectItem value="month">Last Month</SelectItem>
-            <SelectItem value="all">All Time</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Interest Alignment Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Interest vs Involvement Analysis</CardTitle>
-          <CardDescription>
-            Topics sorted by interest-to-involvement alignment rate
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {filteredMetrics.map((metric) => (
-              <div key={metric.topicId} className="flex items-center justify-between p-4 border rounded-lg">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3">
-                    <h3 className="font-medium">{metric.topicName}</h3>
-                    <Badge variant="outline">{metric.category}</Badge>
-                    <Badge className={getAlignmentColor(metric.interestToInvolvementRate)}>
-                      {metric.interestToInvolvementRate.toFixed(1)}% conversion
-                    </Badge>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Alignment Table */}
+        <div className="lg:col-span-8 space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Interest Performance</h3>
+            <Button variant="ghost" size="sm" onClick={() => setLimit(prev => prev + 10)} className="text-[10px] font-bold uppercase">Load More</Button>
+          </div>
+          <div className="space-y-3">
+            {metrics.map((metric) => (
+              <div key={metric.interestId} className="group bg-background border p-4 rounded-xl hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-black uppercase tracking-tight text-foreground">{metric.interestName}</span>
+                      <Badge variant="outline" className={`text-[9px] font-black uppercase h-5 px-1.5 ${getAlignmentColor(metric.interestToInvolvementRate)}`}>
+                        {metric.interestToInvolvementRate.toFixed(0)}% Conversion
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <span className="flex items-center gap-1"><HugeiconsIcon icon={User02Icon} className="size-3" /> {metric.totalInterestedUsers} Enthusiasts</span>
+                      <span className="flex items-center gap-1"><HugeiconsIcon icon={Target01Icon} className="size-3" /> {metric.involvedUsers} Participants</span>
+                    </div>
                   </div>
-                  <div className="mt-2 flex items-center gap-6 text-sm text-muted-foreground">
-                    <span>{metric.totalInterestedUsers} interested</span>
-                    <span>{metric.involvedUsers} involved</span>
-                    <span>Gap: {metric.gapSize} users</span>
+                  <div className="text-right">
+                    <div className="text-sm font-black text-foreground">Gap: {metric.gapSize}</div>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase">Missing Users</p>
                   </div>
-                </div>
-                <div className="text-right">
-                  {metric.interestToInvolvementRate < 30 && metric.totalInterestedUsers > 5 && (
-                    <Badge className="bg-red-100 text-red-800">
-                      <HugeiconsIcon icon={Alert01Icon} className="mr-1 h-3 w-3" />
-                      High Gap
-                    </Badge>
-                  )}
-                  {metric.interestToInvolvementRate >= 70 && (
-                    <Badge className="bg-green-100 text-green-800">
-                      <HugeiconsIcon icon={Target01Icon} className="mr-1 h-3 w-3" />
-                      Good Alignment
-                    </Badge>
-                  )}
                 </div>
               </div>
             ))}
+            {metrics.length === 0 && (
+              <div className="text-center py-12 bg-muted/20 border-2 border-dashed rounded-xl text-muted-foreground font-bold uppercase text-xs tracking-widest">
+                No Analytics Data Yet
+              </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Content Opportunities */}
-      {opportunities && opportunities.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Content Opportunities</CardTitle>
-            <CardDescription>
-              Topics with high user interest but low involvement - prioritize these in scheduling
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {opportunities.map((opportunity) => (
-                <div key={opportunity.topicId} className="flex items-center justify-between p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                  <div>
-                    <h4 className="font-medium">{opportunity.topicName}</h4>
-                    <div className="mt-1 flex items-center gap-4 text-sm text-muted-foreground">
-                      <span>{opportunity.totalInterestedUsers} interested</span>
-                      <span>{opportunity.involvedUsers} involved</span>
-                      <span>Opportunity Score: {opportunity.opportunityScore.toFixed(1)}</span>
-                    </div>
-                  </div>
-                  <Badge className={getGapColor(opportunity.totalInterestedUsers - opportunity.involvedUsers)}>
-                    {opportunity.totalInterestedUsers - opportunity.involvedUsers} gap
-                  </Badge>
+        {/* Opportunities Sidebar */}
+        <div className="lg:col-span-4 space-y-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground px-1">Growth Opportunities</h3>
+          <div className="space-y-3">
+            {opportunities?.map((opp) => (
+              <div key={opp.interestId} className="p-4 bg-amber-50/50 border border-amber-200/50 rounded-xl space-y-3">
+                <div className="flex justify-between items-start">
+                  <span className="text-xs font-black uppercase tracking-tight text-amber-900">{opp.interestName}</span>
+                  <Badge className="bg-amber-200 text-amber-900 text-[9px] font-black border-none">Score: {opp.opportunityScore.toFixed(0)}</Badge>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                <p className="text-[10px] font-medium leading-relaxed text-amber-800/70 italic">
+                  High interest pulse detected. Recommend scheduling more topics in this area.
+                </p>
+              </div>
+            ))}
+            {!opportunities?.length && (
+              <div className="p-4 bg-muted/10 border border-dashed rounded-xl text-center text-[10px] font-bold text-muted-foreground uppercase">
+                Monitoring Content Gaps...
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

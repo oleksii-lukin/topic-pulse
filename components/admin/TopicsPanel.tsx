@@ -3,32 +3,29 @@
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
-import { Doc } from '@/convex/_generated/dataModel';
-import { useRouter } from 'next/navigation';
+import { Doc, Id } from '@/convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Add01Icon,
   Search01Icon,
-  ArrowRight01Icon,
-  FolderOpenIcon,
-  List,
-  CollapseIcon,
-  ExpandIcon,
   CheckCircle,
   XCircle,
   TrendingUp,
+  SparklesIcon,
+  Loading03Icon,
+  Refresh01Icon
 } from "@hugeicons/core-free-icons";
+import { requestNotificationPermission, sendNotification } from '@/lib/notifications';
 
 type Topic = Doc<"topics">;
-
-type TopicWithChildren = Topic & { children: TopicWithChildren[] };
+type Interest = Doc<"interests">;
 
 const getDifficultyColor = (difficulty?: string) => {
   switch (difficulty) {
@@ -41,25 +38,18 @@ const getDifficultyColor = (difficulty?: string) => {
 
 export function TopicsPanel() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedInterestId, setSelectedInterestId] = useState<string>('all');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
-  const [viewMode, setViewMode] = useState<'flat' | 'hierarchical'>('hierarchical');
-  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
 
-  const topics = useQuery(api.topics.list, { 
-    category: selectedCategory === 'all' ? undefined : selectedCategory,
-    activeOnly: false 
+  const interests = useQuery(api.interests.list);
+  const topics = useQuery(api.topics.list, {
+    interestId: selectedInterestId === 'all' ? undefined : selectedInterestId as Id<"interests">,
+    activeOnly: false
   });
-  const hierarchicalTopics = useQuery(api.topics.getHierarchical, { 
-    category: selectedCategory === 'all' ? undefined : selectedCategory,
-    activeOnly: false 
-  });
-  const categories = useQuery(api.topics.getCategories);
 
   const createTopic = useMutation(api.topics.create);
   const updateTopic = useMutation(api.topics.update);
-
 
   const filteredTopics = topics?.filter(topic =>
     topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -68,7 +58,7 @@ export function TopicsPanel() {
 
   const handleCreateTopic = async (formData: Partial<Topic>) => {
     try {
-      await createTopic(formData as Omit<Topic, '_id' | 'childTopicIds' | 'usageCount'>);
+      await createTopic(formData as Omit<Topic, '_id' | 'usageCount' | 'sessionCount' | 'relatedTopicIds'>);
       setIsCreateDialogOpen(false);
     } catch (error) {
       console.error('Failed to create topic:', error);
@@ -85,7 +75,6 @@ export function TopicsPanel() {
     }
   };
 
-  
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -93,7 +82,7 @@ export function TopicsPanel() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Topics Library</h1>
           <p className="text-muted-foreground">
-            Manage conversation topics for language exchange sessions
+            Manage conversation topics linked to Interests
           </p>
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)} className="flex items-center gap-2">
@@ -113,102 +102,43 @@ export function TopicsPanel() {
             className="pl-10"
           />
         </div>
-        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-          <SelectTrigger className="w-full sm:w-48">
-            <SelectValue placeholder="Category" />
+        <Select value={selectedInterestId} onValueChange={setSelectedInterestId}>
+          <SelectTrigger className="w-full sm:w-64">
+            <SelectValue placeholder="Filter by Interest" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories?.map((category) => (
-              <SelectItem key={category} value={category || ''}>
-                {category}
+            <SelectItem value="all">All Interests</SelectItem>
+            {interests?.map((interest) => (
+              <SelectItem key={interest._id} value={interest._id}>
+                {interest.icon} {interest.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <div className="flex gap-1 p-1 bg-muted rounded-lg">
-          <Button
-            variant={viewMode === 'flat' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('flat')}
-            className="flex items-center gap-2"
-          >
-            <HugeiconsIcon icon={List} className="size-4" />
-            Flat
-          </Button>
-          <Button
-            variant={viewMode === 'hierarchical' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('hierarchical')}
-            className="flex items-center gap-2"
-          >
-            <HugeiconsIcon icon={FolderOpenIcon} className="size-4" />
-            Hierarchical
-          </Button>
-          {viewMode === 'hierarchical' && (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setExpandedNodes(new Set())}
-                className="flex items-center gap-2"
-                title="Collapse all"
-              >
-                <HugeiconsIcon icon={CollapseIcon} className="size-4" />
-                Collapse All
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  const allNodeIds = new Set<string>();
-                  const collectIds = (topics: TopicWithChildren[]) => {
-                    topics.forEach(topic => {
-                      if (topic.children.length > 0) {
-                        allNodeIds.add(topic._id);
-                        collectIds(topic.children);
-                      }
-                    });
-                  };
-                  collectIds(hierarchicalTopics || []);
-                  setExpandedNodes(allNodeIds);
-                }}
-                className="flex items-center gap-2"
-                title="Expand all"
-              >
-                <HugeiconsIcon icon={ExpandIcon} className="size-4" />
-                Expand All
-              </Button>
-            </>
-          )}
-        </div>
       </div>
 
       {/* Topics Display */}
-      {viewMode === 'flat' ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredTopics.map((topic) => (
-            <TopicCard
-              key={topic._id}
-              topic={topic}
-              isChild={false}
-            />
-          ))}
-        </div>
-      ) : (
-        <HierarchicalTopicsView
-          topics={hierarchicalTopics || []}
-          searchTerm={searchTerm}
-          expandedNodes={expandedNodes}
-          setExpandedNodes={setExpandedNodes}
-        />
-      )}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {filteredTopics.map((topic) => (
+          <TopicCard
+            key={topic._id}
+            topic={topic}
+            interests={interests || []}
+            onEdit={() => setEditingTopic(topic)}
+          />
+        ))}
+        {filteredTopics.length === 0 && (
+          <div className="col-span-full py-12 text-center border-2 border-dashed rounded-xl text-muted-foreground">
+            No topics found.
+          </div>
+        )}
+      </div>
 
       {/* Create/Edit Topic Dialog */}
       {(isCreateDialogOpen || editingTopic) && (
         <TopicFormDialog
           topic={editingTopic}
-          categories={(categories || []).filter(Boolean) as string[]}
+          interests={interests || []}
           onSubmit={editingTopic ? handleUpdateTopic : handleCreateTopic}
           onCancel={() => {
             setIsCreateDialogOpen(false);
@@ -222,17 +152,17 @@ export function TopicsPanel() {
 
 interface TopicFormDialogProps {
   topic: Topic | null;
-  categories: string[];
+  interests: Interest[];
   onSubmit: (data: Partial<Topic>) => void;
   onCancel: () => void;
 }
 
-function TopicFormDialog({ topic, categories, onSubmit, onCancel }: TopicFormDialogProps) {
+function TopicFormDialog({ topic, interests, onSubmit, onCancel }: TopicFormDialogProps) {
   const [formData, setFormData] = useState<Partial<Topic>>({
     name: '',
     description: '',
     icon: '',
-    category: '',
+    interestIds: [],
     difficulty: 'beginner',
     keywords: [],
     vocabulary: [],
@@ -243,24 +173,59 @@ function TopicFormDialog({ topic, categories, onSubmit, onCancel }: TopicFormDia
   });
 
   const [newKeyword, setNewKeyword] = useState('');
-  const [newVocabulary, setNewVocabulary] = useState('');
-  const [newQuestion, setNewQuestion] = useState('');
-  const [newOption, setNewOption] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [discardedTopicNames, setDiscardedTopicNames] = useState<string[]>([]);
 
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onCancel();
+  const handleGenerate = async () => {
+    if (!formData.interestIds || formData.interestIds.length === 0) return;
+
+    // Add current name to discarded list if it exists
+    const currentName = formData.name?.trim();
+    let updatedDiscarded = discardedTopicNames;
+    if (currentName) {
+      updatedDiscarded = [...new Set([...discardedTopicNames, currentName])];
+      setDiscardedTopicNames(updatedDiscarded);
+    }
+
+    setIsGenerating(true);
+    try {
+      const selectedInterestNames = formData.interestIds.map(id =>
+        interests.find(i => i._id === id)?.name
+      ).filter(Boolean) as string[];
+
+      const response = await fetch('/api/generate-topic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          interests: selectedInterestNames,
+          difficulty: formData.difficulty === 'beginner' ? 'Beginner' :
+            formData.difficulty === 'intermediate' ? 'Intermediate' : 'Advanced',
+          discardedTopics: updatedDiscarded,
+        }),
+      });
+
+      if (!response.ok) throw new Error('Failed to generate');
+      const data = await response.json();
+
+      if (data.success && data.topic) {
+        setFormData(prev => ({
+          ...prev,
+          name: data.topic.name,
+          description: data.topic.description,
+          icon: data.topic.icon,
+          keywords: data.topic.keywords || [],
+        }));
+
+        sendNotification('Topic Generated', {
+          body: `AI suggested: ${data.topic.name}`,
+          icon: data.topic.icon ? `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${data.topic.icon}</text></svg>` : undefined
+        });
       }
-    };
-
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [onCancel]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(formData);
+    } catch (error) {
+      console.error('Generation error:', error);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const addToArray = (field: keyof Topic, value: string, setValue: (val: string) => void) => {
@@ -280,239 +245,172 @@ function TopicFormDialog({ topic, categories, onSubmit, onCancel }: TopicFormDia
     }));
   };
 
+  useEffect(() => {
+    requestNotificationPermission();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onCancel]);
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-background rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 backdrop-blur-sm"
+      onClick={onCancel}
+    >
+      <div
+        className="bg-background rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-border"
+        onClick={e => e.stopPropagation()}
+      >
         <div className="p-6">
-          <h2 className="text-2xl font-bold mb-6">
+          <h2 className="text-2xl font-black mb-6">
             {topic ? 'Edit Topic' : 'Create New Topic'}
           </h2>
-          
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Basic Info */}
+
+          <form onSubmit={(e) => { e.preventDefault(); onSubmit(formData); }} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Linked Interests - NOW FIRST */}
               <div className="md:col-span-2">
-                <Label htmlFor="name">Topic Name *</Label>
-                <Input
-                  id="name"
-                  value={formData.name || ''}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="e.g., Technology & Innovation"
-                  required
-                />
+                <Label className="mb-2 block text-xs font-black uppercase text-muted-foreground">Linked Interests</Label>
+                <div className="flex flex-wrap gap-2 p-3 border rounded-lg bg-muted/20">
+                  {interests.map((interest) => (
+                    <button
+                      key={interest._id}
+                      type="button"
+                      onClick={() => {
+                        const current = formData.interestIds || [];
+                        const next = current.includes(interest._id)
+                          ? current.filter(id => id !== interest._id)
+                          : [...current, interest._id];
+                        setFormData(prev => ({ ...prev, interestIds: next }));
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all border ${formData.interestIds?.includes(interest._id)
+                        ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                        : 'bg-background text-muted-foreground border-border hover:border-primary/50'
+                        }`}
+                    >
+                      {interest.icon} {interest.name}
+                    </button>
+                  ))}
+                </div>
               </div>
-              
+
+              {/* AI GENERATE CTA SECTION */}
+              <div className="md:col-span-2 py-4 border-y bg-muted/5 -mx-6 px-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-black uppercase text-primary tracking-widest">AI Topic Generation</Label>
+                  <div className="flex bg-muted rounded-lg p-0.5">
+                    {(['beginner', 'intermediate', 'advanced'] as const).map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => setFormData(prev => ({ ...prev, difficulty: level }))}
+                        className={`px-3 py-1 rounded-md text-[10px] font-black uppercase transition-all ${formData.difficulty === level
+                          ? 'bg-background text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'}`}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  onClick={handleGenerate}
+                  disabled={isGenerating || !formData.interestIds?.length}
+                  className={`w-full h-12 font-black uppercase tracking-tighter text-base gap-3 transition-all ${formData.interestIds?.length
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20'
+                    : 'bg-muted text-muted-foreground'
+                    }`}
+                >
+                  {isGenerating ? (
+                    <HugeiconsIcon icon={Loading03Icon} className="size-5 animate-spin" />
+                  ) : (
+                    <HugeiconsIcon icon={SparklesIcon} className="size-5" />
+                  )}
+                  {isGenerating ? 'Generating topic...' : discardedTopicNames.length > 0 ? 'Try Another Version' : 'Generate Topic with AI'}
+                </Button>
+              </div>
+
               <div className="md:col-span-2">
-                <Label htmlFor="description">Description</Label>
+                <Label className="text-xs font-black uppercase text-muted-foreground mb-1.5 block">Topic Name *</Label>
+                <div className="relative">
+                  <Input
+                    value={formData.name || ''}
+                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                    required
+                    className="font-bold pr-10"
+                    placeholder="e.g. Sustainable Fashion Trends"
+                  />
+                  {isGenerating && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin text-primary" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="md:col-span-2">
+                <Label className="text-xs font-black uppercase text-muted-foreground mb-1.5 block">Description</Label>
                 <Textarea
-                  id="description"
                   value={formData.description || ''}
                   onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Brief description of the topic..."
-                  rows={3}
+                  rows={2}
+                  placeholder="What will users discuss?"
+                  className="text-sm"
                 />
               </div>
 
               <div>
-                <Label htmlFor="icon">Icon (Emoji)</Label>
+                <Label className="text-xs font-black uppercase text-muted-foreground mb-1.5 block">Icon (Emoji)</Label>
                 <Input
-                  id="icon"
                   value={formData.icon || ''}
                   onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
-                  placeholder="💻"
+                  placeholder="👕"
                 />
               </div>
 
               <div>
-                <Label htmlFor="category">Category</Label>
-                <Select
-                  value={formData.category || ''}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {category}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label className="text-xs font-black uppercase text-muted-foreground mb-1.5 block">Keywords</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input
+                    value={newKeyword}
+                    onChange={e => setNewKeyword(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addToArray('keywords', newKeyword, setNewKeyword))}
+                    placeholder="Press enter to add..."
+                  />
+                  <Button type="button" variant="outline" onClick={() => addToArray('keywords', newKeyword, setNewKeyword)} className="h-9">Add</Button>
+                </div>
+                <div className="flex flex-wrap gap-1 min-h-[24px]">
+                  {formData.keywords?.map((k, i) => (
+                    <Badge key={i} variant="secondary" className="text-[10px] font-bold">{k} <button type="button" onClick={() => removeFromArray('keywords', i)} className="ml-1 text-[12px] leading-none">×</button></Badge>
+                  ))}
+                </div>
               </div>
+            </div>
 
+            {/* Arrays: Keywords, Vocabulary, etc. (Simplified) */}
+            <div className="space-y-4">
               <div>
-                <Label htmlFor="difficulty">Difficulty</Label>
-                <Select
-                  value={formData.difficulty || 'beginner'}
-                  onValueChange={(value) => setFormData(prev => ({ ...prev, difficulty: value }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="beginner">Beginner</SelectItem>
-                    <SelectItem value="intermediate">Intermediate</SelectItem>
-                    <SelectItem value="advanced">Advanced</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="isActive"
-                  checked={formData.isActive ?? true}
-                  onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
-                  className="rounded"
-                />
-                <Label htmlFor="isActive">Active (available for matching)</Label>
+                <Label>Keywords</Label>
+                <div className="flex gap-2 mb-2">
+                  <Input value={newKeyword} onChange={e => setNewKeyword(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addToArray('keywords', newKeyword, setNewKeyword))} />
+                  <Button type="button" onClick={() => addToArray('keywords', newKeyword, setNewKeyword)}>Add</Button>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {formData.keywords?.map((k, i) => (
+                    <Badge key={i} variant="secondary">{k} <button type="button" onClick={() => removeFromArray('keywords', i)} className="ml-1 text-[10px]">×</button></Badge>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Keywords */}
-            <div>
-              <Label>Keywords</Label>
-              <div className="flex gap-2 mb-2">
-                <Input
-                  value={newKeyword}
-                  onChange={(e) => setNewKeyword(e.target.value)}
-                  placeholder="Add keyword..."
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('keywords', newKeyword, setNewKeyword))}
-                />
-                <Button
-                  type="button"
-                  onClick={() => addToArray('keywords', newKeyword, setNewKeyword)}
-                  variant="outline"
-                >
-                  Add
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {formData.keywords?.map((keyword, index) => (
-                  <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                    {keyword}
-                    <button
-                      type="button"
-                      onClick={() => removeFromArray('keywords', index)}
-                      className="ml-1 text-xs"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            {/* Vocabulary */}
-            <div>
-              <Label>Vocabulary</Label>
-              <div className="flex gap-2 mb-2">
-                <Input
-                  value={newVocabulary}
-                  onChange={(e) => setNewVocabulary(e.target.value)}
-                  placeholder="Add vocabulary term..."
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('vocabulary', newVocabulary, setNewVocabulary))}
-                />
-                <Button
-                  type="button"
-                  onClick={() => addToArray('vocabulary', newVocabulary, setNewVocabulary)}
-                  variant="outline"
-                >
-                  Add
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {formData.vocabulary?.map((term, index) => (
-                  <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                    {term}
-                    <button
-                      type="button"
-                      onClick={() => removeFromArray('vocabulary', index)}
-                      className="ml-1 text-xs"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            {/* Questions */}
-            <div>
-              <Label>Discussion Questions</Label>
-              <div className="flex gap-2 mb-2">
-                <Input
-                  value={newQuestion}
-                  onChange={(e) => setNewQuestion(e.target.value)}
-                  placeholder="Add discussion question..."
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('questions', newQuestion, setNewQuestion))}
-                />
-                <Button
-                  type="button"
-                  onClick={() => addToArray('questions', newQuestion, setNewQuestion)}
-                  variant="outline"
-                >
-                  Add
-                </Button>
-              </div>
-              <div className="space-y-1">
-                {formData.questions?.map((question, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 bg-muted rounded">
-                    <span className="text-sm">{question}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeFromArray('questions', index)}
-                      className="text-red-500 text-sm"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Options */}
-            <div>
-              <Label>Activity Options</Label>
-              <div className="flex gap-2 mb-2">
-                <Input
-                  value={newOption}
-                  onChange={(e) => setNewOption(e.target.value)}
-                  placeholder="Add activity option..."
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addToArray('options', newOption, setNewOption))}
-                />
-                <Button
-                  type="button"
-                  onClick={() => addToArray('options', newOption, setNewOption)}
-                  variant="outline"
-                >
-                  Add
-                </Button>
-              </div>
-              <div className="space-y-1">
-                {formData.options?.map((option, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 bg-muted rounded">
-                    <span className="text-sm">{option}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeFromArray('options', index)}
-                      className="text-red-500 text-sm"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Actions */}
             <div className="flex justify-end gap-3 pt-4 border-t">
-              <Button type="button" variant="outline" onClick={onCancel}>
-                Cancel
-              </Button>
-              <Button type="submit">
+              <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
+              <Button type="submit" className="font-bold">
                 {topic ? 'Update Topic' : 'Create Topic'}
               </Button>
             </div>
@@ -523,262 +421,37 @@ function TopicFormDialog({ topic, categories, onSubmit, onCancel }: TopicFormDia
   );
 }
 
-function TopicCard({ topic, isChild }: { topic: Topic; isChild: boolean }) {
-  const router = useRouter();
-  
-  const handleClick = () => {
-    router.push(`/admin/topics/${topic._id}`);
-  };
+function TopicCard({ topic, interests, onEdit }: { topic: Topic; interests: Interest[]; onEdit: () => void }) {
+  const topicInterests = interests.filter(i => topic.interestIds.includes(i._id));
 
   return (
-    <Card 
-      className={`hover:shadow-lg transition-shadow cursor-pointer hover:bg-muted/50 ${
-        isChild ? 'ml-6 border-l-4 border-l-blue-200' : ''
-      }`}
-      onClick={handleClick}
-    >
+    <Card className="hover:shadow-lg transition-all cursor-pointer group" onClick={onEdit}>
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between overflow-hidden">
-          <div className="flex items-center gap-3 overflow-hidden">
-            {topic.icon && <span className="text-2xl">{topic.icon}</span>}
-            <div className="flex-1 min-w-0">
-              <CardTitle className="text-lg truncate w-full">{topic.name}</CardTitle>
-              {topic.category && (
-                <Badge variant="secondary" className="mt-1">
-                  {topic.category}
-                </Badge>
-              )}
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">{topic.icon || '📝'}</span>
+            <div>
+              <CardTitle className="text-lg font-bold">{topic.name}</CardTitle>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {topicInterests.map(i => (
+                  <Badge key={i._id} variant="secondary" className="text-[9px] px-1.5 py-0 uppercase font-black tracking-tight">{i.name}</Badge>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {topic.isActive ? (
-              <HugeiconsIcon icon={CheckCircle} className="size-4 text-green-500" />
-            ) : (
-              <HugeiconsIcon icon={XCircle} className="size-4 text-red-500" />
-            )}
-          </div>
+          {topic.isActive ? <HugeiconsIcon icon={CheckCircle} className="size-4 text-green-500" /> : <HugeiconsIcon icon={XCircle} className="size-4 text-red-500" />}
         </div>
       </CardHeader>
       <CardContent>
-        {topic.description && (
-          <CardDescription className="mb-3 line-clamp-2">
-            {topic.description}
-          </CardDescription>
-        )}
-          
-        <div className="flex flex-wrap gap-1 mb-3">
-          {topic.keywords.slice(0, 3).map((keyword, index) => (
-            <Badge key={index} variant="outline" className="text-xs">
-              {keyword}
-            </Badge>
-          ))}
-          {topic.keywords.length > 3 && (
-            <Badge variant="outline" className="text-xs">
-              +{topic.keywords.length - 3}
-            </Badge>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
-          <div className="flex items-center gap-4">
-            {topic.difficulty && (
-              <Badge className={getDifficultyColor(topic.difficulty)}>
-                {topic.difficulty}
-              </Badge>
-            )}
-            <span className="flex items-center gap-1">
-              <HugeiconsIcon icon={TrendingUp} className="size-3" />
-              {topic.usageCount}
-            </span>
+        <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{topic.description}</p>
+        <div className="flex items-center justify-between">
+          <Badge className={getDifficultyColor(topic.difficulty)}>{topic.difficulty}</Badge>
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <HugeiconsIcon icon={TrendingUp} className="size-3" />
+            {topic.usageCount} sessions
           </div>
         </div>
-
       </CardContent>
     </Card>
-  );
-}
-
-// Hierarchical Topics View Component
-interface HierarchicalTopicsViewProps {
-  topics: TopicWithChildren[];
-  searchTerm: string;
-  expandedNodes: Set<string>;
-  setExpandedNodes: (nodes: Set<string>) => void;
-}
-
-function HierarchicalTopicsView({ topics, searchTerm, expandedNodes, setExpandedNodes }: HierarchicalTopicsViewProps) {
-  const filterTopics = (topicList: TopicWithChildren[]): TopicWithChildren[] => {
-    return topicList.filter(topic => 
-      topic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      topic.description?.toLowerCase().includes(searchTerm.toLowerCase())
-    ).map(topic => ({
-      ...topic,
-      children: filterTopics(topic.children)
-    }));
-  };
-
-  const filteredTopics = filterTopics(topics);
-
-  if (filteredTopics.length === 0) {
-    return (
-      <div className="text-center py-8 text-muted-foreground">
-        No topics found matching your search.
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      {filteredTopics.map((topic) => (
-        <TopicTreeNode
-          key={topic._id}
-          topic={topic}
-          level={0}
-          expandedNodes={expandedNodes}
-          setExpandedNodes={setExpandedNodes}
-        />
-      ))}
-    </div>
-  );
-}
-
-// Topic Tree Node Component
-interface TopicTreeNodeProps {
-  topic: TopicWithChildren;
-  level: number;
-  expandedNodes: Set<string>;
-  setExpandedNodes: (nodes: Set<string>) => void;
-}
-
-function TopicTreeNode({ topic, level, expandedNodes, setExpandedNodes }: TopicTreeNodeProps) {
-  const router = useRouter();
-  const isExpanded = expandedNodes.has(topic._id);
-  const hasChildren = topic.children.length > 0;
-  const isRoot = level === 0;
-
-  const toggleExpanded = () => {
-    const newExpanded = new Set(expandedNodes);
-    if (newExpanded.has(topic._id)) {
-      newExpanded.delete(topic._id);
-    } else {
-      newExpanded.add(topic._id);
-    }
-    setExpandedNodes(newExpanded);
-  };
-
-  const handleTopicClick = () => {
-    router.push(`/admin/topics/${topic._id}`);
-  };
-
-  
-  return (
-    <div className={`${level > 0 ? 'ml-6' : ''}`}>
-      <Card 
-        className={`hover:shadow-lg transition-shadow relative cursor-pointer hover:bg-muted/50 ${
-          isRoot ? 'border-2 border-blue-200 bg-blue-50/30' : 
-          level === 1 ? 'border-l-4 border-l-green-200' : 
-          'border-l-2 border-l-gray-200'
-        }`}
-        onClick={handleTopicClick}
-      >
-        {hasChildren && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleExpanded();
-            }}
-            className="absolute right-2 top-2 bottom-2 h-auto w-8 hover:bg-muted/50 flex items-center justify-center"
-          >
-            <HugeiconsIcon 
-              icon={ArrowRight01Icon} 
-              className={`size-4 transition-transform ${isExpanded ? 'rotate-90' : ''}`} 
-            />
-          </Button>
-        )}
-        <CardHeader className="pb-3 pr-12">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3 flex-1">
-              {topic.icon && <span className="text-2xl">{topic.icon}</span>}
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <CardTitle className="text-lg">{topic.name}</CardTitle>
-                  {isRoot && <Badge className="bg-blue-100 text-blue-800">Parent</Badge>}
-                  {level === 1 && <Badge variant="outline" className="text-green-700">Sub-topic</Badge>}
-                  {level > 1 && <Badge variant="outline" className="text-gray-600">Derived</Badge>}
-                </div>
-                {topic.category && (
-                  <Badge variant="secondary" className="mt-1">
-                    {topic.category}
-                  </Badge>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              {topic.isActive ? (
-                <HugeiconsIcon icon={CheckCircle} className="size-4 text-green-500" />
-              ) : (
-                <HugeiconsIcon icon={XCircle} className="size-4 text-red-500" />
-              )}
-              {hasChildren && (
-                <Badge variant="outline" className="text-xs">
-                  {topic.children.length} {topic.children.length === 1 ? 'child' : 'children'}
-                </Badge>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="pr-12">
-          {topic.description && (
-            <CardDescription className="mb-3 line-clamp-2">
-              {topic.description}
-            </CardDescription>
-          )}
-            
-          <div className="flex flex-wrap gap-1 mb-3">
-            {topic.keywords.slice(0, 3).map((keyword, index) => (
-              <Badge key={index} variant="outline" className="text-xs">
-                {keyword}
-              </Badge>
-            ))}
-            {topic.keywords.length > 3 && (
-              <Badge variant="outline" className="text-xs">
-                +{topic.keywords.length - 3}
-              </Badge>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between text-sm text-muted-foreground mb-3">
-            <div className="flex items-center gap-4">
-              {topic.difficulty && (
-                <Badge className={getDifficultyColor(topic.difficulty)}>
-                  {topic.difficulty}
-                </Badge>
-              )}
-              <span className="flex items-center gap-1">
-                <HugeiconsIcon icon={TrendingUp} className="size-3" />
-                {topic.usageCount}
-              </span>
-            </div>
-          </div>
-
-        </CardContent>
-      </Card>
-      
-      {hasChildren && isExpanded && (
-        <div className="mt-2 space-y-2">
-          {topic.children.map((child) => (
-            <TopicTreeNode
-              key={child._id}
-              topic={child}
-              level={level + 1}
-              expandedNodes={expandedNodes}
-              setExpandedNodes={setExpandedNodes}
-            />
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

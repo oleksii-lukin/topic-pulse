@@ -34,34 +34,40 @@ export default defineSchema({
 
   interests: defineTable({
     name: v.string(),
-    category: v.optional(v.string()),
+    slug: v.string(),
+    description: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    parentInterestIds: v.optional(v.array(v.id("interests"))),
+    childInterestIds: v.optional(v.array(v.id("interests"))),
+    relatedInterestIds: v.optional(v.array(v.id("interests"))),
+    isActive: v.boolean(),
+    lastActivatedAsMainAt: v.optional(v.number()),
+    lastActivatedAsModifierAt: v.optional(v.number()),
   })
     .index("by_name", ["name"])
-    .index("by_category", ["category"]),
+    .index("by_slug", ["slug"])
+    .index("by_active", ["isActive"])
+    .index("by_last_activated_main", ["lastActivatedAsMainAt"])
+    .index("by_last_activated_modifier", ["lastActivatedAsModifierAt"]),
 
   topics: defineTable({
     name: v.string(),
     description: v.optional(v.string()),
     icon: v.optional(v.string()), // Icon name or emoji
-    category: v.optional(v.string()), // Main category (e.g., "Technology", "Culture")
-    parentTopicId: v.optional(v.id("topics")), // For backward compatibility - single parent
-    parentTopicIds: v.optional(v.array(v.id("topics"))), // Multiple parent relationships
-    childTopicIds: v.optional(v.array(v.id("topics"))), // Reverse relationship
+    interestIds: v.array(v.id("interests")), // Which interests this topic covers
     relatedTopicIds: v.array(v.id("topics")), // Cross-references
-    keywords: v.array(v.string()), // AI-relevant search/discovery keywords (not vocabulary terms)
+    keywords: v.array(v.string()), // AI-relevant search/discovery keywords
     vocabulary: v.array(v.string()), // Associated vocabulary terms
     questions: v.array(v.string()), // Sample discussion questions
     options: v.array(v.string()), // Multiple choice options for activities
-    difficulty: v.optional(v.string()), // "beginner", "intermediate", "advanced"
-    isActive: v.boolean(), // Whether topic is available for matching
-    usageCount: v.number(), // Track popularity
-    lastActivatedAsMainAt: v.optional(v.number()), // Timestamp when topic's time slot became active as main pulse
-    lastActivatedAsModifierAt: v.optional(v.number()), // Timestamp when topic's time slot became active as modifier
-    sessionCount: v.number(), // Total number of sessions involving this topic
+    difficulty: v.optional(v.string()),
+    isActive: v.boolean(),
+    usageCount: v.number(),
+    lastActivatedAsMainAt: v.optional(v.number()),
+    lastActivatedAsModifierAt: v.optional(v.number()),
+    sessionCount: v.number(),
   })
     .index("by_name", ["name"])
-    .index("by_category", ["category"])
-    .index("by_parent", ["parentTopicId"])
     .index("by_active", ["isActive"])
     .index("by_last_activated_main", ["lastActivatedAsMainAt"])
     .index("by_last_activated_modifier", ["lastActivatedAsModifierAt"]),
@@ -73,14 +79,19 @@ export default defineSchema({
   }).index("by_term", ["term"]),
 
   events: defineTable({
-    mainTopicId: v.id("topics"),
-    modifierIds: v.array(v.id("topics")), // 2-hour secret modifiers
+    interestId: v.id("interests"), // The single interest this event slot represents
+    topicIds: v.array(v.union(v.id("topics"), v.null())), // Pre-planned topics for this event, index-matched to slots
+    role: v.union(v.literal("main"), v.literal("modifier")),
     start: v.number(),
     end: v.number(),
+    revealTime: v.optional(v.number()), // When modifier is revealed to users
+    revealed: v.optional(v.boolean()), // Whether currently visible
     status: v.string(), // "upcoming", "active", "completed"
   })
     .index("by_start", ["start"])
-    .index("by_status", ["status"]),
+    .index("by_status", ["status"])
+    .index("by_interest", ["interestId"])
+    .index("by_role", ["role"]),
 
   sessions: defineTable({
     eventId: v.id("events"),
@@ -122,6 +133,7 @@ export default defineSchema({
   generationCache: defineTable({
     key: v.string(), // e.g. "main:X:modifier:Y:level:Z"
     content: v.any(),
+    usageCount: v.number(),
   }).index("by_key", ["key"]),
 
   webrtcSignals: defineTable({
@@ -140,35 +152,56 @@ export default defineSchema({
   }).index("by_key", ["key"]),
 
   topicActivationHistory: defineTable({
-    topicId: v.id("topics"), // Reference to topic
-    timestamp: v.number(), // When activation occurred
-    role: v.union(v.literal("main"), v.literal("modifier")), // Activation role
-    eventId: v.id("events"), // Reference to event that triggered activation
+    topicId: v.id("topics"),
+    timestamp: v.number(),
+    role: v.union(v.literal("main"), v.literal("modifier")),
+    eventId: v.id("events"),
   })
     .index("by_topic", ["topicId"])
     .index("by_timestamp", ["timestamp"])
     .index("by_event", ["eventId"]),
 
+  interestActivationHistory: defineTable({
+    interestId: v.id("interests"),
+    timestamp: v.number(),
+    role: v.union(v.literal("main"), v.literal("modifier")),
+    eventId: v.id("events"),
+  })
+    .index("by_interest", ["interestId"])
+    .index("by_timestamp", ["timestamp"])
+    .index("by_event", ["eventId"]),
+
   sessionTopicUsage: defineTable({
-    sessionId: v.id("sessions"), // Reference to session
-    topicId: v.id("topics"), // Reference to topic
-    role: v.union(v.literal("main"), v.literal("modifier")), // Topic role in session
-    participantCount: v.number(), // Number of users who participated with this topic
+    sessionId: v.id("sessions"),
+    topicId: v.id("topics"),
+    role: v.union(v.literal("main"), v.literal("modifier")),
+    participantCount: v.number(),
   })
     .index("by_topic", ["topicId"]),
 
   topicInterestStats: defineTable({
-    topicId: v.id("topics"), // Reference to topic
-    totalInterestedUsers: v.number(), // Total users with this topic in interests
-    temporaryInterestUsers: v.number(), // Users with temporary interest
-    involvedUsers: v.number(), // Users who actually joined sessions with this topic
-    interestToInvolvementRate: v.number(), // Percentage of interested users who participated
-    lastUpdated: v.number(), // Timestamp of last calculation
-    category: v.string(), // Topic category for filtering
-    isActive: v.boolean(), // Whether topic is currently active
+    topicId: v.id("topics"),
+    totalInterestedUsers: v.number(),
+    temporaryInterestUsers: v.number(),
+    involvedUsers: v.number(),
+    interestToInvolvementRate: v.number(),
+    lastUpdated: v.number(),
+    isActive: v.boolean(),
   })
     .index("by_topic", ["topicId"])
-    .index("by_category", ["category"])
+    .index("by_involvement_rate", ["interestToInvolvementRate"])
+    .index("by_total_interested", ["totalInterestedUsers"]),
+
+  interestStats: defineTable({
+    interestId: v.id("interests"),
+    totalInterestedUsers: v.number(),
+    temporaryInterestUsers: v.number(),
+    involvedUsers: v.number(),
+    interestToInvolvementRate: v.number(),
+    lastUpdated: v.number(),
+    isActive: v.boolean(),
+  })
+    .index("by_interest", ["interestId"])
     .index("by_involvement_rate", ["interestToInvolvementRate"])
     .index("by_total_interested", ["totalInterestedUsers"]),
 });
