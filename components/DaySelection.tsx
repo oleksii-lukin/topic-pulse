@@ -2,26 +2,47 @@
 
 import { useMemo } from "react";
 
+interface Holiday {
+  color?: string;
+  backgroundColor?: string;
+  backgroundImage?: string;
+  icon?: React.ReactNode;
+  name?: string;
+}
+
 interface Day {
   id: string;
   dayName: string;
   label: string;
   date: string;
   timestamp: number;
+  holiday?: Holiday;
 }
 
 interface DaySelectionProps {
   days: Day[];
   activeDay: string;
   onDaySelect: (dayId: string) => void;
+  weekendHighlightColor?: string;
 }
 
-export function DaySelection({ days, activeDay, onDaySelect }: DaySelectionProps) {
+export function DaySelection({ 
+  days, 
+  activeDay, 
+  onDaySelect, 
+  weekendHighlightColor = "bg-blue-600/30 border-blue-200" 
+}: DaySelectionProps) {
   // Helper function to check if a day is Monday (dayIndex = 1)
   const isMonday = (dayName: string) => dayName === "MON";
   
   // Helper function to check if a day is Sunday (dayIndex = 0)
   const isSunday = (dayName: string) => dayName === "SUN";
+  
+  // Helper function to check if a day is Saturday (dayIndex = 6)
+  const isSaturday = (dayName: string) => dayName === "SAT";
+  
+  // Helper function to check if a day is a weekend day
+  const isWeekend = (dayName: string) => isSaturday(dayName) || isSunday(dayName);
 
   // Group days into proper Monday-Sunday weeks
   const weeks = useMemo(() => {
@@ -87,26 +108,92 @@ export function DaySelection({ days, activeDay, onDaySelect }: DaySelectionProps
               isFirstWeek ? "rounded-r-lg" : isLastWeek ? "rounded-l-lg" : "rounded-lg"
             }`}
           >
-            {weekDays.map((day: Day) => (
-              <button
-                key={day.id}
-                onClick={() => onDaySelect(day.id)}
-                className={`flex flex-col items-center min-w-[120px] p-5 border-2 transition-all group ${
-                  activeDay === day.id
-                    ? "bg-primary border-primary text-primary-foreground shadow-2xl shadow-primary/20"
-                    : "bg-background border-border text-muted-foreground hover:border-primary hover:bg-primary/5 hover:text-foreground"
-                }`}
-              >
-                <span className={`text-[10px] font-black uppercase tracking-widest mb-1 ${
-                  activeDay === day.id 
-                    ? "text-primary-foreground/70" 
-                    : "text-muted-foreground group-hover:text-primary"
-                }`}>
-                  {day.dayName}
-                </span>
-                <span className="text-xl font-black">{day.date}</span>
-              </button>
-            ))}
+            {weekDays.map((day: Day) => {
+              const isWeekendDay = isWeekend(day.dayName);
+              const isHoliday = !!day.holiday;
+              
+              // Determine styling based on state
+              let buttonClasses = "flex flex-col items-center min-w-[120px] p-5 border-2 transition-all group relative overflow-hidden";
+              
+              if (activeDay === day.id) {
+                if (isHoliday && day.holiday?.backgroundColor) {
+                  // Use holiday colors for selected holiday
+                  buttonClasses += ` ${day.holiday.backgroundColor} border-2 shadow-2xl`;
+                  // Remove opacity from holiday background color for full color
+                  const fullColorBg = day.holiday.backgroundColor.replace(/\/\d+/, '');
+                  buttonClasses = buttonClasses.replace(day.holiday.backgroundColor, fullColorBg);
+                } else if (isWeekendDay) {
+                  // Use weekend colors for selected weekend day
+                  buttonClasses += ` ${weekendHighlightColor} border-2 shadow-2xl`;
+                  // Remove opacity from weekend highlight color for full color
+                  const fullColorWeekend = weekendHighlightColor.replace(/\/\d+/, '');
+                  buttonClasses = buttonClasses.replace(weekendHighlightColor, fullColorWeekend);
+                } else {
+                  buttonClasses += " bg-primary border-primary text-primary-foreground shadow-2xl shadow-primary/20";
+                }
+              } else if (isHoliday && day.holiday?.backgroundColor) {
+                buttonClasses += ` ${day.holiday.backgroundColor} border-border text-foreground hover:opacity-80`;
+              } else if (isWeekendDay) {
+                // Use weekend highlight color for hover effects with slightly darker border
+                buttonClasses += ` ${weekendHighlightColor} border-border text-muted-foreground hover:border-blue-400 hover:bg-blue-500/10 hover:text-foreground`;
+              } else {
+                buttonClasses += " bg-background border-border text-muted-foreground hover:border-gray-400 hover:bg-gray-500/10 hover:text-foreground";
+              }
+              
+              return (
+                <button
+                  key={day.id}
+                  onClick={() => onDaySelect(day.id)}
+                  className={buttonClasses}
+                  style={{
+                    backgroundImage: day.holiday?.backgroundImage ? `url(${day.holiday.backgroundImage})` : undefined,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }}
+                >
+                  {/* Holiday icon overlay */}
+                  {isHoliday && day.holiday?.icon && (
+                    <div className="absolute top-1 right-1">
+                      <div className="w-5 h-5 bg-white/80 rounded-full flex items-center justify-center shadow-sm">
+                        <span className="text-xs leading-none">
+                          {day.holiday.icon}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  
+                  <span className={`text-[10px] font-black uppercase tracking-widest mb-1 ${
+                    activeDay === day.id 
+                      ? isHoliday && day.holiday?.color
+                        ? day.holiday.color
+                        : isWeekendDay
+                        ? "text-foreground"
+                        : "text-primary-foreground/70"
+                      : isHoliday && day.holiday?.color
+                      ? day.holiday.color
+                      : "text-muted-foreground group-hover:text-primary"
+                  }`}>
+                    {day.dayName}
+                  </span>
+                  <span className={`text-xl font-black ${
+                    activeDay === day.id && isHoliday && day.holiday?.color
+                      ? day.holiday.color
+                      : activeDay === day.id && isWeekendDay
+                      ? "text-foreground font-bold"
+                      : isHoliday && day.holiday?.color
+                      ? day.holiday.color
+                      : ''
+                  }`}>{day.date}</span>
+                  
+                  {/* Holiday name */}
+                  {isHoliday && day.holiday?.name && (
+                    <span className="text-xs mt-1 opacity-70 truncate max-w-full">
+                      {day.holiday.name}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         );
       })}
