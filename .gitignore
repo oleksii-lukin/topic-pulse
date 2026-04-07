@@ -51,3 +51,6 @@ node_modules/
 app/api/analyze-interest/last-prompt.txt
 
 unique-interests_processing.txt
+
+*storybook.log
+storybook-static
