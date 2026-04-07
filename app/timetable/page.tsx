@@ -7,6 +7,7 @@ import { useQuery } from "convex/react";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { DaySelection } from "@/components/DaySelection";
 import {
   CrownIcon,
   Share01Icon,
@@ -234,48 +235,7 @@ export default function TimetablePage() {
       {mode === "planner" ? (
         <div className="space-y-8">
           {/* Horizontal Date Tabs - Grouped by Weeks */}
-          <div className="flex gap-6 overflow-x-auto pb-4 custom-scrollbar no-scrollbar">
-            {Array.from({ length: Math.ceil(days.length / 7) }, (_, weekIndex) => {
-              const weekDays = days.slice(weekIndex * 7, (weekIndex + 1) * 7);
-              const isFirstWeek = weekIndex === 0;
-              const isLastWeek = weekIndex === Math.ceil(days.length / 7) - 1;
-              const isCurrentWeek = weekDays.some(day => day.id === activeDay);
-              
-              return (
-                <div 
-                  key={`week-${weekIndex}`}
-                  className={`flex gap-4 p-4 border-2 transition-all ${
-                    isCurrentWeek 
-                      ? "border-primary bg-primary/5 shadow-lg shadow-primary/10" 
-                      : "border-border bg-card"
-                  } ${
-                    isFirstWeek ? "rounded-r-lg" : isLastWeek ? "rounded-l-lg" : "rounded-lg"
-                  }`}
-                >
-                  {weekDays.map((day) => (
-                    <button
-                      key={day.id}
-                      onClick={() => setActiveDay(day.id)}
-                      className={`flex flex-col items-center min-w-[120px] p-5 border-2 transition-all group ${
-                        activeDay === day.id
-                          ? "bg-primary border-primary text-primary-foreground shadow-2xl shadow-primary/20"
-                          : "bg-background border-border text-muted-foreground hover:border-primary hover:bg-primary/5 hover:text-foreground"
-                      }`}
-                    >
-                      <span className={`text-[10px] font-black uppercase tracking-widest mb-1 ${
-                        activeDay === day.id 
-                          ? "text-primary-foreground/70" 
-                          : "text-muted-foreground group-hover:text-primary"
-                      }`}>
-                        {day.dayName}
-                      </span>
-                      <span className="text-xl font-black">{day.date}</span>
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
+          <DaySelection days={days} activeDay={activeDay} onDaySelect={setActiveDay} />
 
           {/* Session Cards */}
           <div className="grid grid-cols-1 gap-8">
