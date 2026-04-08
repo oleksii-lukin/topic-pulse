@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef, useEffect } from "react";
 
 interface Holiday {
   color?: string;
@@ -32,6 +32,27 @@ export function DaySelection({
   onDaySelect, 
   weekendHighlightColor = "bg-blue-600/30 border-blue-200" 
 }: DaySelectionProps) {
+  const selectedWeekRef = useRef<HTMLDivElement>(null);
+
+  // Scroll selected week into view when active day changes
+  useEffect(() => {
+    if (selectedWeekRef.current) {
+      // Account for header height (approximately 80px based on navbar py-5)
+      // Plus border width (2px) and small spacing for better visual positioning
+      const headerHeight = 80;
+      const borderWidth = 2; // border-2 = 2px
+      const additionalSpacing = 8; // Small padding for visual comfort
+      const totalOffset = headerHeight + borderWidth + additionalSpacing;
+      
+      const elementPosition = selectedWeekRef.current.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - totalOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  }, [activeDay]);
   // Helper function to check if a day is Monday (dayIndex = 1)
   const isMonday = (dayName: string) => dayName === "MON";
   
@@ -100,6 +121,7 @@ export function DaySelection({
         return (
           <div 
             key={`week-${weekIndex}`}
+            ref={isCurrentWeek ? selectedWeekRef : undefined}
             className={`flex gap-4 p-4 ${borderClasses} transition-all ${
               isCurrentWeek 
                 ? "border-primary bg-primary/5 shadow-lg shadow-primary/10" 
