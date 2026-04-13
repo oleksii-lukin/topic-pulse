@@ -17,4 +17,11 @@ crons.interval(
   internal.sessions.cleanup
 );
 
+// 12.3 Holiday Generation - Runs on the 1st of every month
+crons.monthly(
+  "generate-upcoming-holidays",
+  { day: 1, hourUTC: 0, minuteUTC: 0 },
+  internal.data.holidayGenerator.generateNextYear
+);
+
 export default crons;

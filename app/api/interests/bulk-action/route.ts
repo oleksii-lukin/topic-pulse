@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { fetchMutation } from 'convex/nextjs'
 import { api } from '@/convex/_generated/api'
+import { Id } from '@/convex/_generated/dataModel'
 import { z } from 'zod'
 
 const bulkActionSchema = z.object({
@@ -53,8 +54,8 @@ export async function POST(req: NextRequest) {
             slug: approval.analysis.suggestedInterest.slug,
             description: approval.analysis.suggestedInterest.description,
             icon: approval.analysis.suggestedInterest.icon,
-            parentInterestIds: approval.analysis.relationships.parentIds,
-            relatedInterestIds: approval.analysis.relationships.relatedIds,
+            parentInterestIds: approval.analysis.relationships.parentIds as Id<"interests">[],
+            relatedInterestIds: approval.analysis.relationships.relatedIds as Id<"interests">[],
           })
 
           results.push({
@@ -70,8 +71,8 @@ export async function POST(req: NextRequest) {
             slug: approval.analysis.suggestedInterest.slug,
             description: approval.analysis.suggestedInterest.description,
             icon: approval.analysis.suggestedInterest.icon,
-            parentInterestIds: approval.analysis.relationships.parentIds,
-            relatedInterestIds: approval.analysis.relationships.relatedIds,
+            parentInterestIds: approval.analysis.relationships.parentIds as Id<"interests">[],
+            relatedInterestIds: approval.analysis.relationships.relatedIds as Id<"interests">[],
           })
 
           results.push({

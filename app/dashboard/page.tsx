@@ -99,7 +99,7 @@ export default function DashboardPage() {
         label: interest?.name || 'Unknown',
         color: "text-amber-600",
         bg: "bg-amber-50",
-        icon: interest?.icon || ViewIcon
+        icon: typeof interest?.icon === 'string' ? interest.icon : <HugeiconsIcon icon={interest?.icon || ViewIcon} className="text-2xl" />
       };
     }).slice(0, 3);
   }, [memoizedTodayEvents, memoizedInterests]);

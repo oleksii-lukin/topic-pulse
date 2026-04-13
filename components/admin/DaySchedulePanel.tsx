@@ -18,6 +18,7 @@ import {
 import { EventEditDialog } from './EventEditDialog';
 import { TopicFormCalendarDialog } from './TopicFormCalendar';
 import { Doc, Id } from '@/convex/_generated/dataModel';
+import { CalendarDayRectangular } from "@/components/CalendarDayRectangular";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -463,6 +464,11 @@ function DaySchedulePanelComponent({
     to: fetchRange.to,
   });
 
+  const holidays = useQuery(api.holidays.list, {
+    from: new Date(fetchRange.from).toISOString().split('T')[0],
+    to: new Date(fetchRange.to).toISOString().split('T')[0],
+  }) || [];
+
   // UTC clock state
   const [nowUTC, setNowUTC] = useState(new Date());
 
@@ -569,6 +575,11 @@ function DaySchedulePanelComponent({
     }) || [],
     [events, startOfDay, endOfDay]
   );
+
+  const dayHolidays = useMemo(() => {
+    const dateStr = currentDate.toISOString().split('T')[0];
+    return holidays.filter(h => h.date === dateStr);
+  }, [holidays, currentDate]);
 
   const isCurrentDayPast = isUTCPastDay(currentDate);
 
@@ -714,27 +725,36 @@ function DaySchedulePanelComponent({
       </div>
 
       {/* Date Navigation */}
-      <div className="flex items-center gap-4 bg-background p-4 rounded-2xl border shadow-md relative overflow-hidden group">
-        <Button variant="ghost" size="icon" onClick={() => navigateDay('prev')} className="hover:bg-primary/10 transition-colors">
-          <HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
+      <div className="flex items-center gap-4 group">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => navigateDay('prev')}
+          className="h-24 w-12 hover:bg-primary/10 transition-colors border shadow-sm rounded-xl"
+        >
+          <HugeiconsIcon icon={ArrowLeft01Icon} className="size-6" />
         </Button>
-        <div className="flex-1 flex flex-col items-center">
-          <div className="text-xl font-black uppercase tracking-tight text-foreground flex items-center gap-3">
-            {currentDate.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-            {isCurrentDayPast && (
-              <Badge variant="secondary" className="text-[10px] font-black uppercase bg-muted/40 text-muted-foreground">Historical</Badge>
-            )}
-          </div>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] opacity-40">
-            {currentDate.toISOString().split('T')[0]} <span className="mx-1 opacity-20">|</span> Pulse Reference Day
-          </p>
+
+        <div className="flex-1 relative">
+          <CalendarDayRectangular
+            date={currentDate.toISOString().split('T')[0]}
+            holidays={dayHolidays}
+            className="w-full h-24 border shadow-md"
+            isSelected={false} // Always "selected" in this view
+          />
+          {isCurrentDayPast && (
+            <div className="absolute top-2 right-2">
+              <Badge variant="secondary" className="text-[10px] font-black uppercase bg-muted/40 text-muted-foreground backdrop-blur-sm">Historical</Badge>
+            </div>
+          )}
         </div>
+
         <Button
           variant="ghost"
           size="icon"
           onClick={() => navigateDay('next')}
           className={cn(
-            "hover:bg-primary/10 transition-colors",
+            "h-24 w-12 hover:bg-primary/10 transition-colors border shadow-sm rounded-xl",
             (() => {
               const maxFuture = new Date(today);
               maxFuture.setUTCDate(maxFuture.getUTCDate() + 14);
@@ -749,7 +769,7 @@ function DaySchedulePanelComponent({
             return currentDate >= maxFuture;
           })()}
         >
-          <HugeiconsIcon icon={ArrowRight01Icon} className="size-5" />
+          <HugeiconsIcon icon={ArrowRight01Icon} className="size-6" />
         </Button>
       </div>
 
@@ -827,6 +847,7 @@ function DaySchedulePanelComponent({
           event={'event' in dialogState ? dialogState.event : undefined}
           initialStart={'start' in dialogState ? dialogState.start : undefined}
           fixedRole={'fixedRole' in dialogState ? dialogState.fixedRole : undefined}
+          dayEvents={events || []}
           onClose={() => setDialogState(null)}
         />
       )}

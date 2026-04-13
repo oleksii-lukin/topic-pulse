@@ -76,6 +76,7 @@ export const listActive = query({
 
 /**
  * List upcoming events within a given number of days.
+ * Includes events that started earlier but are still running.
  */
 export const listUpcoming = query({
   args: { days: v.optional(v.number()) },
@@ -84,11 +85,29 @@ export const listUpcoming = query({
     const now = Date.now();
     const cutoff = now + horizon;
 
-    return await ctx.db
+    // Get events that start in the future
+    const futureEvents = await ctx.db
       .query("events")
       .withIndex("by_start", (q) => q.gte("start", now).lte("start", cutoff))
       .order("asc")
       .collect();
+
+    // Get events that started in the past but are still running
+    // We need to look back up to 6 hours (max duration for main events)
+    const lookbackWindow = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
+    const pastCutoff = now - lookbackWindow;
+    
+    const ongoingEvents = await ctx.db
+      .query("events")
+      .withIndex("by_start", (q) => q.gte("start", pastCutoff).lt("start", now))
+      .order("asc")
+      .collect();
+
+    // Filter ongoing events to only include those that haven't ended yet
+    const activeOngoingEvents = ongoingEvents.filter(event => event.end > now);
+
+    // Combine both sets and sort by start time
+    return [...activeOngoingEvents, ...futureEvents].sort((a, b) => a.start - b.start);
   },
 });
 

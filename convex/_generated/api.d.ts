@@ -10,9 +10,15 @@
 
 import type * as admin from "../admin.js";
 import type * as crons from "../crons.js";
+import type * as data_holidayGenerator from "../data/holidayGenerator.js";
+import type * as data_holidays_helpers from "../data/holidays/helpers.js";
+import type * as data_holidays_internationalRules from "../data/holidays/internationalRules.js";
+import type * as data_holidays_ukrainianRules from "../data/holidays/ukrainianRules.js";
+import type * as data_holidays_usaRules from "../data/holidays/usaRules.js";
 import type * as data_seedInterests from "../data/seedInterests.js";
 import type * as events from "../events.js";
 import type * as generationCache from "../generationCache.js";
+import type * as holidays from "../holidays.js";
 import type * as http from "../http.js";
 import type * as interests from "../interests.js";
 import type * as sessions from "../sessions.js";
@@ -29,9 +35,15 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   crons: typeof crons;
+  "data/holidayGenerator": typeof data_holidayGenerator;
+  "data/holidays/helpers": typeof data_holidays_helpers;
+  "data/holidays/internationalRules": typeof data_holidays_internationalRules;
+  "data/holidays/ukrainianRules": typeof data_holidays_ukrainianRules;
+  "data/holidays/usaRules": typeof data_holidays_usaRules;
   "data/seedInterests": typeof data_seedInterests;
   events: typeof events;
   generationCache: typeof generationCache;
+  holidays: typeof holidays;
   http: typeof http;
   interests: typeof interests;
   sessions: typeof sessions;

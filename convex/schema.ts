@@ -204,4 +204,40 @@ export default defineSchema({
     .index("by_interest", ["interestId"])
     .index("by_involvement_rate", ["interestToInvolvementRate"])
     .index("by_total_interested", ["totalInterestedUsers"]),
+
+  holidayRules: defineTable({
+    name: v.string(),
+    description: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    image: v.optional(v.string()),
+    type: v.union(v.literal("holiday"), v.literal("weekend")),
+    color: v.optional(v.string()),
+    backgroundColor: v.optional(v.string()),
+    backgroundImage: v.optional(v.string()),
+    region: v.string(), // e.g., "international", "usa", "ukraine"
+    rrule: v.string(), // RRule string for date calculation
+    isActive: v.boolean(),
+  })
+    .index("by_region", ["region"])
+    .index("by_active", ["isActive"])
+    .index("by_type", ["type"]),
+
+  holidays: defineTable({
+    name: v.string(),
+    description: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    image: v.optional(v.string()),
+    date: v.string(), // YYYY-MM-DD format
+    type: v.union(v.literal("holiday"), v.literal("weekend")),
+    color: v.optional(v.string()),
+    backgroundColor: v.optional(v.string()),
+    backgroundImage: v.optional(v.string()),
+    isActive: v.boolean(),
+    ruleId: v.optional(v.id("holidayRules")), // Link to the rule that generated this
+    year: v.number(), // Year this holiday occurs in
+  })
+    .index("by_date", ["date"])
+    .index("by_type", ["type"])
+    .index("by_active", ["isActive"])
+    .index("by_rule_and_year", ["ruleId", "year"]),
 });

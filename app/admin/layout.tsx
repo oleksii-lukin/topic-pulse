@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useLocalStorage } from 'usehooks-ts';
 import {
   Calendar03Icon,
   BookOpen01Icon,
@@ -15,26 +16,32 @@ import {
   LockIcon,
   TrendingUp,
   SparklesIcon,
+  PanelRightOpenIcon,
+  PanelRightCloseIcon,
 } from '@hugeicons/core-free-icons';
 
 interface NavItemProps {
   href: string;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>;
   label: string;
   active?: boolean;
+  collapsed?: boolean;
 }
 
-function NavItem({ href, icon, label, active }: NavItemProps) {
+function NavItem({ href, icon, label, active, collapsed = false }: NavItemProps) {
   return (
     <Link
       href={href}
       className={`flex items-center gap-3 px-4 py-3 transition-all ${active
           ? 'bg-primary text-primary-foreground'
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-        }`}
+        } ${collapsed ? 'justify-center' : ''}`}
+      title={collapsed ? label : undefined}
     >
-      <HugeiconsIcon icon={icon} className="size-5 shrink-0" />
-      <span className="font-bold text-sm tracking-tight">{label}</span>
+      <div className={collapsed ? 'flex items-center justify-center' : ''}>
+        <HugeiconsIcon icon={icon} className="size-5 shrink-0" />
+      </div>
+      {!collapsed && <span className="font-bold text-sm tracking-tight">{label}</span>}
     </Link>
   );
 }
@@ -67,6 +74,7 @@ function AccessDenied() {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const currentUser = useQuery(api.users.currentUser);
+  const [sidebarCollapsed, setSidebarCollapsed] = useLocalStorage('admin-sidebar-collapsed', false);
 
   // Loading state
   if (currentUser === undefined) {
@@ -86,36 +94,67 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-muted/20 font-sans antialiased text-foreground">
       <div className="flex">
         {/* Admin Sidebar */}
-        <aside className="fixed left-0 top-16 w-64 bg-background border-r border-border h-[calc(100vh-4rem)]">
+        <aside className={`fixed bg-background border-r border-border transition-all duration-300 ease-in-out z-10 ${
+          sidebarCollapsed ? 'w-16' : 'w-64'
+        }`}>
           {/* Header */}
-          <div className="px-6 py-5 border-b border-border">
-            <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-0.5">Admin Panel</p>
-            <h3 className="text-sm font-black text-foreground">Content Control</h3>
+          <div className="border-b border-border">
+            {sidebarCollapsed ? (
+              <div>
+                <button
+                  onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                  className="flex items-center justify-center gap-3 px-4 py-3 transition-all text-muted-foreground hover:bg-muted hover:text-foreground w-full"
+                  title="Expand sidebar"
+                >
+                  <HugeiconsIcon icon={PanelRightCloseIcon} className="size-5 shrink-0" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between pl-6">
+                <div className="overflow-hidden">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-0.5 whitespace-nowrap">Admin Panel</p>
+                  <h3 className="text-sm font-black text-foreground whitespace-nowrap">Content Control</h3>
+                </div>
+                <button
+                  onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                  className="flex items-center gap-3 px-4 py-3 transition-all text-muted-foreground hover:bg-muted hover:text-foreground"
+                  title="Collapse sidebar"
+                >
+                  <HugeiconsIcon icon={PanelRightOpenIcon} className="size-5 shrink-0" />
+                </button>
+              </div>
+            )}
           </div>
 
-          <nav className="flex-1 py-4 space-y-0.5 overflow-y-auto">
-            <NavItem href="/admin/calendar" icon={Calendar03Icon} label="Calendar" active={pathname === '/admin/calendar'} />
-            <NavItem href="/admin/topics" icon={BookOpen01Icon} label="Topics" active={pathname === '/admin/topics'} />
-            <NavItem href="/admin/interests" icon={TrendingUp} label="Interest Insights" active={pathname === '/admin/interests'} />
-            <NavItem href="/admin/interest-processor" icon={SparklesIcon} label="Interest Processor" active={pathname === '/admin/interest-processor'} />
-            <NavItem href="/admin/cache" icon={DatabaseIcon} label="Cache Stats" active={pathname === '/admin/cache'} />
-            <NavItem href="/admin/settings" icon={Settings02Icon} label="Settings" active={pathname === '/admin/settings'} />
+          <nav className="flex flex-col flex-1 space-y-0.5 overflow-y-auto items-left">
+            <NavItem href="/admin/calendar" icon={Calendar03Icon} label="Calendar" active={pathname === '/admin/calendar'} collapsed={sidebarCollapsed} />
+            <NavItem href="/admin/holidays" icon={Calendar03Icon} label="Holidays" active={pathname === '/admin/holidays'} collapsed={sidebarCollapsed} />
+            <NavItem href="/admin/topics" icon={BookOpen01Icon} label="Topics" active={pathname === '/admin/topics'} collapsed={sidebarCollapsed} />
+            <NavItem href="/admin/interests" icon={TrendingUp} label="Interest Insights" active={pathname === '/admin/interests'} collapsed={sidebarCollapsed} />
+            <NavItem href="/admin/interest-processor" icon={SparklesIcon} label="Interest Processor" active={pathname === '/admin/interest-processor'} collapsed={sidebarCollapsed} />
+            <NavItem href="/admin/cache" icon={DatabaseIcon} label="Cache Stats" active={pathname === '/admin/cache'} collapsed={sidebarCollapsed} />
+            <NavItem href="/admin/settings" icon={Settings02Icon} label="Settings" active={pathname === '/admin/settings'} collapsed={sidebarCollapsed} />
           </nav>
 
           {/* Back to App */}
           <div className="p-4 border-t border-border">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm font-medium"
+              className={`flex items-center gap-2 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm font-medium ${
+                sidebarCollapsed ? 'justify-center' : ''
+              }`}
+              title={sidebarCollapsed ? 'Back to App' : undefined}
             >
               <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" />
-              Back to App
+              {!sidebarCollapsed && <span>Back to App</span>}
             </Link>
           </div>
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 ml-64 p-8">
+        <main className={`flex-1 p-8 transition-all duration-300 ease-in-out ${
+          sidebarCollapsed ? 'ml-16' : 'ml-64'
+        }`}>
           <div className="max-w-7xl mx-auto">{children}</div>
         </main>
       </div>

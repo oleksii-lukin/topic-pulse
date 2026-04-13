@@ -185,7 +185,7 @@ export async function POST(req: Request) {
         const isMainTime = h % 6 === 0;
 
         // --- Create Modifier Pulse (Every 2h) ---
-        let modifierInterest = shuffledInterests[interestIdx % shuffledInterests.length];
+        const modifierInterest = shuffledInterests[interestIdx % shuffledInterests.length];
         interestIdx++;
 
         let relevantModTopics = allTopics.filter(t => t.interestIds.includes(modifierInterest._id));
@@ -227,7 +227,7 @@ export async function POST(req: Request) {
 
         // --- Create Main Pulse (Every 6h) ---
         if (isMainTime) {
-          let mainInterest = shuffledInterests[interestIdx % shuffledInterests.length];
+          const mainInterest = shuffledInterests[interestIdx % shuffledInterests.length];
           interestIdx++;
 
           let relevantMainTopics = allTopics.filter(t => t.interestIds.includes(mainInterest._id));

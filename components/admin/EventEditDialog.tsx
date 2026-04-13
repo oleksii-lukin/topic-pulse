@@ -1,19 +1,22 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+
+const EMPTY_EVENTS: Doc<"events">[] = [];
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id, Doc } from '@/convex/_generated/dataModel';
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogFooter,
-} from '@/components/ui/alert-dialog';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { HierarchicalInterestSelector } from './HierarchicalInterestSelector';
 
 type Event = Doc<"events">;
 
@@ -22,6 +25,7 @@ type EventEditDialogProps = {
   event?: Event;
   initialStart?: number;
   fixedRole?: 'main' | 'modifier';
+  dayEvents?: Event[];
   onClose: () => void;
 };
 
@@ -30,14 +34,15 @@ export function EventEditDialog({
   event,
   initialStart,
   fixedRole,
+  dayEvents = EMPTY_EVENTS,
   onClose,
 }: EventEditDialogProps) {
   const createEvent = useMutation(api.events.createEvent);
   const updateEvent = useMutation(api.events.updateEvent);
   const deleteEvent = useMutation(api.events.deleteEvent);
 
-  const interests = useQuery(api.interests.list) || [];
-  const allTopics = useQuery(api.topics.list, {}) || [];
+  const allTopics = useQuery(api.topics.list, {});
+  const memoizedTopics = useMemo(() => allTopics || [], [allTopics]);
 
   const [selectedInterestId, setSelectedInterestId] = useState<Id<'interests'> | ''>('');
   const [selectedTopicIds, setSelectedTopicIds] = useState<Id<'topics'>[]>([]);
@@ -48,8 +53,8 @@ export function EventEditDialog({
   // Filter topics based on selected interest
   const interestTopics = useMemo(() => {
     if (!selectedInterestId) return [];
-    return allTopics.filter(t => t.interestIds.includes(selectedInterestId as Id<'interests'>));
-  }, [selectedInterestId, allTopics]);
+    return memoizedTopics.filter(t => t.interestIds.includes(selectedInterestId as Id<'interests'>));
+  }, [selectedInterestId, memoizedTopics]);
 
   // Initialize form state
   useEffect(() => {
@@ -115,13 +120,13 @@ export function EventEditDialog({
   };
 
   return (
-    <AlertDialog open={true} onOpenChange={onClose}>
-      <AlertDialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
-        <AlertDialogHeader>
-          <AlertDialogTitle>
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
             {mode === 'create' ? 'Schedule New Pulse Slot' : 'Edit Pulse Slot'}
-          </AlertDialogTitle>
-        </AlertDialogHeader>
+          </DialogTitle>
+        </DialogHeader>
 
         <div className="space-y-6 pt-4">
           {/* Time & Role */}
@@ -149,25 +154,16 @@ export function EventEditDialog({
           </div>
 
           {/* Interest Selection */}
-          <div className="space-y-2">
-            <Label className="text-xs font-black uppercase text-muted-foreground">Target Interest (Interests Tier)</Label>
-            <Select
-              value={selectedInterestId}
-              onValueChange={(val) => {
-                setSelectedInterestId(val as Id<'interests'>);
-                setSelectedTopicIds([]); // Reset topics when interest changes
-              }}
-            >
-              <SelectTrigger className="font-bold">
-                <SelectValue placeholder="Select interest..." />
-              </SelectTrigger>
-              <SelectContent>
-                {interests.map((i) => (
-                  <SelectItem key={i._id} value={i._id}>{i.icon} {i.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <HierarchicalInterestSelector
+            selectedInterestId={selectedInterestId}
+            onInterestChange={(interestId) => {
+              setSelectedInterestId(interestId);
+              setSelectedTopicIds([]); // Reset topics when interest changes
+            }}
+            role={role}
+            dayEvents={dayEvents}
+            disabled={isSubmitting || isDeleting}
+          />
 
           {/* Topic Planning */}
           <div className="space-y-2">
@@ -195,7 +191,7 @@ export function EventEditDialog({
           </div>
         </div>
 
-        <AlertDialogFooter className="flex gap-2 pt-6">
+        <DialogFooter className="flex gap-2 pt-6">
           {mode === 'edit' && (
             <Button
               variant="destructive"
@@ -222,8 +218,8 @@ export function EventEditDialog({
           >
             {isSubmitting ? 'Saving...' : mode === 'create' ? 'Create Slot' : 'Update Slot'}
           </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

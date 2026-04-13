@@ -19,11 +19,22 @@ Table users {
 Table interests {
   id string [pk]
   name string
-  category string [note: 'optional']
+  slug string
+  description string [note: 'optional']
+  icon string [note: 'optional']
+  parentInterestIds "id<interests>[]" [note: 'optional']
+  childInterestIds "id<interests>[]" [note: 'optional']
+  relatedInterestIds "id<interests>[]" [note: 'optional']
+  isActive boolean
+  lastActivatedAsMainAt number [note: 'optional']
+  lastActivatedAsModifierAt number [note: 'optional']
 
   Indexes {
     name [name: "by_name"]
-    category [name: "by_category"]
+    slug [name: "by_slug"]
+    isActive [name: "by_active"]
+    lastActivatedAsMainAt [name: "by_last_activated_main"]
+    lastActivatedAsModifierAt [name: "by_last_activated_modifier"]
   }
 }
 
@@ -32,26 +43,21 @@ Table topics {
   name string
   description string [note: 'optional']
   icon string [note: 'optional, Icon name or emoji']
-  category string [note: 'optional, Main category (e.g., "Technology", "Culture")']
-  parentTopicId string [ref: > topics.id, note: 'optional, For backward compatibility - single parent']
-  parentTopicIds "id<topics>[]" [note: 'optional, Multiple parent relationships']
-  childTopicIds "id<topics>[]" [note: 'optional, Reverse relationship']
+  interestIds "id<interests>[]" [note: 'Which interests this topic covers']
   relatedTopicIds "id<topics>[]" [note: 'Cross-references']
-  keywords "string[]" [note: 'AI-relevant search/discovery keywords (not vocabulary terms)']
+  keywords "string[]" [note: 'AI-relevant search/discovery keywords']
   vocabulary "string[]" [note: 'Associated vocabulary terms']
   questions "string[]" [note: 'Sample discussion questions']
   options "string[]" [note: 'Multiple choice options for activities']
-  difficulty string [note: 'optional, beginner", "intermediate", "advanced']
-  isActive boolean [note: 'Whether topic is available for matching']
-  usageCount number [note: 'Track popularity']
-  lastActivatedAsMainAt number [note: 'optional, Timestamp when topic\'s time slot became active as main pulse']
-  lastActivatedAsModifierAt number [note: 'optional, Timestamp when topic\'s time slot became active as modifier']
-  sessionCount number [note: 'Total number of sessions involving this topic']
+  difficulty string [note: 'optional']
+  isActive boolean
+  usageCount number
+  lastActivatedAsMainAt number [note: 'optional']
+  lastActivatedAsModifierAt number [note: 'optional']
+  sessionCount number
 
   Indexes {
     name [name: "by_name"]
-    category [name: "by_category"]
-    parentTopicId [name: "by_parent"]
     isActive [name: "by_active"]
     lastActivatedAsMainAt [name: "by_last_activated_main"]
     lastActivatedAsModifierAt [name: "by_last_activated_modifier"]
@@ -71,15 +77,20 @@ Table keywords {
 
 Table events {
   id string [pk]
-  mainTopicId string [ref: > topics.id]
-  modifierIds "id<topics>[]" [note: '2-hour secret modifiers']
+  interestId string [ref: > interests.id, note: 'The single interest this event slot represents']
+  topicIds "id<topics>[]" [note: 'Pre-planned topics for this event, index-matched to slots']
+  role string [note: 'main | modifier']
   start number
   end number
+  revealTime number [note: 'optional, When modifier is revealed to users']
+  revealed boolean [note: 'optional, Whether currently visible']
   status string [note: 'upcoming", "active", "completed']
 
   Indexes {
     start [name: "by_start"]
     status [name: "by_status"]
+    interestId [name: "by_interest"]
+    role [name: "by_role"]
   }
 }
 
@@ -125,6 +136,7 @@ Table generationCache {
   id string [pk]
   key string [note: 'e.g. "main:X:modifier:Y:level:Z"']
   content any
+  usageCount number
 
   Indexes {
     key [name: "by_key"]
@@ -157,10 +169,10 @@ Table adminSettings {
 
 Table topicActivationHistory {
   id string [pk]
-  topicId string [ref: > topics.id, note: 'Reference to topic']
-  timestamp number [note: 'When activation occurred']
-  role string [note: 'main | modifier, Activation role']
-  eventId string [ref: > events.id, note: 'Reference to event that triggered activation']
+  topicId string [ref: > topics.id]
+  timestamp number
+  role string [note: 'main | modifier']
+  eventId string [ref: > events.id]
 
   Indexes {
     topicId [name: "by_topic"]
@@ -169,12 +181,26 @@ Table topicActivationHistory {
   }
 }
 
+Table interestActivationHistory {
+  id string [pk]
+  interestId string [ref: > interests.id]
+  timestamp number
+  role string [note: 'main | modifier']
+  eventId string [ref: > events.id]
+
+  Indexes {
+    interestId [name: "by_interest"]
+    timestamp [name: "by_timestamp"]
+    eventId [name: "by_event"]
+  }
+}
+
 Table sessionTopicUsage {
   id string [pk]
-  sessionId string [ref: > sessions.id, note: 'Reference to session']
-  topicId string [ref: > topics.id, note: 'Reference to topic']
-  role string [note: 'main | modifier, Topic role in session']
-  participantCount number [note: 'Number of users who participated with this topic']
+  sessionId string [ref: > sessions.id]
+  topicId string [ref: > topics.id]
+  role string [note: 'main | modifier']
+  participantCount number
 
   Indexes {
     topicId [name: "by_topic"]
@@ -183,18 +209,33 @@ Table sessionTopicUsage {
 
 Table topicInterestStats {
   id string [pk]
-  topicId string [ref: > topics.id, note: 'Reference to topic']
-  totalInterestedUsers number [note: 'Total users with this topic in interests']
-  temporaryInterestUsers number [note: 'Users with temporary interest']
-  involvedUsers number [note: 'Users who actually joined sessions with this topic']
-  interestToInvolvementRate number [note: 'Percentage of interested users who participated']
-  lastUpdated number [note: 'Timestamp of last calculation']
-  category string [note: 'Topic category for filtering']
-  isActive boolean [note: 'Whether topic is currently active']
+  topicId string [ref: > topics.id]
+  totalInterestedUsers number
+  temporaryInterestUsers number
+  involvedUsers number
+  interestToInvolvementRate number
+  lastUpdated number
+  isActive boolean
 
   Indexes {
     topicId [name: "by_topic"]
-    category [name: "by_category"]
+    interestToInvolvementRate [name: "by_involvement_rate"]
+    totalInterestedUsers [name: "by_total_interested"]
+  }
+}
+
+Table interestStats {
+  id string [pk]
+  interestId string [ref: > interests.id]
+  totalInterestedUsers number
+  temporaryInterestUsers number
+  involvedUsers number
+  interestToInvolvementRate number
+  lastUpdated number
+  isActive boolean
+
+  Indexes {
+    interestId [name: "by_interest"]
     interestToInvolvementRate [name: "by_involvement_rate"]
     totalInterestedUsers [name: "by_total_interested"]
   }
@@ -202,8 +243,10 @@ Table topicInterestStats {
 
 // References for explicit connections
 Ref: "users"."interests" < "interests"."id"
-Ref: "topics"."parentTopicIds" < "topics"."id"
-Ref: "topics"."childTopicIds" < "topics"."id"
+Ref: "interests"."parentInterestIds" < "interests"."id"
+Ref: "interests"."childInterestIds" < "interests"."id"
+Ref: "interests"."relatedInterestIds" < "interests"."id"
+Ref: "topics"."interestIds" < "interests"."id"
 Ref: "topics"."relatedTopicIds" < "topics"."id"
-Ref: "events"."modifierIds" < "topics"."id"
+Ref: "events"."topicIds" < "topics"."id"
 
