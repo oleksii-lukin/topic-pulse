@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "turbo run dev:next dev:convex",
+    "dev": "turbo run dev:next dev:convex storybook",
     "dev:next": "next dev",
     "dev:convex": "convex dev",
     "build": "next build",
@@ -16,7 +16,7 @@
     "seed": "convex run data/seedInterests:seed",
     "dbml:generate": "tsx scripts/convex-to-dbml.ts convex/schema.ts convex/generated-schema.dbml",
     "react-doctor": "npx -y react-doctor@latest . --verbose --diff",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build"
   },
   "dependencies": {
