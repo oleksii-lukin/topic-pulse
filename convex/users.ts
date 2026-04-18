@@ -235,3 +235,75 @@ export const currentUser = query({
       .unique();
   },
 });
+
+export const updateProfile = mutation({
+  args: {
+    username: v.optional(v.string()),
+    cefrLevel: v.optional(v.string()),
+    goals: v.optional(v.array(v.string())),
+    weeklyAvailability: v.optional(
+      v.array(
+        v.object({
+          day: v.string(),
+          slots: v.array(v.string()),
+        })
+      )
+    ),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Not authenticated");
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    await ctx.db.patch(user._id, {
+      ...args,
+      lastActive: Date.now(),
+    });
+  },
+});
+
+export const togglePermanentInterest = mutation({
+  args: {
+    interestId: v.id("interests"),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Not authenticated");
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const currentInterests = user.interests || [];
+    const index = currentInterests.indexOf(args.interestId);
+
+    if (index !== -1) {
+      // Remove interest
+      const updated = [...currentInterests];
+      updated.splice(index, 1);
+      await ctx.db.patch(user._id, { interests: updated });
+    } else {
+      // Add interest
+      await ctx.db.patch(user._id, {
+        interests: [...currentInterests, args.interestId],
+      });
+    }
+  },
+});

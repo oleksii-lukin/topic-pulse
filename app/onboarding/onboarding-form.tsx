@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AvatarUpload } from "@/components/AvatarUpload";
+import { WeeklyAvailabilityGrid } from "@/components/WeeklyAvailabilityGrid";
 import { Button } from "@/components/ui/button";
 import { Id, Doc } from "@/convex/_generated/dataModel";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -41,9 +43,10 @@ type Interest = Doc<"interests">;
 
 export function OnboardingForm() {
   const router = useRouter();
+  const { user: clerkUser } = useUser();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
-    username: "Alex Rivers",
+    username: "",
     avatarUrl: "",
     language: "en",
     cefrLevel: "B2",
@@ -51,6 +54,17 @@ export function OnboardingForm() {
     interests: [] as Id<"interests">[],
     availability: [] as { day: string; slots: string[] }[],
   });
+
+  // Initialize username from Clerk user data
+  useEffect(() => {
+    if (clerkUser && !formData.username) {
+      setFormData((prev) => ({
+        ...prev,
+        username: clerkUser.username || clerkUser.firstName || "",
+        avatarUrl: clerkUser.imageUrl || "",
+      }));
+    }
+  }, [clerkUser, formData.username]);
 
   const updateData = useMutation(api.users.updateOnboardingData);
   const completeOnboarding = useMutation(api.users.completeOnboarding);
@@ -251,6 +265,17 @@ export function OnboardingForm() {
                 );
               })}
             </div>
+          </section>
+
+          <section className="space-y-8">
+            <div className="space-y-4">
+              <h2 className="text-4xl font-black uppercase tracking-tighter">Weekly Availability</h2>
+              <p className="text-muted-foreground text-sm font-bold uppercase tracking-widest opacity-60">When are you free for sessions? Click headers to select entire rows/columns.</p>
+            </div>
+            <WeeklyAvailabilityGrid
+              value={formData.availability}
+              onChange={(availability) => setFormData((prev) => ({ ...prev, availability }))}
+            />
           </section>
 
           <div className="pt-16 border-t border-border flex justify-between items-center">
