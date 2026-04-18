@@ -24,4 +24,11 @@ crons.monthly(
   internal.data.holidayGenerator.generateNextYear
 );
 
+// 12.4 Temporary Interest Cleanup - Runs daily
+crons.daily(
+  "cleanup-temporary-interests",
+  { hourUTC: 2, minuteUTC: 0 }, // Run at 2 AM UTC
+  internal.users.cleanupTemporaryInterests
+);
+
 export default crons;

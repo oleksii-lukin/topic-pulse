@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, internalMutation } from "./_generated/server";
 
 export const upsertFromClerk = mutation({
   args: {
@@ -29,6 +29,7 @@ export const upsertFromClerk = mutation({
         avatarUrl: args.avatarUrl,
         eloRating: 1200, // Default ELO
         interests: [],
+        temporaryInterests: [],
         goals: [],
         buddies: [],
         buddyRequests: [],
@@ -120,6 +121,103 @@ export const list = query({
   args: {},
   handler: async (ctx) => {
     return await ctx.db.query("users").collect();
+  },
+});
+
+export const updateTemporaryInterest = mutation({
+  args: {
+    interestId: v.id("interests"),
+    enabled: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Not authenticated");
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const existingIndex = user.temporaryInterests?.findIndex(
+      (temp) => temp.interestId === args.interestId
+    ) ?? -1;
+
+    if (existingIndex !== -1) {
+      // Update existing temporary interest
+      const updatedTemporaryInterests = [...(user.temporaryInterests || [])];
+      updatedTemporaryInterests[existingIndex] = {
+        interestId: args.interestId,
+        enabled: args.enabled,
+      };
+      await ctx.db.patch(user._id, {
+        temporaryInterests: updatedTemporaryInterests,
+      });
+    } else {
+      // Add new temporary interest
+      await ctx.db.patch(user._id, {
+        temporaryInterests: [
+          ...(user.temporaryInterests || []),
+          {
+            interestId: args.interestId,
+            enabled: args.enabled,
+          },
+        ],
+      });
+    }
+  },
+});
+
+export const removeTemporaryInterest = mutation({
+  args: {
+    interestId: v.id("interests"),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Not authenticated");
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const filteredTemporaryInterests = (user.temporaryInterests || []).filter(
+      (temp) => temp.interestId !== args.interestId
+    );
+
+    await ctx.db.patch(user._id, {
+      temporaryInterests: filteredTemporaryInterests,
+    });
+  },
+});
+
+export const cleanupTemporaryInterests = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const allUsers = await ctx.db.query("users").collect();
+
+    for (const user of allUsers) {
+      if (!user.temporaryInterests || user.temporaryInterests.length === 0) {
+        continue;
+      }
+
+      // For now, we keep all temporary interests since we can't track individual creation times
+      // In a future iteration, we might want to add a timestamp to each temporary interest
+      // to implement proper 7-day cleanup for interests that also exist in permanent interests
+
+      // No cleanup needed for now
+    }
   },
 });
 

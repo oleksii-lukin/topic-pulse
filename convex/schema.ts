@@ -12,6 +12,7 @@ export default defineSchema({
     eloRating: v.number(), // Hidden ELO, default 1200
     role: v.optional(v.union(v.literal("admin"), v.literal("user"))), // Access control
     interests: v.array(v.id("interests")),
+    temporaryInterests: v.optional(v.array(v.object({ interestId: v.id("interests"), enabled: v.boolean() }))),
     goals: v.array(v.string()),
     weeklyAvailability: v.optional(
       v.array(
