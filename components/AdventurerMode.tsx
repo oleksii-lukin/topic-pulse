@@ -1,40 +1,53 @@
 "use client";
 
 import Image from "next/image";
+import { useState, useEffect, useMemo } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FlashIcon, ActivitySparkIcon } from "@hugeicons/core-free-icons";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
 import { Id } from "@/convex/_generated/dataModel";
 
 interface AdventurerModeProps {
-  dayEvents: Array<{
+  memoizedEvents: Array<{
     start: number;
     end: number;
     interestId: Id<"interests">;
     topicIds: (Id<"topics"> | null)[];
     _id: Id<"events">;
+    resolvedInterest?: any;
+    resolvedTopics?: any[];
   }>;
-  memoizedInterests: Array<{
-    _id: Id<"interests">;
-    name: string;
-  }>;
-  memoizedTopics: Array<{
-    _id: Id<"topics">;
-    name: string;
-  }>;
-  memoizedEvents: Array<{
-    interestId: Id<"interests">;
-  }>;
-  currentTime: number;
 }
 
 export function AdventurerMode({
-  dayEvents,
-  memoizedInterests,
-  memoizedTopics,
-  memoizedEvents,
-  currentTime
+  memoizedEvents
 }: AdventurerModeProps) {
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+
+  // Get events for today (timeline only needs today's events)
+  const dayEvents = useMemo(() => {
+    const today = new Date();
+    const startOfDay = new Date(today);
+    startOfDay.setUTCHours(0, 0, 0, 0);
+    const endOfDay = new Date(today);
+    endOfDay.setUTCHours(23, 59, 59, 999);
+
+    const filteredEvents = memoizedEvents.filter(event =>
+      event.start >= startOfDay.getTime() && event.start <= endOfDay.getTime()
+    );
+
+    console.log(`Events for today:`, filteredEvents);
+
+    return filteredEvents;
+  }, [memoizedEvents]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 60000); // Update every minute
+
+    return () => clearInterval(interval);
+  }, []);
   return (
     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Adventurer Hero: Live Now */}
@@ -103,9 +116,8 @@ export function AdventurerMode({
           {dayEvents
             .sort((a, b) => a.start - b.start)
             .map((event) => {
-              const interest = memoizedInterests.find(interest => interest._id === event.interestId);
-              const eventTopics = memoizedTopics.filter(t => event.topicIds.includes(t._id));
-              const mainTopic = eventTopics[0];
+              const interest = event.resolvedInterest;
+              const mainTopic = event.resolvedTopics?.[0];
               const status = currentTime >= event.start && currentTime <= event.end ? "live" : currentTime > event.end ? "completed" : "upcoming";
               
               return {
@@ -145,11 +157,20 @@ export function AdventurerMode({
           <h2 className="text-2xl font-black text-foreground tracking-tight">Topic Echoes</h2>
           <div className="bg-card p-6 border border-border shadow-xl shadow-slate-200/50 space-y-6">
           {/* Get top interests by popularity */}
-          {memoizedInterests
+          {memoizedEvents
+            .reduce((acc, event) => {
+              const existing = acc.find(item => item.interestId === event.interestId);
+              if (existing) {
+                existing.count++;
+              } else {
+                acc.push({ interestId: event.interestId, count: 1, name: event.resolvedInterest?.name || 'Unknown' });
+              }
+              return acc;
+            }, [] as Array<{ interestId: Id<"interests">; count: number; name: string }>)
+            .sort((a, b) => b.count - a.count)
             .slice(0, 3)
             .map((interest, i) => {
-              const interestEvents = memoizedEvents.filter(e => e.interestId === interest._id);
-              const progress = Math.min(100, Math.round((interestEvents.length / 10) * 100)); // Mock progress based on events
+              const progress = Math.min(100, Math.round((interest.count / 10) * 100)); // Mock progress based on events
               const colors = ["bg-primary", "bg-amber-500", "bg-emerald-500"];
               
               return {

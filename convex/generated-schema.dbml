@@ -241,6 +241,50 @@ Table interestStats {
   }
 }
 
+Table holidayRules {
+  id string [pk]
+  name string
+  description string [note: 'optional']
+  icon string [note: 'optional']
+  image string [note: 'optional']
+  type string [note: 'holiday | weekend']
+  color string [note: 'optional']
+  backgroundColor string [note: 'optional']
+  backgroundImage string [note: 'optional']
+  region string [note: 'e.g., "international", "usa", "ukraine"']
+  rrule string [note: 'RRule string for date calculation']
+  isActive boolean
+
+  Indexes {
+    region [name: "by_region"]
+    isActive [name: "by_active"]
+    type [name: "by_type"]
+  }
+}
+
+Table holidays {
+  id string [pk]
+  name string
+  description string [note: 'optional']
+  icon string [note: 'optional']
+  image string [note: 'optional']
+  date string [note: 'YYYY-MM-DD format']
+  type string [note: 'holiday | weekend']
+  color string [note: 'optional']
+  backgroundColor string [note: 'optional']
+  backgroundImage string [note: 'optional']
+  isActive boolean
+  ruleId string [ref: > holidayRules.id, note: 'optional, Link to the rule that generated this']
+  year number [note: 'Year this holiday occurs in']
+
+  Indexes {
+    date [name: "by_date"]
+    type [name: "by_type"]
+    isActive [name: "by_active"]
+    (ruleId, year) [name: "by_rule_and_year"]
+  }
+}
+
 // References for explicit connections
 Ref: "users"."interests" < "interests"."id"
 Ref: "interests"."parentInterestIds" < "interests"."id"

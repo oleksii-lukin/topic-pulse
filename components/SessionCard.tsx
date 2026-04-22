@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -9,6 +10,8 @@ import {
   ArrowDown01Icon
 } from "@hugeicons/core-free-icons";
 import { Id } from "@/convex/_generated/dataModel";
+import { TemporaryInterestSelection } from "./TemporaryInterestSelection";
+import { Button } from "@/components/ui/button";
 
 export interface SessionCardProps {
   topic: string;
@@ -17,14 +20,18 @@ export interface SessionCardProps {
   level: string;
   duration: string;
   time: string;
-  modifiers: { 
-    id: string;
-    label: string; 
-    icon: string; 
-    color: string;
-    description: string;
-    isActive: boolean;
-  }[];
+  interests: Array<{
+    _id: Id<"interests">;
+    name: string;
+    description?: string;
+    icon?: string;
+  }>;
+  userTemporaryInterests: Array<{
+    interestId: Id<"interests">;
+    enabled: boolean;
+  }>;
+  userPermanentInterests: Id<"interests">[];
+  onToggleInterest: (interestId: Id<"interests">, enabled: boolean) => void;
   image: string;
   eventId: Id<"events">;
   participants?: {
@@ -34,34 +41,40 @@ export interface SessionCardProps {
   };
   isLive?: boolean;
   provider?: string;
-  historicalModifiers?: {
-    label: string;
-    icon: string;
-    description: string;
+  historicalModifiers?: Array<{
+    _id: Id<"interests">;
+    name: string;
+    description?: string;
+    icon?: string;
     isActive: boolean;
-  }[];
+  }>;
 }
 
-export function SessionCard({ 
-  topic, 
-  description, 
-  host, 
-  level, 
-  duration, 
-  time, 
-  modifiers, 
-  image, 
-  participants, 
-  isLive, 
-  provider, 
-  historicalModifiers 
+export function SessionCard({
+  topic,
+  description,
+  host,
+  level,
+  duration,
+  time,
+  interests,
+  userTemporaryInterests,
+  userPermanentInterests,
+  onToggleInterest,
+  image,
+  eventId,
+  participants,
+  isLive,
+  provider,
+  historicalModifiers
 }: SessionCardProps) {
+
   return (
     <div className="group bg-card border border-border overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/10 hover:border-primary transition-all duration-500 cursor-pointer ring-1 ring-border/50 hover:ring-primary flex flex-col md:flex-row h-full">
       <div className="w-full md:w-80 relative overflow-hidden shrink-0">
         <Image src={image} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt={topic} fill />
         <div className="absolute inset-0 bg-linear-to-r from-slate-900/60 to-transparent"></div>
-        
+
         {/* Play button overlay */}
         <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
           <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
@@ -101,7 +114,7 @@ export function SessionCard({
 
           <div className="space-y-2">
             <h3 className="text-2xl font-bold mb-4 hover:text-blue-600 cursor-pointer">{topic}</h3>
-            
+
             <div className="flex items-center gap-3 mb-6">
               <div className="relative">
                 <Image src={host.avatar} className="w-10 h-10 rounded-full" alt={host.name} width={40} height={40} />
@@ -111,7 +124,7 @@ export function SessionCard({
               </div>
               <div>
                 <p className="text-sm font-bold flex items-center gap-1">
-                  {host.name} 
+                  {host.name}
                   {host.location && <span className="text-slate-400 font-normal ml-1">{host.location}</span>}
                 </p>
                 <div className="flex gap-1 mt-0.5">
@@ -131,39 +144,26 @@ export function SessionCard({
           </div>
         </div>
 
-        {/* Interactive Modifiers Section */}
-        {modifiers.length > 0 && (
+        {/* Interactive Interests Section */}
+        {interests && interests.length > 0 && (
           <div className="mb-6 p-5 bg-slate-50 rounded-2xl border border-slate-100 overflow-hidden">
             <div className="mb-4">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Current Pulse</h4>
                 <div className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-                  <span className="text-[10px] font-bold text-blue-600">Active Modifiers</span>
+                  <span className="text-[10px] font-bold text-blue-600">Active Interests</span>
                 </div>
               </div>
               <div className="flex flex-col lg:flex-row gap-3 pb-2">
-                {modifiers.map((mod) => (
-                  <div key={mod.id} className={`flex items-center gap-4 p-3 rounded-xl bg-white border border-slate-100 shadow-sm transition-all duration-200 hover:border-blue-200 hover:shadow-md cursor-default w-full min-w-[202px] lg:flex-1 shrink-0 relative ${!mod.isActive ? 'opacity-50 grayscale bg-slate-50 border-slate-200 shadow-none' : ''}`}>
-                    <div className="absolute top-3 right-3 flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 z-10">
-                      <button className={`w-7 h-7 flex items-center justify-center rounded-md transition-all ${mod.isActive ? 'bg-white shadow-sm text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}>
-                        ✓
-                      </button>
-                      <button className={`w-7 h-7 flex items-center justify-center rounded-md transition-all ${!mod.isActive ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-slate-600'}`}>
-                        ✗
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-blue-50 text-blue-500 float-left mr-3" style={{ shapeOutside: 'inset(0% round 0.75rem)' }}>
-                        <span className="text-[20px]">{mod.icon}</span>
-                      </div>
-                      <div className="text-base font-bold text-slate-900 leading-tight mb-1">{mod.label || 'Modifier'}</div>
-                      <div className="text-xs text-slate-500 leading-normal">
-                        {mod.description}
-                      </div>
-                      <div className="clear-both"></div>
-                    </div>
-                  </div>
+                {interests.map((interest) => (
+                  <TemporaryInterestSelection
+                    key={interest._id}
+                    interest={interest}
+                    temporaryInterests={userTemporaryInterests}
+                    userPermanentInterests={userPermanentInterests}
+                    onToggle={onToggleInterest}
+                  />
                 ))}
               </div>
             </div>
@@ -178,15 +178,15 @@ export function SessionCard({
                   </div>
                   <HugeiconsIcon icon={ArrowDown01Icon} className="text-slate-400 group-open:rotate-180 transition-transform size-5" />
                 </summary>
-                <div className="flex flex-wrap gap-3 pt-4">
-                  {historicalModifiers.map((mod, i) => (
-                    <div key={i} className={`flex flex-col gap-2 p-3 rounded-xl bg-white border border-slate-100 transition-all hover:bg-slate-50 relative w-[350px] shrink-0 ${!mod.isActive ? 'opacity-40 grayscale' : ''}`}>
-                      <div className="flex items-center gap-2">
-                        <span className="text-blue-500 text-lg">{mod.icon}</span>
-                        <span className="text-[11px] font-bold">{mod.label}</span>
-                      </div>
-                      <p className="text-[9px] text-slate-500 leading-tight">{mod.description}</p>
-                    </div>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 pb-2">
+                  {historicalModifiers.map((modifier) => (
+                    <TemporaryInterestSelection
+                      key={modifier._id}
+                      interest={modifier}
+                      temporaryInterests={userTemporaryInterests}
+                      userPermanentInterests={userPermanentInterests}
+                      onToggle={onToggleInterest}
+                    />
                   ))}
                 </div>
               </details>
@@ -218,12 +218,20 @@ export function SessionCard({
 
           {/* Enhanced CTAs */}
           <div className="flex gap-2">
-            <button className="px-5 py-2 text-sm font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-              Learn More
-            </button>
-            <button className="px-8 py-2 text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow-sm transition-all">
+            <Button
+              asChild
+              variant="link"
+              className="text-primary hover:bg-primary/5 rounded-none font-black text-xs uppercase tracking-widest no-underline"
+            >
+              <Link href={`/event/${eventId}`}>
+                Learn More
+              </Link>
+            </Button>
+            <Button
+              className="px-8 rounded-none bg-primary text-primary-foreground hover:bg-primary/90 font-black text-xs uppercase tracking-widest"
+            >
               Book Session
-            </button>
+            </Button>
           </div>
         </div>
       </div>

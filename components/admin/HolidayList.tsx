@@ -51,15 +51,6 @@ export function HolidayList({
     };
   }, [holidays]);
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-    return `${dayNames[date.getDay()]}, ${monthNames[date.getMonth()]} ${date.getDate()}`;
-  };
-
-
   return (
     <div className="space-y-6 flex flex-col h-full">
       {/* Header */}

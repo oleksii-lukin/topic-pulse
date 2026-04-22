@@ -328,7 +328,8 @@ class ConvexToDBMLConverter {
         dbml += '\n  Indexes {\n';
         for (const index of table.indexes) {
           const fieldsStr = index.fields.map(f => f).join(', ');
-          dbml += `    ${fieldsStr} [name: "${index.name}"]\n`;
+          const wrappedFields = index.fields.length > 1 ? `(${fieldsStr})` : fieldsStr;
+          dbml += `    ${wrappedFields} [name: "${index.name}"]\n`;
         }
         dbml += '  }\n';
       }
