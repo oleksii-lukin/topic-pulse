@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -24,6 +24,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MOCK_AVATAR_URL, MOCK_PARTICIPANTS } from "@/lib/constants";
+import { useSessionPersistence } from "@/hooks/useSessionPersistence";
+import { useWebRTC } from "@/hooks/useWebRTC";
+import { VideoGrid } from "@/components/VideoGrid";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
+import { TopicIntelligenceSidebar } from "@/components/session/TopicIntelligenceSidebar";
 
 const PARTICIPANTS = MOCK_PARTICIPANTS;
 
@@ -35,9 +42,60 @@ const TRANSCRIPTION = [
 export default function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const { id } = use(params);
+  const { completeSession, isLoading } = useSessionPersistence();
   const [showMissionCard, setShowMissionCard] = useState(true);
-  const [micOn, setMicOn] = useState(true);
-  const [videoOn, setVideoOn] = useState(true);
+  const [deviceId, setDeviceId] = useState('');
+  
+  // Session creation
+  const createSession = useMutation(api.sessions.createSession);
+  const event = useQuery(api.events.getById, { id: id as Id<"events"> });
+  
+  // WebRTC setup
+  const { 
+    localStream, 
+    peers, 
+    isConnected, 
+    micOn, 
+    videoOn, 
+    toggleMicrophone, 
+    toggleCamera 
+  } = useWebRTC({ 
+    sessionId: id, 
+    userId: 'current-user', // Fallback - WebRTC hook will use real user ID from currentUser query
+    deviceId 
+  });
+
+  // Generate device ID and create session on mount
+  useEffect(() => {
+    const init = async () => {
+      const deviceId = `device_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      setDeviceId(deviceId);
+
+      // Wait for event data to load before creating session
+      if (!event) return;
+
+      // Create session if it doesn't exist
+      try {
+        if (event?.topicIds && event.topicIds.length > 0) {
+          const mainTopicId = event.topicIds[0]; // First topic as main
+          const modifierId = event.topicIds.length > 1 ? event.topicIds[1] : undefined; // Second topic as modifier if available
+          
+          const result = await createSession({
+            eventId: id as Id<"events">,
+            mainTopicId,
+            modifierId,
+            duration: 30, // 30 minutes default
+          });
+          console.log('Session created:', result);
+        } else {
+          console.error('Event has no topicIds:', event);
+        }
+      } catch (error) {
+        console.log('Session may already exist:', error);
+      }
+    };
+    init();
+  }, [id, createSession, event]);
 
   return (
     <div className="fixed inset-0 z-60 flex flex-col bg-slate-950 text-slate-50 font-sans overflow-hidden">
@@ -86,11 +144,15 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
           </div>
           <Button
             variant="ghost"
-            onClick={() => router.push(`/session/${id}/feedback`)}
+            onClick={async () => {
+              await completeSession();
+              router.push(`/session/${id}/feedback`);
+            }}
+            disabled={isLoading}
             className="hidden sm:flex flex-row gap-2 px-4 py-2 bg-red-500/10 text-red-400 text-sm font-semibold hover:bg-red-500/20 transition-all border border-red-500/20"
           >
             <HugeiconsIcon icon={Logout01Icon} className="size-4" />
-            End
+            {isLoading ? 'Ending...' : 'End'}
           </Button>
         </div>
       </header>
@@ -99,41 +161,31 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
       <main className="flex-1 flex overflow-hidden relative">
         <div className="flex-1 p-8 relative flex flex-col">
           {/* Video Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5 h-full">
-            {PARTICIPANTS.map((p, i) => (
-              <div key={i} className="relative bg-slate-900 overflow-hidden border border-white/5 group shadow-2xl ring-1 ring-white/10">
-                <Image
-                  src={p.avatar}
-                  alt={p.name}
-                  fill
-                  className={cn("object-cover transition-opacity", p.isSelf ? "opacity-90" : "opacity-100")}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
-
-                <div className="absolute bottom-5 left-5 flex items-center gap-3 bg-black/40 backdrop-blur-xl px-4 py-2 border border-white/10 text-white rounded-none">
-                  <div className="relative flex items-center justify-center">
-                    <div className={cn("w-2.5 h-2.5 rounded-none", p.micOn ? "bg-emerald-500" : "bg-red-500")} />
-                    {p.micOn && <div className="absolute w-4 h-4 rounded-none bg-emerald-500/40 animate-ping" />}
-                  </div>
-                  <span className="text-sm font-semibold">{p.name}</span>
-                  <span className="text-[10px] bg-primary/30 text-primary-foreground px-2 py-0.5 border border-primary/20 font-bold">
-                    {p.level}
-                  </span>
-                </div>
-
-                {!p.micOn && (
-                  <div className="absolute top-5 right-5 p-2 bg-red-500/40 backdrop-blur-md border border-red-500/20">
-                    <HugeiconsIcon icon={MicOff01Icon} className="size-4 text-white" />
-                  </div>
-                )}
-                {p.micOn && !p.isSelf && (
-                  <div className="absolute top-5 right-5 p-2 bg-black/40 backdrop-blur-md border border-white/10">
-                    <HugeiconsIcon icon={Mic01Icon} className="size-4 text-white" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <VideoGrid
+            localStream={localStream}
+            peers={peers}
+            participants={[
+              {
+                userId: 'current-user',
+                name: 'You',
+                isSelf: true,
+                avatar: MOCK_AVATAR_URL,
+                level: 'B2',
+                micOn,
+                videoOn,
+              },
+              ...PARTICIPANTS.map((p, index) => ({
+                userId: p.id || `participant-${index}`,
+                name: p.name,
+                isSelf: false,
+                avatar: p.avatar,
+                level: p.level,
+                micOn: p.micOn,
+                videoOn: true,
+              }))
+            ]}
+            currentUserId="current-user"
+          />
 
           {/* Mission Card Overlay */}
           {showMissionCard && (
@@ -184,7 +236,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
           <div className="mt-auto pt-8 flex items-center justify-center gap-5 z-40">
             <div className="flex items-center gap-3 bg-slate-900/60 backdrop-blur-2xl px-6 py-4 border border-white/10 shadow-2xl shadow-black/50">
               <button
-                onClick={() => setMicOn(!micOn)}
+                onClick={toggleMicrophone}
                 className={cn(
                   "w-12 h-12 transition-all flex items-center justify-center group active:scale-95",
                   micOn ? "bg-slate-800 hover:bg-slate-700" : "bg-red-500/20 text-red-500 hover:bg-red-500/30"
@@ -193,7 +245,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
                 <HugeiconsIcon icon={micOn ? Mic01Icon : MicOff01Icon} className="size-5" />
               </button>
               <button
-                onClick={() => setVideoOn(!videoOn)}
+                onClick={toggleCamera}
                 className={cn(
                   "w-12 h-12 transition-all flex items-center justify-center group active:scale-95",
                   videoOn ? "bg-slate-800 hover:bg-slate-700" : "bg-red-500/20 text-red-500 hover:bg-red-500/30"
@@ -221,81 +273,8 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
           </div>
         </div>
 
-        {/* Sidebar */}
-        <aside className="hidden lg:flex w-[420px] bg-slate-900/60 backdrop-blur-xl flex-col border-l border-white/5 z-20">
-          <div className="p-8 border-b border-white/5">
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary/10 flex items-center justify-center border border-primary/20">
-                  <HugeiconsIcon icon={Brain02Icon} className="size-6 text-primary" />
-                </div>
-                <div>
-                  <h2 className="font-bold text-lg tracking-tight">Topic Intelligence</h2>
-                  <span className="text-[10px] text-primary font-bold uppercase tracking-widest">AI Assisted</span>
-                </div>
-              </div>
-              <button className="text-slate-500 hover:text-white transition-colors">
-                <HugeiconsIcon icon={MoreVerticalIcon} className="size-4" />
-              </button>
-            </div>
-            <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4">Contextual Keywords</h3>
-            <div className="flex flex-wrap gap-2">
-              {["Deepfake Audio", "Synthesized", "Voice Acting", "Authenticity", "Copyright", "IP Rights", "Emotion Mapping", "Seiyuu Culture"].map((k, i) => (
-                <span key={i} className="px-3.5 py-1.5 text-xs font-semibold text-primary-foreground/70 bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-all cursor-default">
-                  {k}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="px-8 pt-8 pb-4 flex items-center justify-between">
-              <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Real-time Transcription</h3>
-              <span className="flex items-center gap-1.5 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 border border-primary/20 rounded-none">
-                <span className="w-1 h-1 rounded-none bg-primary animate-pulse" />
-                LIVE
-              </span>
-            </div>
-            <div className="flex-1 overflow-y-auto px-8 pb-8 space-y-6 scrollbar-hide">
-              {TRANSCRIPTION.map((t, i) => (
-                <div key={i} className="border-l-2 border-primary pl-4 mb-4">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className={cn("text-[11px] font-bold uppercase tracking-widest", t.color)}>{t.name}</span>
-                    <span className="text-[10px] font-mono text-slate-500">{t.time}</span>
-                  </div>
-                  <p className="text-[14px] text-slate-300 leading-relaxed font-medium">
-                    {t.text}
-                  </p>
-                </div>
-              ))}
-              <div className="border-l-2 border-slate-700 border-dashed pl-4">
-                <div className="flex items-center gap-3 mb-1.5">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Alex (You)</span>
-                  <div className="flex gap-1">
-                    <span className="w-1 h-1 rounded-none bg-slate-500 animate-bounce [animation-delay:-0.3s]" />
-                    <span className="w-1 h-1 rounded-none bg-slate-500 animate-bounce [animation-delay:-0.15s]" />
-                    <span className="w-1 h-1 rounded-none bg-slate-500 animate-bounce" />
-                  </div>
-                </div>
-                <p className="text-sm text-slate-500 italic">Listening for voice...</p>
-              </div>
-            </div>
-
-            <div className="p-6 bg-primary/10 border-t border-primary/10 m-4">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-primary/20 flex shrink-0 items-center justify-center">
-                  <HugeiconsIcon icon={Idea01Icon} className="size-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-primary-foreground/70 mb-1">Speaking Tip</p>
-                  <p className="text-[12px] text-primary-foreground/50 leading-snug">
-                    Try using the phrase <strong className="text-primary-foreground/80 font-semibold">&quot;From my perspective...&quot;</strong> to express your opinion more naturally.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
+        {/* Enhanced Sidebar */}
+        <TopicIntelligenceSidebar sessionId={id} />
       </main>
 
       {/* Dynamic Background */}

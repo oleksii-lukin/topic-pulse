@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query, internalMutation } from "./_generated/server";
+import { query, mutation, internalMutation } from "./_generated/server";
 
 export const cleanup = internalMutation({
   args: {},
@@ -127,5 +127,58 @@ export const getSessionStats = query({
       mainRoleSessions,
       modifierRoleSessions,
     };
+  },
+});
+
+export const getByEventId = query({
+  args: {
+    eventId: v.id("events"),
+  },
+  handler: async (ctx, args) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_eventId", (q) => q.eq("eventId", args.eventId))
+      .unique();
+    
+    return session;
+  },
+});
+
+export const createSession = mutation({
+  args: {
+    eventId: v.id("events"),
+    mainTopicId: v.id("topics"),
+    modifierId: v.optional(v.id("topics")),
+    duration: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) throw new Error("User not found");
+
+    // Always create new session (allow multiple sessions per event)
+    // This allows users to join multiple sessions for the same event
+
+    // Create new session
+    const sessionId = await ctx.db.insert("sessions", {
+      eventId: args.eventId,
+      mainTopicId: args.mainTopicId,
+      modifierId: args.modifierId,
+      participants: [{
+        userId: user._id,
+        speakingTime: 0,
+      }],
+      startTime: Date.now(),
+      duration: args.duration,
+      status: "active",
+    });
+
+    return await ctx.db.get(sessionId);
   },
 });

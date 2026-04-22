@@ -28,10 +28,13 @@ export default defineSchema({
     onboardingComplete: v.boolean(),
     lastActive: v.number(), // Timestamp for online status
     deletedAt: v.optional(v.number()), // Soft delete
+    activeSessionId: v.optional(v.id("sessions")), // Current active session
+    activeDeviceId: v.optional(v.string()), // Current device identifier for multi-device support
   })
     .index("by_clerk_id", ["clerkId"])
     .index("by_email", ["email"])
-    .index("by_username", ["username"]),
+    .index("by_username", ["username"])
+    .index("by_active_session", ["activeSessionId"]),
 
   interests: defineTable({
     name: v.string(),
@@ -109,7 +112,8 @@ export default defineSchema({
     duration: v.number(), // target duration in minutes
     status: v.string(), // "active", "completed", "cancelled"
     deletedAt: v.optional(v.number()), // Soft delete
-  }).index("by_status", ["status"]),
+  }).index("by_status", ["status"])
+    .index("by_eventId", ["eventId"]),
 
   queue: defineTable({
     userId: v.id("users"),

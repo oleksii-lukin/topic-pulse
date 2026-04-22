@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { mutation, query, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { requireAdmin } from "./utils";
+import { Id } from "./_generated/dataModel";
 
 /**
  * Logic for managing global "Pulse" events and modifiers.
@@ -74,9 +75,57 @@ export const listActive = query({
   },
 });
 
+export const getById = query({
+  args: { id: v.id("events") },
+  handler: async (ctx, args) => {
+    const event = await ctx.db.get(args.id);
+    if (!event) return null;
+
+    const interest = await ctx.db.get(event.interestId);
+
+    // Resolve topics
+    const resolvedTopics = await Promise.all(
+      event.topicIds
+        .filter((id): id is Id<"topics"> => id !== null)
+        .map(async (topicId) => {
+          const topic = await ctx.db.get(topicId);
+          if (!topic) return null;
+
+          // For each topic, resolve vocabulary definitions if they exist in keywords table
+          const vocabularyWithDefinitions = await Promise.all(
+            (topic.vocabulary || []).map(async (term) => {
+              const keyword = await ctx.db
+                .query("keywords")
+                .withIndex("by_term", (q) => q.eq("term", term))
+                .first();
+              return {
+                term,
+                definition: keyword?.definition,
+                cefrLevel: keyword?.cefrLevel,
+              };
+            })
+          );
+
+          return {
+            ...topic,
+            vocabularyWithDefinitions,
+          };
+        })
+    );
+
+    return {
+      ...event,
+      resolvedInterest: interest,
+      resolvedTopics: resolvedTopics.filter((t): t is NonNullable<typeof t> => t !== null),
+    };
+  },
+});
+
+
 /**
  * List upcoming events within a given number of days.
  * Includes events that started earlier but are still running.
+ * Returns events with resolved interests and topics.
  */
 export const listUpcoming = query({
   args: { days: v.optional(v.number()) },
@@ -96,7 +145,7 @@ export const listUpcoming = query({
     // We need to look back up to 6 hours (max duration for main events)
     const lookbackWindow = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
     const pastCutoff = now - lookbackWindow;
-    
+
     const ongoingEvents = await ctx.db
       .query("events")
       .withIndex("by_start", (q) => q.gte("start", pastCutoff).lt("start", now))
@@ -107,7 +156,32 @@ export const listUpcoming = query({
     const activeOngoingEvents = ongoingEvents.filter(event => event.end > now);
 
     // Combine both sets and sort by start time
-    return [...activeOngoingEvents, ...futureEvents].sort((a, b) => a.start - b.start);
+    const allEvents = [...activeOngoingEvents, ...futureEvents].sort((a, b) => a.start - b.start);
+
+    // Batch fetch all related data
+    const allInterestIds = [...new Set(allEvents.map(e => e.interestId))];
+    const allTopicIds = [...new Set(allEvents.flatMap(e => e.topicIds.filter((id): id is Id<"topics"> => id !== null)))];
+
+    const interests = await Promise.all(
+      allInterestIds.map(id => ctx.db.get(id))
+    );
+
+    const topics = await Promise.all(
+      allTopicIds.map(id => ctx.db.get(id))
+    );
+
+    const interestMap = new Map(interests.filter(Boolean).map(i => [i!._id, i!]));
+    const topicMap = new Map(topics.filter(Boolean).map(t => [t!._id, t!]));
+
+    // Return events with resolved data
+    return allEvents.map(event => ({
+      ...event,
+      resolvedInterest: interestMap.get(event.interestId),
+      resolvedTopics: event.topicIds
+        .filter((id): id is Id<"topics"> => id !== null)
+        .map(topicId => topicMap.get(topicId))
+        .filter(Boolean)
+    }));
   },
 });
 

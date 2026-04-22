@@ -16,7 +16,7 @@ import {
   Loading03Icon,
   CheckmarkCircle02Icon
 } from "@hugeicons/core-free-icons"
-import { requestNotificationPermission, sendNotification } from '@/lib/notifications'
+import { requestNotificationPermission, sendNotification } from '@/lib/browser-notifications'
 import { useEffect } from 'react'
 
 interface InterestAnalysis {

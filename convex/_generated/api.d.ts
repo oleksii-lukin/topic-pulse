@@ -21,10 +21,12 @@ import type * as generationCache from "../generationCache.js";
 import type * as holidays from "../holidays.js";
 import type * as http from "../http.js";
 import type * as interests from "../interests.js";
+import type * as sessionPersistence from "../sessionPersistence.js";
 import type * as sessions from "../sessions.js";
 import type * as topics from "../topics.js";
 import type * as users from "../users.js";
 import type * as utils from "../utils.js";
+import type * as webrtc from "../webrtc.js";
 
 import type {
   ApiFromModules,
@@ -46,10 +48,12 @@ declare const fullApi: ApiFromModules<{
   holidays: typeof holidays;
   http: typeof http;
   interests: typeof interests;
+  sessionPersistence: typeof sessionPersistence;
   sessions: typeof sessions;
   topics: typeof topics;
   users: typeof users;
   utils: typeof utils;
+  webrtc: typeof webrtc;
 }>;
 
 /**

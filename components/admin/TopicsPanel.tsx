@@ -22,7 +22,7 @@ import {
   Loading03Icon,
   Refresh01Icon
 } from "@hugeicons/core-free-icons";
-import { requestNotificationPermission, sendNotification } from '@/lib/notifications';
+import { requestNotificationPermission, sendNotification } from '@/lib/browser-notifications';
 
 type Topic = Doc<"topics">;
 type Interest = Doc<"interests">;

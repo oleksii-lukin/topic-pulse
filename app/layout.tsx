@@ -7,6 +7,8 @@ import Script from "next/script";
 
 import { PHProvider, PostHogPageView } from "@/lib/posthog";
 import { Navbar } from "@/components/Navbar";
+import { Toaster } from "@/components/ui/sonner";
+import { OngoingSessionBannerWrapper } from "@/components/OngoingSessionBannerWrapper";
 
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 
@@ -60,6 +62,8 @@ export default function RootLayout({
               </main>
             </ConvexClientProvider>
           </ClerkProvider>
+          <Toaster />
+          <OngoingSessionBannerWrapper />
         </PHProvider>
       </body>
     </html>
