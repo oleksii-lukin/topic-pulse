@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FlashIcon, ActivitySparkIcon } from "@hugeicons/core-free-icons";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
-import { Id } from "@/convex/_generated/dataModel";
+import { Id, Doc } from "@/convex/_generated/dataModel";
 
 interface AdventurerModeProps {
   memoizedEvents: Array<{
@@ -14,8 +14,8 @@ interface AdventurerModeProps {
     interestId: Id<"interests">;
     topicIds: (Id<"topics"> | null)[];
     _id: Id<"events">;
-    resolvedInterest?: any;
-    resolvedTopics?: any[];
+    resolvedInterest?: Doc<"interests">;
+    resolvedTopics?: Doc<"topics">[];
   }>;
 }
 

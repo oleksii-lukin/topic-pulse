@@ -8,10 +8,11 @@ import {
   Book02Icon
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
+import type { Doc } from "@/convex/_generated/dataModel";
 
 interface TopicHeroSectionProps {
-  topic: any;
-  interests: any[];
+  topic: Doc<"topics">;
+  interests: Doc<"interests">[];
 }
 
 export function TopicHeroSection({ topic, interests }: TopicHeroSectionProps) {

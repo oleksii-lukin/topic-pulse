@@ -8,10 +8,11 @@ import {
   CalendarIcon
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
+import type { Doc } from "@/convex/_generated/dataModel";
 
 interface EventHeroSectionProps {
-  event: any;
-  interest: any;
+  event: Doc<"events">;
+  interest: Doc<"interests">;
 }
 
 export function EventHeroSection({ event, interest }: EventHeroSectionProps) {

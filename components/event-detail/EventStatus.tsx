@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { 
   UserGroupIcon, 
@@ -8,12 +9,42 @@ import {
   AlertCircleIcon 
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
+import type { Doc } from "@/convex/_generated/dataModel";
 
 interface EventStatusProps {
-  event: any;
+  event: Doc<"events"> & {
+    resolvedInterest?: Doc<"interests">;
+    resolvedTopics?: Doc<"topics">[];
+  };
 }
 
 export function EventStatus({ event }: EventStatusProps) {
+  const [timeUntilDisplay, setTimeUntilDisplay] = useState<string | null>(null);
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = Date.now();
+      const timeUntil = event.start - now;
+      const hours = Math.floor(timeUntil / (1000 * 60 * 60));
+      const minutes = Math.floor((timeUntil % (1000 * 60 * 60)) / (1000 * 60));
+      
+      if (event.status === "upcoming") {
+        if (timeUntil > 0) {
+          setTimeUntilDisplay(`${hours}h ${minutes}m`);
+        } else {
+          setTimeUntilDisplay("Starting soon");
+        }
+      } else {
+        setTimeUntilDisplay(null);
+      }
+    };
+
+    updateTime();
+    const interval = setInterval(updateTime, 60000); // Update every minute
+
+    return () => clearInterval(interval);
+  }, [event.start, event.status]);
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "upcoming": return "bg-blue-500/10 text-blue-500 border-blue-500/20";
@@ -88,19 +119,7 @@ export function EventStatus({ event }: EventStatusProps) {
             
             <div className="text-center py-4">
               <div className="text-2xl font-bold tabular-nums">
-                {/* Calculate time until event */}
-                {(() => {
-                  const now = Date.now();
-                  const timeUntil = event.start - now;
-                  const hours = Math.floor(timeUntil / (1000 * 60 * 60));
-                  const minutes = Math.floor((timeUntil % (1000 * 60 * 60)) / (1000 * 60));
-                  
-                  if (timeUntil > 0) {
-                    return `${hours}h ${minutes}m`;
-                  } else {
-                    return "Starting soon";
-                  }
-                })()}
+                {timeUntilDisplay || "Loading..."}
               </div>
               <p className="text-xs text-muted-foreground mt-1">
                 Join the waiting list to be notified when the event starts

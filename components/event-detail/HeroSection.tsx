@@ -11,9 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Doc } from "@/convex/_generated/dataModel";
 
 interface HeroSectionProps {
-  event: any;
-  interest: any;
-  mainTopic?: any;
+  event: Doc<"events">;
+  interest: Doc<"interests">;
+  mainTopic?: Doc<"topics">;
 }
 
 export function HeroSection({ event, interest, mainTopic }: HeroSectionProps) {

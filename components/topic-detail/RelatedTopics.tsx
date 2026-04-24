@@ -5,9 +5,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRightIcon, Book02Icon } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { Doc } from "@/convex/_generated/dataModel";
 
 interface RelatedTopicsProps {
-  topics: { _id: string; name: string; description?: string; sessionCount: number }[];
+  topics: Doc<"topics">[];
 }
 
 export function RelatedTopics({ topics }: RelatedTopicsProps) {

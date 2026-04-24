@@ -10,10 +10,11 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { Doc, Id } from "@/convex/_generated/dataModel";
 
 interface AvailableTopicsProps {
-  topics: any[];
-  eventId: string;
+  topics: Doc<"topics">[];
+  eventId: Id<"events">;
 }
 
 export function AvailableTopics({ topics, eventId }: AvailableTopicsProps) {

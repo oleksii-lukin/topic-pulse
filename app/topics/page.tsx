@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Doc } from "@/convex/_generated/dataModel";
 
 export default function TopicsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -169,8 +170,8 @@ export default function TopicsPage() {
 }
 
 interface TopicCardProps {
-  topic: any;
-  interests: any[];
+  topic: Doc<"topics">;
+  interests: Doc<"interests">[];
 }
 
 function TopicCard({ topic, interests }: TopicCardProps) {
