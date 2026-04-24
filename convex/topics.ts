@@ -46,6 +46,45 @@ export const listRecent = query({
   },
 });
 
+export const getTopicDetail = query({
+  args: { id: v.id("topics") },
+  handler: async (ctx, { id }) => {
+    const topic = await ctx.db.get(id);
+    if (!topic) return null;
+    
+    // Resolve related interests
+    const interests = await Promise.all(
+      topic.interestIds.map(interestId => ctx.db.get(interestId))
+    );
+    
+    // Resolve related topics
+    const relatedTopics = await Promise.all(
+      topic.relatedTopicIds.map(topicId => ctx.db.get(topicId))
+    );
+    
+    // Get usage statistics
+    const stats = await ctx.db
+      .query("topicInterestStats")
+      .withIndex("by_topic", q => q.eq("topicId", id))
+      .first();
+    
+    // Get vocabulary with definitions (mock for now)
+    const vocabularyWithDefinitions = topic.vocabulary.map(term => ({
+      term,
+      definition: "Definition coming soon from our AI dictionary.",
+      cefrLevel: "B2" // Default level
+    }));
+
+    return {
+      ...topic,
+      vocabularyWithDefinitions,
+      resolvedInterests: interests.filter(Boolean),
+      resolvedRelatedTopics: relatedTopics.filter(Boolean),
+      stats,
+    };
+  }
+});
+
 export const list = query({
   args: {
     limit: v.optional(v.number()),

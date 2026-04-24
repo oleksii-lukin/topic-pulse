@@ -1,29 +1,22 @@
 "use client";
 
-import { use, useState, useMemo } from "react";
-import Image from "next/image";
+import { use } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Clock01Icon,
-  GlobalIcon,
-  PlayIcon,
-  ArrowRight01Icon,
-  InformationCircleIcon
-} from "@hugeicons/core-free-icons";
+import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// Internal Components
-import { HeroSection } from "@/components/event-detail/HeroSection";
-import { QuestionList } from "@/components/event-detail/QuestionList";
-import { VocabularyGrid } from "@/components/event-detail/VocabularyGrid";
-import { SessionGuidelines } from "@/components/event-detail/SessionGuidelines";
+// Event Detail Components
+import { EventHeroSection } from "@/components/event-detail/EventHeroSection";
+import { AvailableTopics } from "@/components/event-detail/AvailableTopics";
+import { EventDescription } from "@/components/event-detail/EventDescription";
+import { EventSchedule } from "@/components/event-detail/EventSchedule";
 import { ParticipantsPanel } from "@/components/event-detail/ParticipantsPanel";
-import { ModifierTimeline } from "@/components/event-detail/ModifierTimeline";
+import { EventStatus } from "@/components/event-detail/EventStatus";
 import { BottomBar } from "@/components/event-detail/BottomBar";
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -63,36 +56,29 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     );
   }
 
-  const mainTopic = eventData.resolvedTopics?.[0];
-  const modifierTopic = eventData.resolvedTopics?.[1];
-
   return (
     <div className="min-h-screen bg-background text-foreground pb-32">
-      <HeroSection
+      <EventHeroSection
         event={eventData}
         interest={eventData.resolvedInterest!}
-        mainTopic={mainTopic}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid lg:grid-cols-12 gap-12">
-          {/* Left Column: Learning Content */}
+          {/* Left Column: Event Information */}
           <div className="lg:col-span-7 space-y-12">
-            <QuestionList questions={mainTopic?.questions || []} />
-
-            <VocabularyGrid vocabulary={mainTopic?.vocabularyWithDefinitions || []} />
-
-            <SessionGuidelines />
+            <EventDescription event={eventData} />
+            <EventSchedule event={eventData} />
+            <AvailableTopics 
+              topics={eventData.resolvedTopics || []}
+              eventId={eventData._id}
+            />
           </div>
 
           {/* Right Column: Community & Status */}
           <div className="lg:col-span-5 space-y-8">
             <ParticipantsPanel />
-
-            <ModifierTimeline
-              currentModifier={modifierTopic}
-              eventId={eventData._id}
-            />
+            <EventStatus event={eventData} />
           </div>
         </div>
       </main>

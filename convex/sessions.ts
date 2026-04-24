@@ -31,6 +31,42 @@ export const listActive = query({
   },
 });
 
+export const getByTopic = query({
+  args: { 
+    topicId: v.id("topics"), 
+    limit: v.optional(v.number()) 
+  },
+  handler: async (ctx, { topicId, limit }) => {
+    // Find sessions that used this topic as main topic or modifier
+    const mainTopicSessions = await ctx.db
+      .query("sessions")
+      .filter((q) => q.eq(q.field("mainTopicId"), topicId))
+      .order("desc")
+      .take(limit ?? 5);
+
+    const modifierSessions = await ctx.db
+      .query("sessions")
+      .filter((q) => 
+        q.and(
+          q.eq(q.field("modifierId"), topicId),
+          q.neq(q.field("status"), "cancelled")
+        )
+      )
+      .order("desc")
+      .take(limit ?? 5);
+
+    // Combine and deduplicate, then sort by creation time
+    const allSessions = [...mainTopicSessions, ...modifierSessions];
+    const uniqueSessions = allSessions.filter((session, index, self) => 
+      index === self.findIndex((s) => s._id === session._id)
+    );
+
+    return uniqueSessions
+      .sort((a, b) => b._creationTime - a._creationTime)
+      .slice(0, limit ?? 5);
+  },
+});
+
 export const listRecent = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {

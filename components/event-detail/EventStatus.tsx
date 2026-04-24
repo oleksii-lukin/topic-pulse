@@ -1,0 +1,160 @@
+"use client";
+
+import { HugeiconsIcon } from "@hugeicons/react";
+import { 
+  UserGroupIcon, 
+  Clock01Icon, 
+  CheckmarkCircle02Icon,
+  AlertCircleIcon 
+} from "@hugeicons/core-free-icons";
+import { Badge } from "@/components/ui/badge";
+
+interface EventStatusProps {
+  event: any;
+}
+
+export function EventStatus({ event }: EventStatusProps) {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "upcoming": return "bg-blue-500/10 text-blue-500 border-blue-500/20";
+      case "active": return "bg-green-500/10 text-green-500 border-green-500/20";
+      case "completed": return "bg-gray-500/10 text-gray-500 border-gray-500/20";
+      default: return "bg-gray-500/10 text-gray-500 border-gray-500/20";
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "upcoming": return Clock01Icon;
+      case "active": return CheckmarkCircle02Icon;
+      case "completed": return CheckmarkCircle02Icon;
+      default: return AlertCircleIcon;
+    }
+  };
+
+  const StatusIcon = getStatusIcon(event.status);
+
+  return (
+    <div className="space-y-6">
+      <h3 className="text-lg font-bold">Event Status</h3>
+      
+      <div className="space-y-4">
+        {/* Current Status */}
+        <div className={`p-4 border rounded-none flex items-center justify-between ${getStatusColor(event.status)}`}>
+          <div className="flex items-center gap-3">
+            <HugeiconsIcon icon={StatusIcon} className="size-5" />
+            <div>
+              <p className="font-medium capitalize">{event.status}</p>
+              <p className="text-xs opacity-75">
+                {event.status === "upcoming" && "Event has not started yet"}
+                {event.status === "active" && "Event is currently running"}
+                {event.status === "completed" && "Event has finished"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Participant Capacity */}
+        <div className="p-4 bg-card border border-border">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <HugeiconsIcon icon={UserGroupIcon} className="size-4 text-muted-foreground" />
+              <span className="text-sm font-medium">Participant Capacity</span>
+            </div>
+            <Badge variant="outline">2-4 players</Badge>
+          </div>
+          
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs">
+              <span className="text-muted-foreground">Current participants</span>
+              <span className="font-medium">0/4</span>
+            </div>
+            <div className="w-full bg-muted rounded-none h-2">
+              <div className="bg-primary h-2 rounded-none" style={{ width: "0%" }}></div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Sessions will start automatically when 2-4 participants are ready
+            </p>
+          </div>
+        </div>
+
+        {/* Time Until Event */}
+        {event.status === "upcoming" && (
+          <div className="p-4 bg-card border border-border">
+            <div className="flex items-center gap-2 mb-3">
+              <HugeiconsIcon icon={Clock01Icon} className="size-4 text-muted-foreground" />
+              <span className="text-sm font-medium">Time Until Start</span>
+            </div>
+            
+            <div className="text-center py-4">
+              <div className="text-2xl font-bold tabular-nums">
+                {/* Calculate time until event */}
+                {(() => {
+                  const now = Date.now();
+                  const timeUntil = event.start - now;
+                  const hours = Math.floor(timeUntil / (1000 * 60 * 60));
+                  const minutes = Math.floor((timeUntil % (1000 * 60 * 60)) / (1000 * 60));
+                  
+                  if (timeUntil > 0) {
+                    return `${hours}h ${minutes}m`;
+                  } else {
+                    return "Starting soon";
+                  }
+                })()}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Join the waiting list to be notified when the event starts
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Quick Actions */}
+        <div className="space-y-3">
+          <h4 className="text-sm font-medium">Quick Actions</h4>
+          <div className="space-y-2">
+            {event.status === "upcoming" && (
+              <button className="w-full p-3 bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors">
+                Join Waiting List
+              </button>
+            )}
+            {event.status === "active" && (
+              <button className="w-full p-3 bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors">
+                Join Event Now
+              </button>
+            )}
+            <button className="w-full p-3 bg-muted border border-border hover:bg-muted/80 transition-colors text-sm">
+              Set Reminder
+            </button>
+            <button className="w-full p-3 bg-muted border border-border hover:bg-muted/80 transition-colors text-sm">
+              Share Event
+            </button>
+          </div>
+        </div>
+
+        {/* Event Info */}
+        <div className="p-4 bg-muted/30 border border-border space-y-3">
+          <h4 className="text-sm font-medium">Event Information</h4>
+          <div className="space-y-2 text-xs text-muted-foreground">
+            <div className="flex justify-between">
+              <span>Event ID</span>
+              <span className="font-mono">{event._id.slice(0, 8)}...</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Interest</span>
+              <span>{event.resolvedInterest?.name || "Loading..."}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Available Topics</span>
+              <span>{event.resolvedTopics?.length || 0}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Event Type</span>
+              <span className="capitalize">{event.role}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
