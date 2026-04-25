@@ -32,3 +32,16 @@ export const MOCK_PARTICIPANTS = [
     micOn: true,
   },
 ];
+
+export const COMMON_LANGUAGES = [
+  { id: "en", name: "English", flag: "🇬🇧" },
+  { id: "uk", name: "Ukrainian", flag: "🇺🇦" },
+  { id: "de", name: "German", flag: "🇩🇪" },
+  { id: "fr", name: "French", flag: "🇫🇷" },
+  { id: "es", name: "Spanish", flag: "🇪🇸" },
+  { id: "it", name: "Italian", flag: "🇮🇹" },
+  { id: "pl", name: "Polish", flag: "🇵🇱" },
+  { id: "tr", name: "Turkish", flag: "🇹🇷" },
+  { id: "zh", name: "Chinese", flag: "🇨🇳" },
+  { id: "ja", name: "Japanese", flag: "🇯🇵" },
+];

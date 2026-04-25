@@ -31,6 +31,7 @@ export const upsertFromClerk = mutation({
         interests: [],
         temporaryInterests: [],
         goals: [],
+        preferredLanguages: [],
         buddies: [],
         buddyRequests: [],
         blacklist: [],
@@ -47,6 +48,7 @@ export const updateOnboardingData = mutation({
     cefrLevel: v.optional(v.string()),
     interests: v.optional(v.array(v.id("interests"))),
     goals: v.optional(v.array(v.string())),
+    preferredLanguages: v.optional(v.array(v.string())),
     avatarUrl: v.optional(v.string()),
     weeklyAvailability: v.optional(
       v.array(
@@ -241,6 +243,7 @@ export const updateProfile = mutation({
     username: v.optional(v.string()),
     cefrLevel: v.optional(v.string()),
     goals: v.optional(v.array(v.string())),
+    preferredLanguages: v.optional(v.array(v.string())),
     weeklyAvailability: v.optional(
       v.array(
         v.object({
@@ -305,5 +308,31 @@ export const togglePermanentInterest = mutation({
         interests: [...currentInterests, args.interestId],
       });
     }
+  },
+});
+
+export const updatePreferredLanguages = mutation({
+  args: {
+    languages: v.array(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Not authenticated");
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    await ctx.db.patch(user._id, {
+      preferredLanguages: args.languages,
+      lastActive: Date.now(),
+    });
   },
 });

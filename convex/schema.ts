@@ -10,10 +10,11 @@ export default defineSchema({
     avatarUrl: v.optional(v.string()),
     cefrLevel: v.optional(v.string()), // A1-C2
     eloRating: v.number(), // Hidden ELO, default 1200
-    role: v.optional(v.union(v.literal("admin"), v.literal("user"))), // Access control
+    role: v.optional(v.union(v.literal("admin"), v.literal("moderator"), v.literal("user"))), // Access control
     interests: v.array(v.id("interests")),
     temporaryInterests: v.optional(v.array(v.object({ interestId: v.id("interests"), enabled: v.boolean() }))),
     goals: v.array(v.string()),
+    preferredLanguages: v.optional(v.array(v.string())), // BCP-47 language codes
     weeklyAvailability: v.optional(
       v.array(
         v.object({
@@ -61,7 +62,10 @@ export default defineSchema({
     interestIds: v.array(v.id("interests")), // Which interests this topic covers
     relatedTopicIds: v.array(v.id("topics")), // Cross-references
     keywords: v.array(v.string()), // AI-relevant search/discovery keywords
-    vocabulary: v.array(v.string()), // Associated vocabulary terms
+    vocabulary: v.array(v.object({
+      vocabId: v.id("vocabulary"),
+      isPrimary: v.boolean(),
+    })), // Associated vocabulary terms with metadata
     questions: v.array(v.string()), // Sample discussion questions
     options: v.array(v.string()), // Multiple choice options for activities
     difficulty: v.optional(v.string()),
@@ -75,6 +79,19 @@ export default defineSchema({
     .index("by_active", ["isActive"])
     .index("by_last_activated_main", ["lastActivatedAsMainAt"])
     .index("by_last_activated_modifier", ["lastActivatedAsModifierAt"]),
+
+  vocabulary: defineTable({
+    word: v.string(),
+    definitions: v.array(v.object({
+      text: v.string(),
+      language: v.string(), // BCP-47, e.g. "en", "uk"
+      examples: v.array(v.object({
+        text: v.string(),
+        translation: v.optional(v.string()),
+      })),
+    })),
+  })
+    .index("by_word", ["word"]),
 
   keywords: defineTable({
     term: v.string(),
@@ -91,11 +108,13 @@ export default defineSchema({
     revealTime: v.optional(v.number()), // When modifier is revealed to users
     revealed: v.optional(v.boolean()), // Whether currently visible
     status: v.string(), // "upcoming", "active", "completed"
+    ownerId: v.optional(v.id("users")), // User who created this event
   })
     .index("by_start", ["start"])
     .index("by_status", ["status"])
     .index("by_interest", ["interestId"])
-    .index("by_role", ["role"]),
+    .index("by_role", ["role"])
+    .index("by_owner", ["ownerId"]),
 
   sessions: defineTable({
     eventId: v.id("events"),

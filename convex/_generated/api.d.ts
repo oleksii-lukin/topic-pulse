@@ -26,6 +26,7 @@ import type * as sessions from "../sessions.js";
 import type * as topics from "../topics.js";
 import type * as users from "../users.js";
 import type * as utils from "../utils.js";
+import type * as vocabulary from "../vocabulary.js";
 import type * as webrtc from "../webrtc.js";
 
 import type {
@@ -53,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   topics: typeof topics;
   users: typeof users;
   utils: typeof utils;
+  vocabulary: typeof vocabulary;
   webrtc: typeof webrtc;
 }>;
 

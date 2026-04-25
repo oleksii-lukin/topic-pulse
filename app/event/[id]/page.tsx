@@ -24,6 +24,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const eventId = id as Id<"events">;
 
   const eventData = useQuery(api.events.getById, { id: eventId });
+  const currentUser = useQuery(api.users.currentUser);
+  const preferredLanguages = currentUser?.preferredLanguages ?? [];
 
   if (eventData === undefined) {
     return (
@@ -69,9 +71,10 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           <div className="lg:col-span-7 space-y-12">
             <EventDescription event={eventData} />
             <EventSchedule event={eventData} />
-            <AvailableTopics 
+            <AvailableTopics
               topics={eventData.resolvedTopics || []}
               eventId={eventData._id}
+              preferredLanguages={preferredLanguages}
             />
           </div>
 

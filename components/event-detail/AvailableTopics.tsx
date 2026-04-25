@@ -2,22 +2,23 @@
 
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { 
-  Book02Icon, 
-  UserGroupIcon, 
+import {
+  Book02Icon,
+  UserGroupIcon,
   Clock01Icon,
-  ArrowRightIcon 
+  ArrowRightIcon
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 
 interface AvailableTopicsProps {
-  topics: Doc<"topics">[];
+  topics: any[];
   eventId: Id<"events">;
+  preferredLanguages?: string[];
 }
 
-export function AvailableTopics({ topics, eventId }: AvailableTopicsProps) {
+export function AvailableTopics({ topics, eventId, preferredLanguages = [] }: AvailableTopicsProps) {
   if (!topics || topics.length === 0) {
     return (
       <div className="space-y-6">
@@ -68,11 +69,11 @@ export function AvailableTopics({ topics, eventId }: AvailableTopicsProps) {
                     </Badge>
                   )}
                 </div>
-                
+
                 <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
                   {topic.name}
                 </h3>
-                
+
                 <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
                   {topic.description || "Explore this engaging topic in a live conversation session with peers."}
                 </p>
@@ -96,12 +97,12 @@ export function AvailableTopics({ topics, eventId }: AvailableTopicsProps) {
                 {/* Quick vocabulary preview */}
                 {topic.vocabulary && topic.vocabulary.length > 0 && (
                   <div className="flex flex-wrap gap-1 mb-4">
-                    {topic.vocabulary.slice(0, 3).map((word: string, i: number) => (
-                      <span 
+                    {topic.vocabulary.slice(0, 3).map((v: any, i: number) => (
+                      <span
                         key={i}
                         className="px-2 py-1 bg-muted text-xs rounded border border-border"
                       >
-                        {word}
+                        {v.word}
                       </span>
                     ))}
                     {topic.vocabulary.length > 3 && (
@@ -112,7 +113,7 @@ export function AvailableTopics({ topics, eventId }: AvailableTopicsProps) {
                   </div>
                 )}
               </div>
-              
+
               <div className="flex flex-col gap-2 ml-6">
                 <Link href={`/topic/${topic._id}`}>
                   <Button variant="outline" size="sm" className="group/btn">

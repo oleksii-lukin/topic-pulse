@@ -25,6 +25,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
   const topicId = id as Id<"topics">;
 
   const topicData = useQuery(api.topics.getTopicDetail, { id: topicId });
+  const currentUser = useQuery(api.users.currentUser);
+  const preferredLanguages = currentUser?.preferredLanguages ?? [];
 
   if (topicData === undefined) {
     return (
@@ -71,21 +73,22 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
       </div>
 
       <TopicHeroSection
-        topic={topicData}
-        interests={topicData.resolvedInterests}
+        topic={topicData as any}
+        interests={topicData.resolvedInterests as Doc<"interests">[]}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid lg:grid-cols-12 gap-12">
           {/* Left Column: Topic Content */}
           <div className="lg:col-span-8 space-y-12">
-            <QuestionList 
+            <QuestionList
               questions={topicData.questions}
               topicName={topicData.name}
             />
 
-            <VocabularyGrid 
-              vocabulary={topicData.vocabularyWithDefinitions || []}
+            <VocabularyGrid
+              vocabulary={topicData.vocabulary as any}
+              preferredLanguages={preferredLanguages}
             />
 
             <SessionHistory topicId={topicData._id} />
@@ -93,14 +96,14 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
 
           {/* Right Column: Topic Information */}
           <div className="lg:col-span-4 space-y-8">
-            <TopicStats 
-              stats={topicData.stats}
+            <TopicStats
+              stats={topicData.stats as any}
               usageCount={topicData.usageCount}
               sessionCount={topicData.sessionCount}
             />
 
-            <RelatedTopics 
-              topics={topicData.resolvedRelatedTopics}
+            <RelatedTopics
+              topics={topicData.resolvedRelatedTopics as Doc<"topics">[]}
             />
 
             {/* Quick Actions */}

@@ -119,8 +119,34 @@ export const seed = mutation({
     ];
 
     for (const topic of topicsData) {
-      const { interestSlugs, ...fields } = topic;
+      const { interestSlugs, vocabulary: vocabWords, ...fields } = topic;
       const linkedInterestIds = interestSlugs.map((s) => interestIds[s]).filter(Boolean) as Id<"interests">[];
+
+      // Resolve or create vocabulary entries
+      const resolvedVocabulary = [];
+      for (const word of vocabWords) {
+        const existingVocab = await ctx.db
+          .query("vocabulary")
+          .withIndex("by_word", (q) => q.eq("word", word))
+          .unique();
+
+        let vocabId;
+        if (existingVocab) {
+          vocabId = existingVocab._id;
+        } else {
+          vocabId = await ctx.db.insert("vocabulary", {
+            word,
+            definitions: [
+              {
+                text: `Definition for ${word} (Seed)`,
+                language: "en",
+                examples: [{ text: `Example sentence using ${word}.` }],
+              },
+            ],
+          });
+        }
+        resolvedVocabulary.push({ vocabId, isPrimary: true });
+      }
 
       const existing = await ctx.db
         .query("topics")
@@ -129,6 +155,7 @@ export const seed = mutation({
 
       const topicPayload = {
         ...fields,
+        vocabulary: resolvedVocabulary,
         interestIds: linkedInterestIds,
         relatedTopicIds: [],
         isActive: true,

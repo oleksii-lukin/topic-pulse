@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WeeklyAvailabilityGrid } from "@/components/WeeklyAvailabilityGrid";
 import { cn } from "@/lib/utils";
+import { COMMON_LANGUAGES } from "@/lib/constants";
 
 const CEFR_LEVELS = [
   { id: "A1", title: "Beginner" },
@@ -59,6 +60,7 @@ export default function ProfilePage() {
     username: "",
     cefrLevel: "B2",
     goals: [] as string[],
+    preferredLanguages: [] as string[],
     availability: [] as { day: string; slots: string[] }[],
   });
 
@@ -69,6 +71,7 @@ export default function ProfilePage() {
         username: currentUser.username || currentUser.name || "",
         cefrLevel: currentUser.cefrLevel || "B2",
         goals: currentUser.goals || [],
+        preferredLanguages: currentUser.preferredLanguages || [],
         availability: currentUser.weeklyAvailability || [],
       });
     }
@@ -79,6 +82,7 @@ export default function ProfilePage() {
       username: settingsForm.username,
       cefrLevel: settingsForm.cefrLevel,
       goals: settingsForm.goals,
+      preferredLanguages: settingsForm.preferredLanguages,
       weeklyAvailability: settingsForm.availability,
     });
     setEditingSettings(false);
@@ -336,6 +340,45 @@ export default function ProfilePage() {
                               <h4 className="font-black text-sm uppercase tracking-tight leading-none">{goal.title}</h4>
                               <p className="text-[11px] mt-1.5 font-medium leading-relaxed opacity-60 truncate">{goal.desc}</p>
                             </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Native / Preferred Languages */}
+                  <div>
+                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-6 block">Native / Preferred Languages</label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                      {COMMON_LANGUAGES.map((lang) => {
+                        const isActive = editingSettings
+                          ? settingsForm.preferredLanguages.includes(lang.id)
+                          : (currentUser.preferredLanguages || []).includes(lang.id);
+
+                        return (
+                          <button
+                            key={lang.id}
+                            disabled={!editingSettings}
+                            onClick={() => {
+                              if (!editingSettings) return;
+                              setSettingsForm(prev => ({
+                                ...prev,
+                                preferredLanguages: prev.preferredLanguages.includes(lang.id)
+                                  ? prev.preferredLanguages.filter(id => id !== lang.id)
+                                  : [...prev.preferredLanguages, lang.id]
+                              }));
+                            }}
+                            className={cn(
+                              "flex flex-col items-center justify-center p-4 border-2 transition-all gap-2",
+                              isActive
+                                ? "border-primary bg-primary/5 text-primary"
+                                : "border-border text-muted-foreground bg-background",
+                              editingSettings && !isActive && "hover:border-primary/40 cursor-pointer",
+                              !editingSettings && "cursor-default"
+                            )}
+                          >
+                            <span className="text-2xl">{lang.flag}</span>
+                            <span className="font-black text-[10px] uppercase tracking-tight">{lang.name}</span>
                           </button>
                         );
                       })}

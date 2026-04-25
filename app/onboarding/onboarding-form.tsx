@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
+import { COMMON_LANGUAGES } from "@/lib/constants";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { AvatarUpload } from "@/components/AvatarUpload";
@@ -51,6 +52,7 @@ export function OnboardingForm() {
     language: "en",
     cefrLevel: "B2",
     goals: [] as string[],
+    preferredLanguages: [] as string[],
     interests: [] as Id<"interests">[],
     availability: [] as { day: string; slots: string[] }[],
   });
@@ -91,6 +93,7 @@ export function OnboardingForm() {
         username: formData.username,
         cefrLevel: formData.cefrLevel,
         goals: formData.goals,
+        preferredLanguages: formData.preferredLanguages,
         avatarUrl: formData.avatarUrl,
       });
       setStep(2);
@@ -151,6 +154,32 @@ export function OnboardingForm() {
                     <span className="block text-[10px] text-primary font-black uppercase tracking-widest mt-1">Primary Focus Selected</span>
                   </div>
                 </button>
+              </div>
+            </section>
+            <section>
+              <label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-8 block">Native / Preferred Languages</label>
+              <div className="grid grid-cols-2 gap-3">
+                {COMMON_LANGUAGES.map((lang) => {
+                  const isActive = formData.preferredLanguages.includes(lang.id);
+                  return (
+                    <button
+                      key={lang.id}
+                      onClick={() => setFormData(prev => ({
+                        ...prev,
+                        preferredLanguages: isActive
+                          ? prev.preferredLanguages.filter(id => id !== lang.id)
+                          : [...prev.preferredLanguages, lang.id]
+                      }))}
+                      className={cn(
+                        "flex items-center gap-3 p-4 border-2 transition-all",
+                        isActive ? "border-primary bg-primary/5 text-primary" : "border-border hover:border-primary/40 text-muted-foreground"
+                      )}
+                    >
+                      <span className="text-2xl">{lang.flag}</span>
+                      <span className="font-black text-xs uppercase tracking-tight">{lang.name}</span>
+                    </button>
+                  );
+                })}
               </div>
             </section>
             <section>

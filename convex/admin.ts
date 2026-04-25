@@ -56,7 +56,7 @@ export const getCacheStats = query({
 // ── User role management (admin can promote users) ───────────────────────────
 
 export const setUserRole = mutation({
-  args: { userId: v.id("users"), role: v.union(v.literal("admin"), v.literal("user")) },
+  args: { userId: v.id("users"), role: v.union(v.literal("admin"), v.literal("moderator"), v.literal("user")) },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     await ctx.db.patch(args.userId, { role: args.role });

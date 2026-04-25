@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query, internalMutation } from "./_generated/server";
 import { internal } from "./_generated/api";
-import { requireAdmin } from "./utils";
+import { requireModerator, requireEventOwner, requireAdmin } from "./utils";
 import { Id } from "./_generated/dataModel";
 
 /**
@@ -91,24 +91,21 @@ export const getById = query({
           const topic = await ctx.db.get(topicId);
           if (!topic) return null;
 
-          // For each topic, resolve vocabulary definitions if they exist in keywords table
-          const vocabularyWithDefinitions = await Promise.all(
-            (topic.vocabulary || []).map(async (term) => {
-              const keyword = await ctx.db
-                .query("keywords")
-                .withIndex("by_term", (q) => q.eq("term", term))
-                .first();
+          // Resolve vocabulary from the new table
+          const vocabulary = await Promise.all(
+            (topic.vocabulary || []).map(async (vItem) => {
+              const vocab = await ctx.db.get(vItem.vocabId);
+              if (!vocab) return null;
               return {
-                term,
-                definition: keyword?.definition,
-                cefrLevel: keyword?.cefrLevel,
+                ...vocab,
+                isPrimary: vItem.isPrimary
               };
             })
           );
 
           return {
             ...topic,
-            vocabularyWithDefinitions,
+            vocabulary: vocabulary.filter(Boolean),
           };
         })
     );
@@ -196,6 +193,42 @@ export const listRange = query({
   },
 });
 
+// ── Owner-based queries ────────────────────────────────────────────────────────
+
+export const listMyEvents = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) return [];
+
+    return await ctx.db
+      .query("events")
+      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+      .collect();
+  },
+});
+
+export const listModeratorEvents = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+
+    // Get all events and filter for those with owners
+    const allEvents = await ctx.db
+      .query("events")
+      .collect();
+
+    return allEvents.filter(event => event.ownerId !== undefined);
+  },
+});
+
 // ── Admin mutations ────────────────────────────────────────────────────────────
 
 export const createEvent = mutation({
@@ -208,11 +241,16 @@ export const createEvent = mutation({
     revealTime: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    await requireAdmin(ctx);
+    const user = await requireModerator(ctx);
+
+    // Set ownerId for moderator users, keep null for admin users
+    const ownerId = user.role === "moderator" ? user._id : undefined;
+
     return await ctx.db.insert("events", {
       ...args,
       status: "upcoming",
       revealed: args.role === "main",
+      ownerId,
     });
   },
 });
@@ -229,8 +267,8 @@ export const updateEvent = mutation({
     revealed: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    await requireAdmin(ctx);
     const { id, ...fields } = args;
+    await requireEventOwner(ctx, id);
 
     const event = await ctx.db.get(id);
     if (!event) throw new Error("Event not found");
@@ -297,7 +335,7 @@ export const recordActivation = internalMutation({
 export const deleteEvent = mutation({
   args: { id: v.id("events") },
   handler: async (ctx, args) => {
-    await requireAdmin(ctx);
+    await requireEventOwner(ctx, args.id);
     await ctx.db.delete(args.id);
   },
 });

@@ -11,7 +11,10 @@ export const create = mutation({
     interestIds: v.array(v.id("interests")),
     relatedTopicIds: v.optional(v.array(v.id("topics"))),
     keywords: v.optional(v.array(v.string())),
-    vocabulary: v.optional(v.array(v.string())),
+    vocabulary: v.optional(v.array(v.object({
+      vocabId: v.id("vocabulary"),
+      isPrimary: v.boolean(),
+    }))),
     questions: v.optional(v.array(v.string())),
     options: v.optional(v.array(v.string())),
     difficulty: v.optional(v.string()),
@@ -51,33 +54,38 @@ export const getTopicDetail = query({
   handler: async (ctx, { id }) => {
     const topic = await ctx.db.get(id);
     if (!topic) return null;
-    
+
     // Resolve related interests
     const interests = await Promise.all(
       topic.interestIds.map(interestId => ctx.db.get(interestId))
     );
-    
+
     // Resolve related topics
     const relatedTopics = await Promise.all(
       topic.relatedTopicIds.map(topicId => ctx.db.get(topicId))
     );
-    
+
     // Get usage statistics
     const stats = await ctx.db
       .query("topicInterestStats")
       .withIndex("by_topic", q => q.eq("topicId", id))
       .first();
-    
-    // Get vocabulary with definitions (mock for now)
-    const vocabularyWithDefinitions = topic.vocabulary.map(term => ({
-      term,
-      definition: "Definition coming soon from our AI dictionary.",
-      cefrLevel: "B2" // Default level
-    }));
+
+    // Resolve vocabulary
+    const vocabularyList = await Promise.all(
+      topic.vocabulary.map(async (vItem) => {
+        const vocab = await ctx.db.get(vItem.vocabId);
+        if (!vocab) return null;
+        return {
+          ...vocab,
+          isPrimary: vItem.isPrimary,
+        };
+      })
+    );
 
     return {
       ...topic,
-      vocabularyWithDefinitions,
+      vocabulary: vocabularyList.filter((v): v is NonNullable<typeof v> => v !== null),
       resolvedInterests: interests.filter(Boolean),
       resolvedRelatedTopics: relatedTopics.filter(Boolean),
       stats,
@@ -163,7 +171,10 @@ export const update = mutation({
     interestIds: v.optional(v.array(v.id("interests"))),
     relatedTopicIds: v.optional(v.array(v.id("topics"))),
     keywords: v.optional(v.array(v.string())),
-    vocabulary: v.optional(v.array(v.string())),
+    vocabulary: v.optional(v.array(v.object({
+      vocabId: v.id("vocabulary"),
+      isPrimary: v.boolean(),
+    }))),
     questions: v.optional(v.array(v.string())),
     options: v.optional(v.array(v.string())),
     difficulty: v.optional(v.string()),
