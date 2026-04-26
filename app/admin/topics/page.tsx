@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { InterestCombobox } from '@/components/admin/InterestCombobox';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Add01Icon,
@@ -122,19 +122,11 @@ export default function AdminTopicsPage() {
             className="pl-10"
           />
         </div>
-        <Select value={selectedInterestId} onValueChange={setSelectedInterestId}>
-          <SelectTrigger className="w-full sm:w-64">
-            <SelectValue placeholder="Filter by Interest" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Interests</SelectItem>
-            {interests?.map((interest) => (
-              <SelectItem key={interest._id} value={interest._id}>
-                {interest.icon} {interest.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <InterestCombobox
+          selectedId={selectedInterestId}
+          onSelect={setSelectedInterestId}
+          interests={interests || []}
+        />
       </div>
 
       {/* Topics Grid */}
