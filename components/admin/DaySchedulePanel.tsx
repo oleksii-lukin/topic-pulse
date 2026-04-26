@@ -14,6 +14,7 @@ import {
   Clock01Icon,
   ActivitySparkIcon,
   ViewIcon,
+  Home01Icon,
 } from '@hugeicons/core-free-icons';
 import { EventEditDialog } from './EventEditDialog';
 import { TopicFormCalendarDialog } from './TopicFormCalendar';
@@ -647,6 +648,10 @@ function DaySchedulePanelComponent({
     setCurrentDate(newDate);
   };
 
+  const jumpToToday = () => {
+    setCurrentDate(new Date(today));
+  };
+
   const handleAssignTopic = async (eventId: Id<'events'>, topicId: Id<'topics'>, slotIndex: number) => {
     const event = dayEvents.find(e => e._id === eventId);
     if (!event) return;
@@ -712,6 +717,16 @@ function DaySchedulePanelComponent({
               {genResult}
             </Badge>
           )}
+          <Button
+            onClick={jumpToToday}
+            disabled={currentDate.toDateString() === today.toDateString()}
+            size="lg"
+            variant="outline"
+            className="font-black uppercase tracking-tighter"
+          >
+            <HugeiconsIcon icon={Home01Icon} className="mr-2 size-5" />
+            Jump to Today
+          </Button>
           <Button
             onClick={handleGenerate}
             disabled={generating || isCurrentDayPast}
