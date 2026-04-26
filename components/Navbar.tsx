@@ -1,5 +1,8 @@
+'use client';
+
 import Link from "next/link";
 import { UserButton, Show, SignInButton } from "@clerk/nextjs";
+import { useQuery } from "convex/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Compass01Icon,
@@ -9,9 +12,14 @@ import {
   Search01Icon,
   Notification01Icon,
   Settings01Icon,
+  ShieldKeyIcon,
+  LockIcon,
 } from "@hugeicons/core-free-icons";
+import { api } from "@/convex/_generated/api";
 
 export function Navbar() {
+  const currentUser = useQuery(api.users.currentUser);
+
   return (
     <nav className="sticky top-0 z-50 flex items-center justify-between px-10 py-5 border-b bg-white/80 backdrop-blur-xl transition-all">
       <div className="flex items-center gap-12">
@@ -37,6 +45,24 @@ export function Navbar() {
               <HugeiconsIcon icon={UserCircleIcon} className="size-4 group-hover:scale-110 transition-transform" />
               Profile
             </Link>
+            {/* Role-based navigation */}
+            {(currentUser?.role === 'moderator' || currentUser?.role === 'admin') && (
+              <>
+                <div className="h-6 w-px bg-border mx-2"></div>
+                {currentUser?.role === 'moderator' || currentUser?.role === 'admin' && (
+                  <Link href="/moderators/calendar" className="flex items-center gap-2.5 text-sm font-bold text-muted-foreground hover:text-primary transition-all group">
+                    <HugeiconsIcon icon={ShieldKeyIcon} className="size-4 group-hover:scale-110 transition-transform" />
+                    Moderator
+                  </Link>
+                )}
+                {currentUser?.role === 'admin' && (
+                  <Link href="/admin" className="flex items-center gap-2.5 text-sm font-bold text-muted-foreground hover:text-primary transition-all group">
+                    <HugeiconsIcon icon={LockIcon} className="size-4 group-hover:scale-110 transition-transform" />
+                    Admin
+                  </Link>
+                )}
+              </>
+            )}
           </div>
         </Show>
       </div>
