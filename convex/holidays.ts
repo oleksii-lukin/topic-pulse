@@ -11,20 +11,9 @@ export const list = query({
   args: { 
     from: v.optional(v.string()), // YYYY-MM-DD format
     to: v.optional(v.string()), // YYYY-MM-DD format
-    type: v.optional(v.union(v.literal("holiday"), v.literal("weekend"))),
   },
   handler: async (ctx, args) => {
-    let holidays;
-
-    // Filter by type if specified
-    if (args.type) {
-      holidays = await ctx.db
-        .query("holidays")
-        .withIndex("by_type", (q) => q.eq("type", args.type!))
-        .collect();
-    } else {
-      holidays = await ctx.db.query("holidays").collect();
-    }
+    const holidays = await ctx.db.query("holidays").collect();
 
     const activeHolidays = holidays.filter(holiday => holiday.isActive);
 
@@ -85,7 +74,6 @@ export const create = mutation({
     icon: v.optional(v.string()),
     image: v.optional(v.string()),
     date: v.string(), // YYYY-MM-DD format
-    type: v.union(v.literal("holiday"), v.literal("weekend")),
     color: v.optional(v.string()),
     backgroundColor: v.optional(v.string()),
     backgroundImage: v.optional(v.string()),
@@ -114,7 +102,6 @@ export const update = mutation({
     icon: v.optional(v.string()),
     image: v.optional(v.string()),
     date: v.optional(v.string()),
-    type: v.optional(v.union(v.literal("holiday"), v.literal("weekend"))),
     color: v.optional(v.string()),
     backgroundColor: v.optional(v.string()),
     backgroundImage: v.optional(v.string()),
@@ -186,7 +173,6 @@ export const generateWeekends = mutation({
             description: args.description || `Weekend - ${dayName}`,
             icon: args.icon || (dayOfWeek === 0 ? "sun" : "home"),
             date: dateStr,
-            type: "weekend",
             color: args.color,
             backgroundColor: args.backgroundColor || "bg-blue-600/30",
             isActive: true,

@@ -15,10 +15,8 @@ export const migrate = mutation({
         name: "New Year's Day",
         description: "Celebration of the New Year",
         icon: "champagne",
-        type: "holiday" as const,
         color: "#FFD700",
         backgroundColor: "bg-yellow-500/20",
-        region: "international",
         rrule: "DTSTART:20240101T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -27,10 +25,8 @@ export const migrate = mutation({
         name: "Valentine's Day",
         description: "Day of love and affection",
         icon: "heart",
-        type: "holiday" as const,
         color: "#FF69B4",
         backgroundColor: "bg-pink-500/20",
-        region: "international",
         rrule: "DTSTART:20240214T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -39,10 +35,8 @@ export const migrate = mutation({
         name: "International Women's Day",
         description: "Celebrating women's achievements",
         icon: "star",
-        type: "holiday" as const,
         color: "#8B4789",
         backgroundColor: "bg-purple-500/20",
-        region: "international",
         rrule: "DTSTART:20240308T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -51,10 +45,8 @@ export const migrate = mutation({
         name: "Earth Day",
         description: "Environmental protection awareness",
         icon: "globe",
-        type: "holiday" as const,
         color: "#228B22",
         backgroundColor: "bg-green-500/20",
-        region: "international",
         rrule: "DTSTART:20240422T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -63,10 +55,8 @@ export const migrate = mutation({
         name: "International Workers' Day",
         description: "Celebration of labor rights",
         icon: "workers",
-        type: "holiday" as const,
         color: "#FF4500",
         backgroundColor: "bg-red-500/20",
-        region: "international",
         rrule: "DTSTART:20240501T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -75,10 +65,8 @@ export const migrate = mutation({
         name: "World Environment Day",
         description: "United Nations environmental awareness",
         icon: "leaf",
-        type: "holiday" as const,
         color: "#32CD32",
         backgroundColor: "bg-green-600/20",
-        region: "international",
         rrule: "DTSTART:20240605T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -87,10 +75,8 @@ export const migrate = mutation({
         name: "International Day of Friendship",
         description: "Celebrating friendship worldwide",
         icon: "friends",
-        type: "holiday" as const,
         color: "#4169E1",
         backgroundColor: "bg-blue-500/20",
-        region: "international",
         rrule: "DTSTART:20240730T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -99,10 +85,8 @@ export const migrate = mutation({
         name: "International Literacy Day",
         description: "UNESCO literacy awareness",
         icon: "book",
-        type: "holiday" as const,
         color: "#8B4513",
         backgroundColor: "bg-amber-500/20",
-        region: "international",
         rrule: "DTSTART:20240908T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -111,10 +95,8 @@ export const migrate = mutation({
         name: "Halloween",
         description: "Traditional celebration with costumes",
         icon: "pumpkin",
-        type: "holiday" as const,
         color: "#FF8C00",
         backgroundColor: "bg-orange-500/20",
-        region: "international",
         rrule: "DTSTART:20241031T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -123,10 +105,8 @@ export const migrate = mutation({
         name: "World AIDS Day",
         description: "AIDS awareness and remembrance",
         icon: "ribbon",
-        type: "holiday" as const,
         color: "#DC143C",
         backgroundColor: "bg-red-600/20",
-        region: "international",
         rrule: "DTSTART:20241201T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -135,10 +115,8 @@ export const migrate = mutation({
         name: "Human Rights Day",
         description: "UN Universal Declaration of Human Rights",
         icon: "shield",
-        type: "holiday" as const,
         color: "#191970",
         backgroundColor: "bg-indigo-500/20",
-        region: "international",
         rrule: "DTSTART:20241210T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -147,10 +125,8 @@ export const migrate = mutation({
         name: "Christmas Eve",
         description: "Evening before Christmas Day",
         icon: "tree",
-        type: "holiday" as const,
         color: "#0F7938",
         backgroundColor: "bg-green-700/20",
-        region: "international",
         rrule: "DTSTART:20241224T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -159,10 +135,8 @@ export const migrate = mutation({
         name: "Christmas Day",
         description: "Christian celebration of Jesus' birth",
         icon: "gift",
-        type: "holiday" as const,
         color: "#DC143C",
         backgroundColor: "bg-red-700/20",
-        region: "international",
         rrule: "DTSTART:20241225T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -171,10 +145,8 @@ export const migrate = mutation({
         name: "New Year's Eve",
         description: "Last day of the year celebration",
         icon: "fireworks",
-        type: "holiday" as const,
         color: "#FFD700",
         backgroundColor: "bg-yellow-600/20",
-        region: "international",
         rrule: "DTSTART:20241231T000000Z\nRRULE:FREQ=YEARLY;INTERVAL=1",
         isActive: true,
       },
@@ -186,12 +158,7 @@ export const migrate = mutation({
       // Check if rule already exists
       const existing = await ctx.db
         .query("holidayRules")
-        .filter((q) => 
-          q.and(
-            q.eq(q.field("region"), rule.region),
-            q.eq(q.field("name"), rule.name)
-          )
-        )
+        .filter((q) => q.eq(q.field("name"), rule.name))
         .first();
 
       if (!existing) {
@@ -223,7 +190,6 @@ export const clear = mutation({
   handler: async (ctx) => {
     const rules = await ctx.db
       .query("holidayRules")
-      .filter((q) => q.eq(q.field("region"), "international"))
       .collect();
     
     const deletedIds: string[] = [];

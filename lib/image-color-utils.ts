@@ -218,6 +218,157 @@ export const getOppositeColor = (color: string): string => {
 };
 
 /**
+ * Convert color value to CSS background style
+ * Handles both Tailwind classes and hex/rgb colors
+ */
+export const getBackgroundStyle = (color: string): string => {
+  if (!color) return 'bg-gray-100/30';
+  
+  // Handle Tailwind background classes
+  if (color.startsWith('bg-') && !color.includes('[')) {
+    return color;
+  }
+  
+  // Handle hex colors with text-[#hex] format
+  if (color.startsWith('text-[#') && color.endsWith(']')) {
+    const hex = color.slice(6, -1); // Extract hex from text-[#hex]
+    return `bg-[${hex}]/30`;
+  }
+  
+  // Handle direct hex colors
+  if (color.startsWith('#')) {
+    return `bg-[${color}]/30`;
+  }
+  
+  // Handle rgb colors
+  if (color.startsWith('rgb')) {
+    return `bg-[${color}]/30`;
+  }
+  
+  // Default fallback
+  return 'bg-gray-100/30';
+};
+
+/**
+ * Generate background color from text color for better contrast
+ * Similar to how Tailwind semantic colors work (text-red-600 -> bg-red-600/30)
+ */
+export const generateBackgroundFromText = (textColor: string): string => {
+  if (!textColor) return 'bg-gray-100/30';
+  
+  // Handle Tailwind text classes
+  if (textColor.startsWith('text-') && !textColor.includes('[')) {
+    const colorName = textColor.replace('text-', '');
+    return `bg-${colorName}/30`;
+  }
+  
+  // Handle hex colors with text-[#hex] format
+  if (textColor.startsWith('text-[#') && textColor.endsWith(']')) {
+    const hex = textColor.slice(6, -1);
+    return `bg-[${hex}]/30`;
+  }
+  
+  // Handle direct hex colors
+  if (textColor.startsWith('#')) {
+    return `bg-[${textColor}]/30`;
+  }
+  
+  // Handle rgb colors
+  if (textColor.startsWith('rgb')) {
+    return `bg-[${textColor}]/30`;
+  }
+  
+  // Default fallback
+  return 'bg-gray-100/30';
+};
+
+/**
+ * Get inline background style for arbitrary colors
+ * Use this when Tailwind classes don't work for custom colors
+ */
+export const getBackgroundInlineStyle = (color: string): React.CSSProperties => {
+  if (!color) return {};
+  
+  // Handle bg-[#hex]/opacity format
+  if (color.startsWith('bg-[#') && color.includes(']/')) {
+    const match = color.match(/bg-\[#([a-fA-F0-9]+)\]\/(\d+)/);
+    if (match) {
+      const [, hex, opacity] = match;
+      return {
+        backgroundColor: `#${hex}${Math.round((parseInt(opacity) / 100) * 255).toString(16).padStart(2, '0')}`,
+      };
+    }
+  }
+  
+  // Handle bg-[#hex] format
+  if (color.startsWith('bg-[#') && color.endsWith(']')) {
+    const hex = color.slice(5, -1);
+    return {
+      backgroundColor: `#${hex}30`, // Add 30 for ~30% opacity
+    };
+  }
+  
+  return {};
+};
+
+/**
+ * Convert color value to CSS text style
+ * Handles both Tailwind classes and hex/rgb colors
+ */
+export const getTextStyle = (color: string): string => {
+  if (!color) return '';
+  
+  // Handle Tailwind text classes
+  if (color.startsWith('text-') && !color.includes('[')) {
+    return color;
+  }
+  
+  // Handle hex colors with text-[#hex] format
+  if (color.startsWith('text-[#') && color.endsWith(']')) {
+    return color;
+  }
+  
+  // Handle direct hex colors
+  if (color.startsWith('#')) {
+    return `text-[${color}]`;
+  }
+  
+  // Handle rgb colors
+  if (color.startsWith('rgb')) {
+    return `text-[${color}]`;
+  }
+  
+  // Default fallback
+  return '';
+};
+
+/**
+ * Get inline text style for arbitrary colors
+ * Use this when Tailwind classes don't work for custom colors
+ */
+export const getTextInlineStyle = (color: string): React.CSSProperties => {
+  if (!color) return {};
+  
+  // Handle text-[#hex] format
+  if (color.startsWith('text-[#') && color.endsWith(']')) {
+    const hex = color.slice(6, -1); // This already includes the #
+    return { color: hex };
+  }
+  
+  // Handle direct hex colors
+  if (color.startsWith('#')) {
+    return { color: color };
+  }
+  
+  // Handle rgb colors
+  if (color.startsWith('rgb')) {
+    return { color: color };
+  }
+  
+  return {};
+};
+
+/**
  * Generate inline styles for text with border and shadows
  */
 export const getTextStyles = (textColor: string, shadowColor: string) => {

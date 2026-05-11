@@ -59,8 +59,27 @@ export default function HolidaysPage() {
     return dayParam || "";
   });
   
-  const [showEditor, setShowEditor] = useState(false);
+  const [showEditor, setShowEditor] = useState(() => !!dayParam);
   const [selectedHoliday, setSelectedHoliday] = useState<Doc<"holidays"> | null>(null);
+
+  // Get holidays for the selected date (when URL params are present)
+  const selectedDateHolidays = useQuery(api.holidays.list, {
+    from: selectedDate,
+    to: selectedDate
+  }, selectedDate ? "skip" : undefined);
+
+  // Derive the actual selected holiday - either from URL params or user selection
+  const actualSelectedHoliday = useMemo(() => {
+    // If user manually selected a holiday, use that
+    if (selectedHoliday) return selectedHoliday;
+    
+    // If URL params are present, check if there's a holiday for that date
+    if (dayParam && selectedDate && selectedDateHolidays && selectedDateHolidays.length > 0) {
+      return selectedDateHolidays[0];
+    }
+    
+    return null;
+  }, [selectedHoliday, dayParam, selectedDate, selectedDateHolidays]);
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
   const quickActionsRef = useRef<HTMLDivElement>(null);
   
@@ -99,8 +118,7 @@ export default function HolidaysPage() {
     
     // Clear selection if navigating away from current month
     if (selectedDate && !isDateInCurrentMonth(selectedDate)) {
-      setSelectedDate("");
-      setShowEditor(false);
+      deselectDate();
     }
   };
 
@@ -109,15 +127,7 @@ export default function HolidaysPage() {
     return date.getFullYear() === year && date.getMonth() + 1 === month;
   };
 
-  const handleDateSelect = (date: string, holidays?: Doc<"holidays">[]) => {
-    // If clicking the same date that's already selected, unselect it
-    if (selectedDate === date) {
-      setSelectedDate("");
-      setSelectedHoliday(null);
-      setShowEditor(false);
-      return;
-    }
-    
+  const selectDate = (date: string, holidays?: Doc<"holidays">[]) => {
     setSelectedDate(date);
     // If there are holidays, select the first one for editing
     if (holidays && holidays.length > 0) {
@@ -126,6 +136,24 @@ export default function HolidaysPage() {
       setSelectedHoliday(null);
     }
     setShowEditor(true);
+  };
+
+  
+  const deselectDate = () => {
+    setSelectedDate("");
+    setSelectedHoliday(null);
+    setShowEditor(false);
+  };
+
+  
+  const handleDateSelect = (date: string, holidays?: Doc<"holidays">[]) => {
+    // If clicking the same date that's already selected, unselect it
+    if (selectedDate === date) {
+      deselectDate();
+      return;
+    }
+    
+    selectDate(date, holidays);
   };
 
   const handleHolidaySelect = (holiday: Doc<"holidays">) => {
@@ -194,7 +222,7 @@ export default function HolidaysPage() {
     setShowEditor(false);
     if (!selectedHoliday) {
       // If we were creating a new holiday, clear the selection
-      setSelectedDate("");
+      deselectDate();
     }
   };
 
@@ -204,6 +232,13 @@ export default function HolidaysPage() {
     return `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}-${today.getDate().toString().padStart(2, '0')}`;
   }, []);
 
+  // Get holidays for today (used by Jump to Today button)
+  const todayHolidays = useQuery(api.holidays.list, {
+    from: todayStr,
+    to: todayStr
+  });
+
+  
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -308,8 +343,8 @@ export default function HolidaysPage() {
                   onClick={() => {
                     const today = new Date();
                     setCurrentDate(today);
-                    setSelectedDate(todayStr);
-                    setShowEditor(true);
+                    // Always select today (no toggle behavior)
+                    selectDate(todayStr, todayHolidays || []);
                     // Clear URL parameters and navigate to clean URL
                     router.push(window.location.pathname);
                   }}
@@ -442,7 +477,7 @@ export default function HolidaysPage() {
         <div className="mt-6">
           <HolidayEditor
             selectedDate={selectedDate}
-            holiday={selectedHoliday || null}
+            holiday={actualSelectedHoliday}
             onHolidayChange={handleHolidayChange}
             onCancel={handleEditorCancel}
           />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Doc } from "@/convex/_generated/dataModel";
@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { 
@@ -16,6 +15,21 @@ import {
   Delete02Icon, 
   PlusSignSquareIcon
 } from "@hugeicons/core-free-icons";
+import { 
+  ColorPicker,
+  ColorPickerSelection,
+  ColorPickerHue,
+  ColorPickerAlpha,
+  ColorPickerEyeDropper,
+  ColorPickerOutput,
+  ColorPickerFormat,
+} from "../ui/color-picker";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../ui/popover";
+import { getOppositeColor, getBackgroundStyle, getTextStyle, getBackgroundInlineStyle, getTextInlineStyle, generateBackgroundFromText } from "@/lib/image-color-utils";
 
 interface HolidayEditorProps {
   selectedDate: string;
@@ -61,14 +75,13 @@ export function HolidayEditor({
     to: selectedDate
   });
   
-  const holidaysForDate = allHolidaysForDate || [];
+  const holidaysForDate = useMemo(() => allHolidaysForDate || [], [allHolidaysForDate]);
 
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     icon: "",
     image: "",
-    type: "holiday" as "holiday" | "weekend",
     color: "",
     backgroundColor: "",
     backgroundImage: "",
@@ -76,18 +89,58 @@ export function HolidayEditor({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showIconPicker, setShowIconPicker] = useState(false);
+  const [selectedHolidayInForm, setSelectedHolidayInForm] = useState<Doc<"holidays"> | null>(holiday);
+
+  // Sync internal state with prop when prop changes
+  useEffect(() => {
+    setSelectedHolidayInForm(holiday);
+  }, [holiday]);
+  const [showCustomColorPicker, setShowCustomColorPicker] = useState(false);
+  const [customColor, setCustomColor] = useState("#6366f1");
+  const [tempCustomColor, setTempCustomColor] = useState("#6366f1");
+
+  // Memoize onChange callback to prevent recreation
+  const handleColorChange = useCallback((value: any) => {
+    // Handle both RGBA array and string formats
+    let hexColor = "#6366f1";
+    if (Array.isArray(value)) {
+      const [r, g, b] = value;
+      hexColor = `#${[r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0')).join('')}`;
+    } else if (typeof value === 'string') {
+      hexColor = value;
+    }
+    setTempCustomColor(hexColor);
+  }, []);
+
+  const handleConfirmCustomColor = useCallback(() => {
+    setCustomColor(tempCustomColor);
+    const textColor = `text-[${tempCustomColor}]`;
+    setFormData(prev => ({ 
+      ...prev, 
+      color: textColor,
+      backgroundColor: generateBackgroundFromText(textColor)
+    }));
+    setShowCustomColorPicker(false);
+  }, [tempCustomColor]);
+
+  const handleCancelCustomColor = useCallback(() => {
+    setTempCustomColor(customColor);
+    setShowCustomColorPicker(false);
+  }, [customColor]);
 
   useEffect(() => {
-    if (holiday) {
+    // If no holiday is provided but there are holidays for the date, select the first one
+    const holidayToUse = holiday || (holidaysForDate.length > 0 ? holidaysForDate[0] : null);
+    
+    if (holidayToUse) {
       setFormData({
-        name: holiday.name,
-        description: holiday.description || "",
-        icon: holiday.icon || "",
-        image: holiday.image || "",
-        type: holiday.type,
-        color: holiday.color || "",
-        backgroundColor: holiday.backgroundColor || "",
-        backgroundImage: holiday.backgroundImage || "",
+        name: holidayToUse.name,
+        description: holidayToUse.description || "",
+        icon: holidayToUse.icon || "",
+        image: holidayToUse.image || "",
+        color: holidayToUse.color || "",
+        backgroundColor: holidayToUse.backgroundColor || "",
+        backgroundImage: holidayToUse.backgroundImage || "",
       });
     } else {
       // Reset for new holiday
@@ -96,23 +149,22 @@ export function HolidayEditor({
         description: "",
         icon: "",
         image: "",
-        type: "holiday",
         color: "",
         backgroundColor: "",
         backgroundImage: "",
       });
     }
-  }, [holiday]);
+  }, [holiday, holidaysForDate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      if (holiday) {
+      if (selectedHolidayInForm) {
         // Update existing holiday
         await updateHoliday({
-          id: holiday._id,
+          id: selectedHolidayInForm._id,
           ...formData,
         });
         onHolidayChange(null); // Clear to trigger refetch
@@ -139,15 +191,15 @@ export function HolidayEditor({
   };
 
   const handleDelete = async () => {
-    if (!holiday) return;
+    if (!selectedHolidayInForm) return;
     
     setIsSubmitting(true);
     try {
-      await deleteHoliday({ id: holiday._id });
+      await deleteHoliday({ id: selectedHolidayInForm._id });
       
       // Notify parent of deletion
       if (onHolidayDeleted) {
-        onHolidayDeleted(holiday._id);
+        onHolidayDeleted(selectedHolidayInForm._id);
       } else {
         onHolidayChange(null);
       }
@@ -177,7 +229,7 @@ export function HolidayEditor({
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-lg font-black uppercase tracking-tight">
-            {holiday ? "Edit Holiday" : "Create Holiday"}
+            {selectedHolidayInForm ? "Edit Holiday" : "Create Holiday"}
           </h3>
           <p className="text-sm text-muted-foreground">
             {formatDate(selectedDate)}
@@ -185,7 +237,7 @@ export function HolidayEditor({
           </p>
         </div>
         
-        {holiday && (
+        {selectedHolidayInForm && (
           <Button
             variant="outline"
             size="sm"
@@ -221,10 +273,10 @@ export function HolidayEditor({
               <div>
                 <div className="font-bold text-sm">{holidaysForDate[0].name}</div>
                 <Badge 
-                  variant={holidaysForDate[0].type === "holiday" ? "default" : "secondary"}
+                  variant="default"
                   className="text-[10px] font-bold uppercase mt-1"
                 >
-                  {holidaysForDate[0].type}
+                  Holiday
                 </Badge>
               </div>
             </div>
@@ -239,11 +291,13 @@ export function HolidayEditor({
                   description: "",
                   icon: "",
                   image: "",
-                  type: "holiday",
                   color: "",
                   backgroundColor: "",
                   backgroundImage: "",
                 });
+                // Clear the selected holiday to switch to create mode
+                setSelectedHolidayInForm(null);
+                onHolidayChange(null);
               }}
               className="gap-2"
             >
@@ -267,14 +321,15 @@ export function HolidayEditor({
                     description: h.description || "",
                     icon: h.icon || "",
                     image: h.image || "",
-                    type: h.type,
                     color: h.color || "",
                     backgroundColor: h.backgroundColor || "",
                     backgroundImage: h.backgroundImage || "",
                   });
+                  // Update the internal selected holiday for highlighting
+                  setSelectedHolidayInForm(h);
                 }}
                 className={`p-3 border rounded-lg text-left transition-all ${
-                  holiday?._id === h._id
+                  selectedHolidayInForm?._id === h._id
                     ? "border-primary bg-primary/5"
                     : "border-border hover:border-primary/50"
                 }`}
@@ -284,10 +339,10 @@ export function HolidayEditor({
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-sm truncate">{h.name}</div>
                     <Badge 
-                      variant={h.type === "holiday" ? "default" : "secondary"}
+                      variant="default"
                       className="text-[10px] font-bold uppercase mt-1"
                     >
-                      {h.type}
+                      Holiday
                     </Badge>
                   </div>
                 </div>
@@ -302,14 +357,16 @@ export function HolidayEditor({
                   description: "",
                   icon: "",
                   image: "",
-                  type: "holiday",
                   color: "",
                   backgroundColor: "",
                   backgroundImage: "",
                 });
+                // Clear the selected holiday to switch to create mode
+                setSelectedHolidayInForm(null);
+                onHolidayChange(null);
               }}
               className={`p-3 border-2 border-dashed rounded-lg text-left transition-all flex items-center justify-center gap-2 ${
-                !holiday
+                !selectedHolidayInForm
                   ? "border-primary bg-primary/5"
                   : "border-border hover:border-primary/50"
               }`}
@@ -333,11 +390,13 @@ export function HolidayEditor({
                   description: "",
                   icon: "",
                   image: "",
-                  type: "holiday",
                   color: "",
                   backgroundColor: "",
                   backgroundImage: "",
                 });
+                // Clear the selected holiday to switch to create mode
+                setSelectedHolidayInForm(null);
+                onHolidayChange(null);
               }}
               className="gap-2"
             >
@@ -363,27 +422,6 @@ export function HolidayEditor({
               required
               className="font-bold"
             />
-          </div>
-
-          {/* Type */}
-          <div>
-            <Label className="text-xs font-black uppercase text-muted-foreground mb-1.5 block">
-              Type
-            </Label>
-            <Select
-              value={formData.type}
-              onValueChange={(value: "holiday" | "weekend") => 
-                setFormData(prev => ({ ...prev, type: value }))
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="holiday">Holiday</SelectItem>
-                <SelectItem value="weekend">Weekend</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           {/* Icon */}
@@ -434,33 +472,73 @@ export function HolidayEditor({
             <Label className="text-xs font-black uppercase text-muted-foreground mb-1.5 block">
               Color Theme
             </Label>
-            <Select
-              value={formData.color}
-              onValueChange={(value) => {
-                const color = colorOptions.find(c => c.value === value);
-                setFormData(prev => ({ 
-                  ...prev, 
-                  color: value,
-                  backgroundColor: color?.bg || ""
-                }));
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select color" />
-              </SelectTrigger>
-              <SelectContent>
-                {colorOptions.map((color) => (
-                  <SelectItem key={color.value} value={color.value}>
+            <div className="flex flex-wrap gap-2">
+              {colorOptions.map((color) => (
+                <button
+                  key={color.value}
+                  type="button"
+                  onClick={() => {
+                    setFormData(prev => ({ 
+                      ...prev, 
+                      color: color.value,
+                      backgroundColor: color.bg
+                    }));
+                  }}
+                  className={`w-8 h-8 rounded-md border-2 transition-colors ${color.bg} ${
+                    formData.color === color.value 
+                      ? 'border-primary' 
+                      : 'border-border hover:border-muted-foreground'
+                  }`}
+                />
+              ))}
+              <Popover open={showCustomColorPicker} onOpenChange={setShowCustomColorPicker}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="w-8 h-8 rounded-md border-2 border-border hover:border-muted-foreground transition-colors flex items-center justify-center text-xs font-medium"
+                    style={{
+                      backgroundColor: customColor,
+                      color: getOppositeColor(customColor)
+                    }}
+                  >
+                    +
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" side="bottom" className="w-80">
+                  <ColorPicker 
+                    value={tempCustomColor} 
+                    onChange={handleColorChange}
+                    className="w-full"
+                  >
+                    <ColorPickerSelection className="h-32 rounded-lg" />
+                    <ColorPickerHue />
+                    <ColorPickerAlpha />
                     <div className="flex items-center gap-2">
-                      <div 
-                        className={`w-4 h-4 rounded ${color.bg} border`}
-                      />
-                      {color.label}
+                      <ColorPickerEyeDropper />
+                      <ColorPickerOutput />
+                      <ColorPickerFormat />
                     </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  </ColorPicker>
+                  <div className="flex gap-2 mt-4">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={handleCancelCustomColor}
+                      className="flex-1"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      onClick={handleConfirmCustomColor}
+                      className="flex-1"
+                    >
+                      Confirm
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
 
           {/* Image URL */}
@@ -497,13 +575,12 @@ export function HolidayEditor({
               Preview
             </Label>
             <div 
-              className={`p-4 rounded-lg border-2 ${
-                selectedColor?.bg || "bg-gray-100/30"
-              }`}
+              className={`p-4 rounded-lg border-2 ${getBackgroundStyle(formData.backgroundColor)}`}
               style={{
                 backgroundImage: formData.image ? `url(${formData.image})` : undefined,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
+                ...getBackgroundInlineStyle(formData.backgroundColor),
               }}
             >
               <div className="flex items-center gap-3">
@@ -511,7 +588,10 @@ export function HolidayEditor({
                   <span className="text-2xl">{formData.icon}</span>
                 )}
                 <div>
-                  <h4 className={`font-bold ${selectedColor?.value || ""}`}>
+                  <h4 
+                    className={`font-bold ${getTextStyle(formData.color)}`}
+                    style={getTextInlineStyle(formData.color)}
+                  >
                     {formData.name || "Untitled Holiday"}
                   </h4>
                   <p className="text-sm text-muted-foreground">
@@ -549,7 +629,7 @@ export function HolidayEditor({
             ) : (
               <HugeiconsIcon icon={SaveIcon} className="size-4" />
             )}
-            {holiday ? "Update Holiday" : "Create Holiday"}
+            {selectedHolidayInForm ? "Update Holiday" : "Create Holiday"}
           </Button>
         </div>
       </form>

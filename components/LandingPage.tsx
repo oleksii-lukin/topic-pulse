@@ -17,6 +17,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
+import { IconSvgObject } from "@/lib/types";
 
 interface SessionCardProps {
   topic: string;
@@ -24,7 +25,7 @@ interface SessionCardProps {
   host: { name: string; avatar: string; isModerator: boolean };
   level: string;
   duration: string;
-  modifiers: { label: string; icon: any; color: string }[];
+  modifiers: { label: string; icon: IconSvgObject; color: string }[];
   image: string;
 }
 

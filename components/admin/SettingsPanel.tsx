@@ -19,6 +19,7 @@ import {
   RefreshIcon,
 } from '@hugeicons/core-free-icons';
 import { testLMStudioConnection, fetchLMStudioModels } from '@/lib/ai-utils';
+import { IconSvgObject } from '@/lib/types';
 
 interface Setting {
   id: string;
@@ -34,7 +35,7 @@ interface SettingCategory {
   id: string;
   name: string;
   description: string;
-  icon: any;
+  icon: IconSvgObject;
   settings: Setting[];
 }
 

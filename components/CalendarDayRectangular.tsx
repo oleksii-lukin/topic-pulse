@@ -34,7 +34,7 @@ export function CalendarDayRectangular({
         ? getOppositeColor(primaryHoliday.backgroundColor)
         : '#ffffff';
 
-  const showMask = dayHolidays.some(h => h.type === 'holiday' || h.image || h.backgroundImage);
+  const showMask = dayHolidays.some(h => h.image || h.backgroundImage);
   const hasImageBackground = !!imageUrl;
 
   // Use simple text contrast if no mask, or enhanced if showMask
@@ -124,13 +124,13 @@ export function CalendarDayRectangular({
 
             <div className="flex items-center gap-2 mt-3">
               <div className="flex gap-1">
-                {Array.from(new Set(dayHolidays.map(h => h.type))).map((type) => (
+                {dayHolidays.slice(0, 3).map((holiday) => (
                   <Badge
-                    key={type}
-                    variant={type === "holiday" ? "default" : "secondary"}
+                    key={holiday._id}
+                    variant="default"
                     className="text-[9px] font-black uppercase px-2 py-0 h-4 border-none shadow-sm"
                   >
-                    {type}
+                    Holiday
                   </Badge>
                 ))}
               </div>

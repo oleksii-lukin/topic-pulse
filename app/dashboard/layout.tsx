@@ -12,10 +12,11 @@ import {
   UserIcon,
   CrownIcon
 } from "@hugeicons/core-free-icons";
+import { IconSvgObject } from "@/lib/types";
 
 interface SidebarItemProps {
   href: string;
-  icon: any;
+  icon: IconSvgObject;
   label: string;
   active?: boolean;
 }
