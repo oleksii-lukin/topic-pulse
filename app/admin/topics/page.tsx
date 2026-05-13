@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { InterestCombobox } from '@/components/admin/InterestCombobox';
+import { InterestCombobox } from '@/components/planner/InterestCombobox';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Add01Icon,

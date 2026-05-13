@@ -76,7 +76,7 @@ export function TemporaryInterestSelection({
           &#x2717;
         </Button>
       </div>
-      <div className="relative pr-12">
+      <div className="relative hyphens-auto p-1">
         <div
           className="w-8 h-8 flex items-center justify-center rounded-xl bg-blue-50 text-blue-500 float-left mr-1"
           style={{ shapeOutside: "inset(0% round 0.75rem)" }}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useMemo } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Share01Icon,
@@ -9,9 +10,15 @@ import {
   Clock01Icon,
   ArrowDown01Icon
 } from "@hugeicons/core-free-icons";
-import { Id } from "@/convex/_generated/dataModel";
+import { Id, Doc } from "@/convex/_generated/dataModel";
 import { TemporaryInterestSelection } from "./TemporaryInterestSelection";
 import { Button } from "@/components/ui/button";
+
+export type PulseModifier = Pick<
+  Doc<"interests">,
+  "_id" | "name" | "description" | "icon"
+>;
+
 
 export interface SessionCardProps {
   topic: string;
@@ -20,12 +27,7 @@ export interface SessionCardProps {
   level: string;
   duration: string;
   time: string;
-  interests: Array<{
-    _id: Id<"interests">;
-    name: string;
-    description?: string;
-    icon?: string;
-  }>;
+  interests: PulseModifier[];
   userTemporaryInterests: Array<{
     interestId: Id<"interests">;
     enabled: boolean;
@@ -41,13 +43,7 @@ export interface SessionCardProps {
   };
   isLive?: boolean;
   provider?: string;
-  historicalModifiers?: Array<{
-    _id: Id<"interests">;
-    name: string;
-    description?: string;
-    icon?: string;
-    isActive: boolean;
-  }>;
+  historicalModifiers?: PulseModifier[];
 }
 
 export function SessionCard({
@@ -68,6 +64,18 @@ export function SessionCard({
   provider,
   historicalModifiers
 }: SessionCardProps) {
+
+  const uniqueInterests = useMemo(
+    () => interests.filter((i, idx, arr) => arr.findIndex((x) => x._id === i._id) === idx),
+    [interests]
+  );
+
+  const uniqueHistoricalModifiers = useMemo(() => {
+    const interestIds = new Set(uniqueInterests.map((i) => i._id));
+    return (historicalModifiers ?? []).filter(
+      (m, idx, arr) => arr.findIndex((x) => x._id === m._id) === idx && !interestIds.has(m._id)
+    );
+  }, [historicalModifiers, uniqueInterests]);
 
   return (
     <div className="group bg-card border border-border overflow-hidden shadow-sm hover:shadow-2xl hover:shadow-primary/10 hover:border-primary transition-all duration-500 cursor-pointer ring-1 ring-border/50 hover:ring-primary flex flex-col md:flex-row h-full">
@@ -156,7 +164,7 @@ export function SessionCard({
                 </div>
               </div>
               <div className="flex flex-col lg:flex-row gap-3 pb-2">
-                {interests.map((interest) => (
+                {uniqueInterests.map((interest) => (
                   <TemporaryInterestSelection
                     key={interest._id}
                     interest={interest}
@@ -169,17 +177,17 @@ export function SessionCard({
             </div>
 
             {/* Historical Modifiers */}
-            {historicalModifiers && historicalModifiers.length > 0 && (
-              <details className="group" open>
+            {uniqueHistoricalModifiers.length > 0 && (
+              <details className="group">
                 <summary className="flex items-center justify-between cursor-pointer list-none py-2 border-t border-slate-200/60 mt-2">
                   <div className="flex items-center gap-2">
                     <HugeiconsIcon icon={Clock01Icon} className="text-slate-400 text-lg size-5" />
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">History of Today&apos;s Pulses ({historicalModifiers.length})</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">History of Today&apos;s Pulses ({uniqueHistoricalModifiers.length})</span>
                   </div>
                   <HugeiconsIcon icon={ArrowDown01Icon} className="text-slate-400 group-open:rotate-180 transition-transform size-5" />
                 </summary>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 pb-2">
-                  {historicalModifiers.map((modifier) => (
+                  {uniqueHistoricalModifiers.map((modifier) => (
                     <TemporaryInterestSelection
                       key={modifier._id}
                       interest={modifier}

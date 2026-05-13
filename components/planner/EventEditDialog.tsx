@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { HierarchicalInterestSelector } from './HierarchicalInterestSelector';
 
 type Event = Doc<"events">;
@@ -24,8 +23,9 @@ type EventEditDialogProps = {
   mode: 'create' | 'edit';
   event?: Event;
   initialStart?: number;
-  fixedRole?: 'main' | 'modifier';
+  initialRole?: 'main' | 'modifier';
   dayEvents?: Event[];
+  readOnly?: boolean;
   onClose: () => void;
 };
 
@@ -33,8 +33,9 @@ export function EventEditDialog({
   mode,
   event,
   initialStart,
-  fixedRole,
+  initialRole,
   dayEvents = EMPTY_EVENTS,
+  readOnly = false,
   onClose,
 }: EventEditDialogProps) {
   const createEvent = useMutation(api.events.createEvent);
@@ -65,9 +66,9 @@ export function EventEditDialog({
     } else if (mode === 'create') {
       setSelectedInterestId('');
       setSelectedTopicIds([]);
-      setRole(fixedRole || 'main');
+      setRole(initialRole || 'main');
     }
-  }, [mode, event, fixedRole]);
+  }, [mode, event, initialRole]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -78,7 +79,7 @@ export function EventEditDialog({
   }, [onClose]);
 
   const handleSubmit = async () => {
-    if (!selectedInterestId) return;
+    if (!selectedInterestId || readOnly) return;
 
     setIsSubmitting(true);
     try {
@@ -112,6 +113,7 @@ export function EventEditDialog({
   };
 
   const toggleTopic = (topicId: Id<'topics'>) => {
+    if (readOnly) return;
     setSelectedTopicIds(prev =>
       prev.includes(topicId)
         ? prev.filter(id => id !== topicId)
@@ -124,33 +126,17 @@ export function EventEditDialog({
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {mode === 'create' ? 'Schedule New Pulse Slot' : 'Edit Pulse Slot'}
+            {mode === 'create' ? 'Schedule New Pulse Slot' : (readOnly ? 'View Pulse Slot' : 'Edit Pulse Slot')}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 pt-4">
-          {/* Time & Role */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <Label className="text-xs font-black uppercase text-muted-foreground">Start Time</Label>
-              <p className="text-sm font-bold">
-                {new Date(mode === 'create' ? (initialStart || Date.now()) : event?.start || Date.now()).toLocaleString()}
-              </p>
-            </div>
-            {!fixedRole && (
-              <div className="space-y-1">
-                <Label className="text-xs font-black uppercase text-muted-foreground">Pulse Role</Label>
-                <Select value={role} onValueChange={(val) => setRole(val as "main" | "modifier")}>
-                  <SelectTrigger className="h-8 font-bold">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="main">Main (6h)</SelectItem>
-                    <SelectItem value="modifier">Modifier (2h)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+          {/* Time */}
+          <div className="space-y-1">
+            <Label className="text-xs font-black uppercase text-muted-foreground">Start Time</Label>
+            <p className="text-sm font-bold">
+              {new Date(mode === 'create' ? (initialStart || Date.now()) : event?.start || Date.now()).toLocaleString('en-US', { timeZone: 'UTC' })}
+            </p>
           </div>
 
           {/* Interest Selection */}
@@ -162,7 +148,7 @@ export function EventEditDialog({
             }}
             role={role}
             dayEvents={dayEvents}
-            disabled={isSubmitting || isDeleting}
+            disabled={isSubmitting || isDeleting || readOnly}
           />
 
           {/* Topic Planning */}
@@ -177,7 +163,7 @@ export function EventEditDialog({
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${selectedTopicIds.includes(topic._id)
                     ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                     : 'bg-background text-muted-foreground border-border hover:border-primary/50'
-                    }`}
+                    } ${readOnly ? 'cursor-default' : ''}`}
                 >
                   {topic.icon} {topic.name}
                 </button>
@@ -192,7 +178,7 @@ export function EventEditDialog({
         </div>
 
         <DialogFooter className="flex gap-2 pt-6">
-          {mode === 'edit' && (
+          {mode === 'edit' && !readOnly && (
             <Button
               variant="destructive"
               onClick={async () => {
@@ -209,15 +195,17 @@ export function EventEditDialog({
             </Button>
           )}
 
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose}>{readOnly ? 'Close' : 'Cancel'}</Button>
 
-          <Button
-            onClick={handleSubmit}
-            disabled={!selectedInterestId || isSubmitting}
-            className="font-black"
-          >
-            {isSubmitting ? 'Saving...' : mode === 'create' ? 'Create Slot' : 'Update Slot'}
-          </Button>
+          {!readOnly && (
+            <Button
+              onClick={handleSubmit}
+              disabled={!selectedInterestId || isSubmitting}
+              className="font-black"
+            >
+              {isSubmitting ? 'Saving...' : mode === 'create' ? 'Create Slot' : 'Update Slot'}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

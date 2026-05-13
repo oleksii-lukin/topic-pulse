@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { redirect } from 'next/navigation';
 
 import { api } from '@/convex/_generated/api';
-import { DaySchedulePanel } from '@/components/moderator/CalendarDayPanel';
+import { DaySchedulePanel } from '@/components/planner/DaySchedulePanel';
 
 export default function ModeratorCalendarPage() {
   const user = useQuery(api.users.currentUser);
@@ -27,5 +27,5 @@ export default function ModeratorCalendarPage() {
     redirect('/dashboard');
   }
 
-  return <DaySchedulePanel today={today} />;
+  return <DaySchedulePanel today={today} mode="moderator" />;
 }

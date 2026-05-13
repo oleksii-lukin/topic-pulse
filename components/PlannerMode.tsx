@@ -143,38 +143,28 @@ export function PlannerMode({
         location: 'San Francisco, CA'
       };
 
-      // Get active modifiers for this event (max 3)
-      const activeModifiers = modifierEvents
+      // Shared mapping: modifier event → standard interest entry
+      const toInterestEntry = (modEvent: (typeof modifierEvents)[number]) => {
+        const modInterest = modEvent.resolvedInterest;
+        return {
+          _id: modEvent.interestId,
+          name: modInterest?.name || 'Modifier',
+          description: modInterest?.description || `${modInterest?.name || 'Modifier'} topic.`,
+          icon: modInterest?.icon || '',
+        };
+      };
+
+      // Active modifiers overlap with the current event's time slot (max 3)
+      const activeModifierEntries = modifierEvents
         .filter(modEvent => modEvent.start >= event.start && modEvent.start < event.end)
         .slice(0, 3)
-        .map((modEvent, index) => {
-          const modInterest = modEvent.resolvedInterest;
-          return {
-            id: modEvent._id,
-            label: modInterest?.name || 'Modifier',
-            icon: modInterest?.icon || '',
-            color: "text-primary",
-            description: `${modInterest?.name || 'Modifier'} discussion for enhanced learning experience.`,
-            isActive: index % 2 === 0 // Alternate active/inactive for demo
-          };
-        });
+        .map(toInterestEntry);
 
-      // Get all other modifiers for the day (excluding those in active)
-      const activeModifierIds = new Set(activeModifiers.map(m => m.id));
-      const historicalModifiers = modifierEvents
-        .filter(modEvent => !activeModifierIds.has(modEvent._id)) // Exclude active modifiers
-        .map((modEvent, index) => {
-          const modInterest = modEvent.resolvedInterest;
-          return {
-            _id: modEvent._id,
-            name: modInterest?.name || 'Modifier',
-            description: `${modInterest?.name || 'Modifier'} discussion from earlier today.`,
-            icon: modInterest?.icon || '',
-            isActive: index % 3 !== 2 // Make every third one inactive for demo
-          };
-        });
+      // Historical modifiers are outside the current event's time slot
+      const historicalModifierEntries = modifierEvents
+        .filter(modEvent => !(modEvent.start >= event.start && modEvent.start < event.end))
+        .map(toInterestEntry);
 
-      // Mock participants
       const participants = {
         avatars: ['https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face', 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face', 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face'],
         currentCount: 23,
@@ -185,18 +175,10 @@ export function PlannerMode({
         topic: interest?.name || 'Session',
         description: interest?.description || `Discussion about ${interest?.name}`,
         host,
-        level: 'B2-C1', // Main events don't have difficulty, use default
+        level: 'B2-C1',
         duration: `${Math.round((event.end - event.start) / (1000 * 60))} MINS`,
         time: eventTime,
-        interests: activeModifiers.map(mod => {
-          const modEvent = modifierEvents.find(m => m._id === mod.id);
-          return {
-            _id: modEvent?.interestId || event.interestId,
-            name: mod.label,
-            description: mod.description,
-            icon: mod.icon,
-          };
-        }),
+        interests: activeModifierEntries,
         userTemporaryInterests: currentUser?.temporaryInterests || [],
         userPermanentInterests: currentUser?.interests || [],
         onToggleInterest: (interestId: Id<"interests">, enabled: boolean) => {
@@ -205,9 +187,9 @@ export function PlannerMode({
         image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=600&fit=crop',
         eventId: event._id,
         participants,
-        isLive: (event._id.charCodeAt(0) % 10) > 7, // Deterministic live status for demo
+        isLive: (event._id.charCodeAt(0) % 10) > 7,
         provider: 'Zoom',
-        historicalModifiers
+        historicalModifiers: historicalModifierEntries,
       };
     });
   }, [mainEvents, modifierEvents, currentUser, updateTemporaryInterest]);
@@ -227,7 +209,24 @@ export function PlannerMode({
       <div className="grid grid-cols-1 gap-8">
         {sessions.map((session) => (
           <div key={session.eventId} className="h-full">
-            <SessionCard {...session} />
+            <SessionCard 
+              topic={session.topic} 
+              description={session.description}
+              host={session.host}
+              level={session.level}
+              duration={session.duration}
+              time={session.time}
+              interests={session.interests}
+              userTemporaryInterests={session.userTemporaryInterests}
+              userPermanentInterests={session.userPermanentInterests}
+              onToggleInterest={session.onToggleInterest}
+              image={session.image}
+              eventId={session.eventId}
+              participants={session.participants}
+              isLive={session.isLive}
+              provider={session.provider}
+              historicalModifiers={session.historicalModifiers}
+            />
           </div>
         ))}
       </div>
