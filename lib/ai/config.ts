@@ -1,6 +1,5 @@
 import { createOpenAI } from '@ai-sdk/openai'
 import { createAnthropic } from '@ai-sdk/anthropic'
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { getSettings } from '@/lib/settings'
 
 export interface AIProvider {

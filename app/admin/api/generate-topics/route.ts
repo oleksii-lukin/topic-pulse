@@ -197,12 +197,12 @@ export async function POST(req: Request) {
             }, authOptions);
             savedIds.push(id);
           }
-          relevantModTopics = savedIds as any;
+          relevantModTopics = savedIds;
         }
 
         const modEnd = start.getTime() + (2 * 60 * 60 * 1000);
 
-        const getIds = (items: any[]) => items.map(item => typeof item === 'object' ? item._id : item);
+        const getIds = (items: Id<"topics">[]) => items;
 
         await fetchMutation(
           api.events.createEvent,
@@ -210,7 +210,7 @@ export async function POST(req: Request) {
             start: start.getTime(),
             end: modEnd,
             interestId: modifierInterest._id,
-            topicIds: getIds(relevantModTopics).slice(0, 3) as Id<"topics">[],
+            topicIds: getIds(relevantModTopics).slice(0, 3),
             role: "modifier",
           },
           authOptions
@@ -234,7 +234,7 @@ export async function POST(req: Request) {
               }, authOptions);
               savedIds.push(id);
             }
-            relevantMainTopics = savedIds as any;
+            relevantMainTopics = savedIds;
           }
 
           const mainEnd = start.getTime() + (6 * 60 * 60 * 1000);
@@ -244,7 +244,7 @@ export async function POST(req: Request) {
               start: start.getTime(),
               end: mainEnd,
               interestId: mainInterest._id,
-              topicIds: getIds(relevantMainTopics).slice(0, 6) as Id<"topics">[],
+              topicIds: getIds(relevantMainTopics).slice(0, 6),
               role: "main",
             },
             authOptions
