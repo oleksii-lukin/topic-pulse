@@ -123,7 +123,7 @@ export function EventEditDialog({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {mode === 'create' ? 'Schedule New Pulse Slot' : (readOnly ? 'View Pulse Slot' : 'Edit Pulse Slot')}
