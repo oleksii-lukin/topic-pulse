@@ -220,7 +220,7 @@ function DaySchedulePanelComponent({
     setGenerating(true);
     setGenResult(null);
     try {
-      const res = await fetch('/api/generate-topics', {
+      const res = await fetch('/admin/api/generate-topics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'seed-day', date: currentDate.toISOString() }),

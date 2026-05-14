@@ -31,15 +31,11 @@ export function HierarchicalInterestSelector({
 }: HierarchicalInterestSelectorProps) {
   const allInterests = useQuery(api.interests.list) || [];
   const [searchQuery, setSearchQuery] = useState('');
-  const [showCreateNew, setShowCreateNew] = useState(false);
 
   // Build hierarchical tiers based on role and day events
   const tiers = useMemo(() => {
     const mainEvents = dayEvents.filter(e => e.role === 'main').sort((a, b) => a.start - b.start);
     const modEvents = dayEvents.filter(e => e.role === 'modifier').sort((a, b) => a.start - b.start);
-
-    const level1Ids = new Set(mainEvents.map(e => e.interestId));
-    const level2Ids = new Set(modEvents.map(e => e.interestId));
 
     // Role-based tier prioritization
     let prioritizedInterests: Interest[] = [];
@@ -130,7 +126,6 @@ export function HierarchicalInterestSelector({
   const handleCreateNew = () => {
     // This would typically open a dialog or call a mutation to create a new interest
     // For now, we'll just clear the selection and let the user know
-    setShowCreateNew(true);
     onInterestChange('' as Id<'interests'>);
   };
 

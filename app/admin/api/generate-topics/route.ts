@@ -36,11 +36,15 @@ export async function POST(req: Request) {
   const token = await getToken();
   const authOptions = token ? { token } : undefined;
 
+  const user = await fetchQuery(api.users.currentUser, {}, authOptions);
+  if (!user || user.role !== 'admin') {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
     const { action, topic, modifier, level, key } = body;
 
-    // Fetch AI settings from Convex
     const adminSettings = await fetchQuery(
       api.admin.getAdminSettings,
       {},
@@ -48,7 +52,6 @@ export async function POST(req: Request) {
     );
     const settings = Object.fromEntries(adminSettings.map(s => [s.key, s.value]));
 
-    // ── Generate mission card (with cache) ──────────────────────────────────
     if (action === "generate-missions") {
       const cached = await fetchQuery(
         api.generationCache.getByKey,
@@ -69,7 +72,6 @@ export async function POST(req: Request) {
       return NextResponse.json(card);
     }
 
-    // ── Seed main topics ────────────────────────────────────────────────────
     if (action === "seed-topics") {
       const countPerInterest = 2;
       const recent = await fetchQuery(
@@ -109,7 +111,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, count: totalCreated });
     }
 
-    // ── Seed modifier topics ────────────────────────────────────────────────
     if (action === "seed-modifiers") {
       const countPerInterest = 2;
       const recent = await fetchQuery(
@@ -148,9 +149,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, count: totalCreated });
     }
 
-    // ── Auto-create Pulse events for a specific day ─────────────────────────
     if (action === "seed-day") {
-      const dateStr = body.date; // ISO date string
+      const dateStr = body.date;
       const date = new Date(dateStr);
       date.setUTCHours(0, 0, 0, 0);
 
@@ -169,12 +169,9 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Insufficient interests. Please seed interests first." }, { status: 400 });
       }
 
-      // 4 Main Pulses (0, 6, 12, 18)
-      // 12 Modifiers (0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22)
       const hours = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
       let created = 0;
 
-      // Shuffle interests for variety
       const shuffledInterests = [...interests].sort(() => 0.5 - Math.random());
       let interestIdx = 0;
 
@@ -184,13 +181,11 @@ export async function POST(req: Request) {
 
         const isMainTime = h % 6 === 0;
 
-        // --- Create Modifier Pulse (Every 2h) ---
         const modifierInterest = shuffledInterests[interestIdx % shuffledInterests.length];
         interestIdx++;
 
         let relevantModTopics = allTopics.filter(t => t.interestIds.includes(modifierInterest._id));
 
-        // If no topics exist, generate them on the fly
         if (relevantModTopics.length === 0) {
           const generated = await generateModifiers(2, [], settings, modifierInterest.name);
           const savedIds: Id<"topics">[] = [];
@@ -202,14 +197,11 @@ export async function POST(req: Request) {
             }, authOptions);
             savedIds.push(id);
           }
-          // Update local allTopics for next iterations
-          // Note: simplified here, we just use savedIds directly
-          relevantModTopics = savedIds as any; // Hack for mapping below
+          relevantModTopics = savedIds as any;
         }
 
         const modEnd = start.getTime() + (2 * 60 * 60 * 1000);
 
-        // Helper to get IDs from either full docs or just IDs
         const getIds = (items: any[]) => items.map(item => typeof item === 'object' ? item._id : item);
 
         await fetchMutation(
@@ -225,7 +217,6 @@ export async function POST(req: Request) {
         );
         created++;
 
-        // --- Create Main Pulse (Every 6h) ---
         if (isMainTime) {
           const mainInterest = shuffledInterests[interestIdx % shuffledInterests.length];
           interestIdx++;
