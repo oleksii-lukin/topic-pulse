@@ -46,9 +46,6 @@ export function EventHeroSection({ event, interest }: EventHeroSectionProps) {
 
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
               {interest.name} Pulse <br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-primary/40">
-                Live Conversation Event
-              </span>
             </h1>
 
             <p className="text-slate-400 text-lg md:text-xl font-medium max-w-xl leading-relaxed">
