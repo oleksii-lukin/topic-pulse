@@ -42,7 +42,7 @@ export function HierarchicalInterestSelector({
     let otherInterests: Interest[] = [];
 
     if (role === 'main') {
-      // For main role: prioritize top-level interests and recent main pulses
+      const seen = new Set<Id<'interests'>>();
       prioritizedInterests = [
         ...mainEvents.map(e => {
           const interest = allInterests.find(i => i._id === e.interestId);
@@ -52,13 +52,17 @@ export function HierarchicalInterestSelector({
           .sort((a, b) => (b.lastActivatedAsMainAt || 0) - (a.lastActivatedAsMainAt || 0))
           .slice(0, 10)
           .map(i => ({ ...i, _priority: 'top-level' as const }))
-      ];
+      ].filter(i => {
+        if (seen.has(i._id)) return false;
+        seen.add(i._id);
+        return true;
+      });
       otherInterests = allInterests.filter(i => 
         i.parentInterestIds && i.parentInterestIds.length > 0 &&
         !prioritizedInterests.some(p => p._id === i._id)
       );
     } else {
-      // For modifier role: prioritize lower-tier interests and recent modifiers
+      const seen = new Set<Id<'interests'>>();
       prioritizedInterests = [
         ...modEvents.map(e => {
           const interest = allInterests.find(i => i._id === e.interestId);
@@ -68,7 +72,11 @@ export function HierarchicalInterestSelector({
           .sort((a, b) => (b.lastActivatedAsModifierAt || 0) - (a.lastActivatedAsModifierAt || 0))
           .slice(0, 10)
           .map(i => ({ ...i, _priority: 'lower-tier' as const }))
-      ];
+      ].filter(i => {
+        if (seen.has(i._id)) return false;
+        seen.add(i._id);
+        return true;
+      });
       otherInterests = allInterests.filter(i => 
         (!i.parentInterestIds || i.parentInterestIds.length === 0) &&
         !prioritizedInterests.some(p => p._id === i._id)
