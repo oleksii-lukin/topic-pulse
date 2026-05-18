@@ -142,6 +142,7 @@ export default defineSchema({
     joinTime: v.number(),
     eventId: v.id("events"),
     status: v.string(), // "waiting", "matched", "expired"
+    matchedSessionId: v.optional(v.id("sessions")),
   })
     .index("by_status", ["status"])
     .index("by_event", ["eventId"]),

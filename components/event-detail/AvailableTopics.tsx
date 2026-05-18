@@ -6,10 +6,12 @@ import {
   Book02Icon,
   UserGroupIcon,
   Clock01Icon,
-  ArrowRightIcon
+  ArrowRightIcon,
+  Loading03Icon,
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useQueue } from "@/hooks/useQueue";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 
 interface AvailableTopicsProps {
@@ -19,6 +21,8 @@ interface AvailableTopicsProps {
 }
 
 export function AvailableTopics({ topics, eventId, preferredLanguages = [] }: AvailableTopicsProps) {
+  const { inQueue, joining, handleJoin: handleJoinQueue, handleLeave: handleLeaveQueue } = useQueue(eventId);
+
   if (!topics || topics.length === 0) {
     return (
       <div className="space-y-6">
@@ -29,8 +33,15 @@ export function AvailableTopics({ topics, eventId, preferredLanguages = [] }: Av
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Topics for this event are being prepared. Check back soon or join the waiting list to be notified when topics are available.
           </p>
-          <Button className="mt-4" size="lg">
-            Join Waiting List
+          <Button className="mt-4" size="lg" onClick={inQueue ? handleLeaveQueue : handleJoinQueue} disabled={joining}>
+            {inQueue ? (
+              <span className="flex items-center gap-2">
+                <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                In Queue...
+              </span>
+            ) : (
+              "Join Waiting List"
+            )}
           </Button>
         </div>
       </div>
@@ -78,7 +89,6 @@ export function AvailableTopics({ topics, eventId, preferredLanguages = [] }: Av
                   {topic.description || "Explore this engaging topic in a live conversation session with peers."}
                 </p>
 
-                {/* Topic preview info */}
                 <div className="flex items-center gap-6 text-xs text-muted-foreground mb-4">
                   <div className="flex items-center gap-1">
                     <HugeiconsIcon icon={Book02Icon} className="size-3" />
@@ -94,7 +104,6 @@ export function AvailableTopics({ topics, eventId, preferredLanguages = [] }: Av
                   </div>
                 </div>
 
-                {/* Quick vocabulary preview */}
                 {topic.vocabulary && topic.vocabulary.length > 0 && (
                   <div className="flex flex-wrap gap-1 mb-4">
                     {topic.vocabulary.slice(0, 3).map((v: any, i: number) => (
@@ -121,8 +130,20 @@ export function AvailableTopics({ topics, eventId, preferredLanguages = [] }: Av
                     <HugeiconsIcon icon={ArrowRightIcon} className="size-3 ml-1 group-hover/btn:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
-                <Button size="sm" className="w-full">
-                  Join Session
+                <Button
+                  size="sm"
+                  className="w-full"
+                  onClick={inQueue ? handleLeaveQueue : handleJoinQueue}
+                  disabled={joining}
+                >
+                  {inQueue ? (
+                    <span className="flex items-center gap-2">
+                      <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                      In Queue
+                    </span>
+                  ) : (
+                    "Join Session"
+                  )}
                 </Button>
               </div>
             </div>

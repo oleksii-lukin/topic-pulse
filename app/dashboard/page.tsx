@@ -1,8 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useMemo } from "react";
 import { useQuery } from "convex/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -15,9 +15,11 @@ import {
   ViewIcon,
   CircleArrowRight01Icon,
   Clock01Icon,
-  Audit01Icon
+  Audit01Icon,
+  Loading03Icon,
 } from "@hugeicons/core-free-icons";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
+import { useQueue } from "@/hooks/useQueue";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 
@@ -122,6 +124,11 @@ export default function DashboardPage() {
     });
   }, [memoizedTodayEvents, memoizedInterests, memoizedTopics, memoizedSessions]);
 
+  // Queue logic for Join Pulse button
+  const firstPulseId = todayPulses[0]?.id;
+  const { inQueue, joining, handleJoin: handleJoinPulse, handleLeave: handleLeavePulse } = useQueue(
+    firstPulseId as Id<"events"> | undefined
+  );
 
   return (
     <div className="space-y-12">
@@ -151,10 +158,33 @@ export default function DashboardPage() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-4 pt-3">
-              <Link href="/session/demo-session" className="w-full sm:w-auto bg-white text-slate-900 px-6 py-2 font-black shadow-lg shadow-white/5 hover:scale-[1.03] active:scale-95 transition-all flex items-center justify-center gap-2 rounded-lg">
-                Join Pulse
-                <HugeiconsIcon icon={FlashIcon} className="size-4 text-primary" />
-              </Link>
+              {inQueue ? (
+                <button
+                  onClick={handleLeavePulse}
+                  className="w-full sm:w-auto bg-red-500/20 text-red-400 px-6 py-2 font-black shadow-lg hover:bg-red-500/30 transition-all flex items-center justify-center gap-2 rounded-lg"
+                >
+                  <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                  In Queue...
+                </button>
+              ) : (
+                <button
+                  onClick={handleJoinPulse}
+                  disabled={joining || !firstPulseId}
+                  className="w-full sm:w-auto bg-white text-slate-900 px-6 py-2 font-black shadow-lg shadow-white/5 hover:scale-[1.03] active:scale-95 transition-all flex items-center justify-center gap-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {joining ? (
+                    <>
+                      <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                      Joining...
+                    </>
+                  ) : (
+                    <>
+                      Join Pulse
+                      <HugeiconsIcon icon={FlashIcon} className="size-4 text-primary" />
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </div>
 

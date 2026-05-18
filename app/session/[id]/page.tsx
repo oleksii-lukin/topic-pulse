@@ -23,79 +23,62 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { MOCK_AVATAR_URL, MOCK_PARTICIPANTS } from "@/lib/constants";
-import { useSessionPersistence } from "@/hooks/useSessionPersistence";
+import { MOCK_AVATAR_URL } from "@/lib/constants";
 import { useWebRTC } from "@/hooks/useWebRTC";
 import { VideoGrid } from "@/components/VideoGrid";
-import { useMutation, useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { TopicIntelligenceSidebar } from "@/components/session/TopicIntelligenceSidebar";
 
-const PARTICIPANTS = MOCK_PARTICIPANTS;
-
-const TRANSCRIPTION = [
-  { name: "Elena", time: "14:41:02", text: "I think the issue is not about the technology itself, but the emotion. Can AI truly feel the sadness of a scene?", color: "text-primary" },
-  { name: "Yuki", time: "14:41:28", text: "Exactly. Voice actors in Japan are like idols. Their fans care deeply about the human behind the voice, it's personal.", color: "text-emerald-400" },
-];
-
 export default function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const { id } = use(params);
-  const { completeSession, isLoading } = useSessionPersistence();
   const [showMissionCard, setShowMissionCard] = useState(true);
   const [deviceId, setDeviceId] = useState('');
-  
-  // Session creation
-  const createSession = useMutation(api.sessions.createSession);
-  const event = useQuery(api.events.getById, { id: id as Id<"events"> });
-  
+  const [ending, setEnding] = useState(false);
+
+  const leaveSession = useMutation(api.sessions.leaveSession);
+
+  const session = useQuery(api.sessions.getById, { id: id as Id<"sessions"> });
+  const event = useQuery(
+    api.events.getById,
+    session ? { id: session.eventId as Id<"events"> } : "skip"
+  );
+
+  const participants = session?.participants ?? [];
+  const currentUserId = session?._id ?? '';
+
   // WebRTC setup
-  const { 
-    localStream, 
-    peers, 
-    isConnected, 
-    micOn, 
-    videoOn, 
-    toggleMicrophone, 
-    toggleCamera 
-  } = useWebRTC({ 
-    sessionId: id, 
-    userId: 'current-user', // Fallback - WebRTC hook will use real user ID from currentUser query
-    deviceId 
+  const {
+    localStream,
+    peers,
+    isConnected,
+    micOn,
+    videoOn,
+    toggleMicrophone,
+    toggleCamera
+  } = useWebRTC({
+    sessionId: id,
+    userId: 'current-user',
+    deviceId
   });
 
-  // Generate device ID and create session on mount
   useEffect(() => {
-    const init = async () => {
-      const deviceId = `device_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      setDeviceId(deviceId);
+    const deviceId = `device_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    setDeviceId(deviceId);
+  }, []);
 
-      // Wait for event data to load before creating session
-      if (!event) return;
-
-      // Create session if it doesn't exist
-      try {
-        if (event?.topicIds && event.topicIds.length > 0) {
-          const mainTopicId = event.topicIds[0]; // First topic as main
-          const modifierId = event.topicIds.length > 1 ? event.topicIds[1] : undefined; // Second topic as modifier if available
-          
-          const result = await createSession({
-            eventId: id as Id<"events">,
-            mainTopicId,
-            modifierId,
-            duration: 30, // 30 minutes default
-          });
-          console.log('Session created:', result);
-        } else {
-          console.error('Event has no topicIds:', event);
-        }
-      } catch (error) {
-        console.log('Session may already exist:', error);
-      }
-    };
-    init();
-  }, [id, createSession, event]);
+  if (!session) {
+    return (
+      <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950 text-slate-50">
+        <div className="flex items-center gap-3">
+          <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <span className="text-lg font-bold">Loading session...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-60 flex flex-col bg-slate-950 text-slate-50 font-sans overflow-hidden">
@@ -114,7 +97,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
           <div className="h-8 w-px bg-white/10" />
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">ROOM ID</span>
-            <span className="text-sm font-mono text-slate-200">#{id}</span>
+            <span className="text-sm font-mono text-slate-200">#{session._id.slice(0, 8)}</span>
           </div>
         </div>
 
@@ -124,7 +107,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
               <HugeiconsIcon icon={Timer01Icon} className="size-3 text-amber-500 animate-pulse" />
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Session Mission Progress</span>
             </div>
-            <span className="text-xs font-bold text-amber-500">12:45 / 30:00</span>
+            <span className="text-xs font-bold text-amber-500">12:45 / {session.duration}:00</span>
           </div>
           <div className="w-full h-1.5 bg-slate-800 overflow-hidden">
             <div
@@ -136,23 +119,28 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
 
         <div className="flex items-center gap-6">
           <div className="flex -space-x-2">
-            {PARTICIPANTS.map((p, i) => (
-              <div key={i} className="relative w-9 h-9 rounded-none border-2 border-slate-900 overflow-hidden ring-1 ring-white/10 hover:translate-y-[-2px] transition-transform cursor-pointer">
-                <Image src={p.avatar} alt={p.name} fill className="object-cover" />
+            {participants.map((p, i) => (
+              <div key={p.userId} className="relative w-9 h-9 rounded-none border-2 border-slate-900 overflow-hidden ring-1 ring-white/10 hover:translate-y-[-2px] transition-transform cursor-pointer">
+                <Image src={MOCK_AVATAR_URL} alt={`Participant ${i + 1}`} fill className="object-cover" />
               </div>
             ))}
           </div>
           <Button
             variant="ghost"
             onClick={async () => {
-              await completeSession();
+              setEnding(true);
+              try {
+                await leaveSession({ sessionId: id as Id<"sessions"> });
+              } catch (err) {
+                console.error("Failed to leave session:", err);
+              }
               router.push(`/session/${id}/feedback`);
             }}
-            disabled={isLoading}
+            disabled={ending}
             className="hidden sm:flex flex-row gap-2 px-4 py-2 bg-red-500/10 text-red-400 text-sm font-semibold hover:bg-red-500/20 transition-all border border-red-500/20"
           >
             <HugeiconsIcon icon={Logout01Icon} className="size-4" />
-            {isLoading ? 'Ending...' : 'End'}
+            {ending ? 'Leaving...' : 'Leave'}
           </Button>
         </div>
       </header>
@@ -174,13 +162,13 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
                 micOn,
                 videoOn,
               },
-              ...PARTICIPANTS.map((p, index) => ({
-                userId: p.id || `participant-${index}`,
-                name: p.name,
+              ...participants.filter(p => p.userId !== currentUserId).map((p, index) => ({
+                userId: p.userId,
+                name: `Participant ${index + 1}`,
                 isSelf: false,
-                avatar: p.avatar,
-                level: p.level,
-                micOn: p.micOn,
+                avatar: MOCK_AVATAR_URL,
+                level: 'B1',
+                micOn: true,
                 videoOn: true,
               }))
             ]}
@@ -198,9 +186,13 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
                   <div>
                     <h2 className="text-xs font-black text-primary uppercase tracking-[0.2em]">Active Mission</h2>
                     <div className="flex items-center gap-1.5 mt-1">
-                      <span className="text-[10px] text-slate-400 font-mono">Topic: Technology</span>
-                      <span className="text-[10px] text-slate-500">•</span>
-                      <span className="text-[10px] text-pink-400 font-mono italic">Modifier: Anime Aesthetics</span>
+                      <span className="text-[10px] text-slate-400 font-mono">Topic: {session.mainTopicId}</span>
+                      {session.modifierId && (
+                        <>
+                          <span className="text-[10px] text-slate-500">•</span>
+                          <span className="text-[10px] text-pink-400 font-mono italic">Modifier: {session.modifierId}</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

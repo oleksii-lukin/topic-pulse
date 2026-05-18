@@ -180,13 +180,8 @@ export const getByEventId = query({
   },
 });
 
-export const createSession = mutation({
-  args: {
-    eventId: v.id("events"),
-    mainTopicId: v.id("topics"),
-    modifierId: v.optional(v.id("topics")),
-    duration: v.number(),
-  },
+export const leaveSession = mutation({
+  args: { sessionId: v.id("sessions") },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
@@ -198,20 +193,80 @@ export const createSession = mutation({
 
     if (!user) throw new Error("User not found");
 
-    // Always create new session (allow multiple sessions per event)
-    // This allows users to join multiple sessions for the same event
+    const session = await ctx.db.get(args.sessionId);
+    if (!session) throw new Error("Session not found");
 
-    // Create new session
+    const remaining = session.participants.filter(
+      (p) => p.userId !== user._id
+    );
+
+    if (remaining.length === 0) {
+      await ctx.db.patch(args.sessionId, {
+        status: "completed",
+        endTime: Date.now(),
+        participants: [],
+      });
+
+      const queueEntries = await ctx.db
+        .query("queue")
+        .withIndex("by_status", (q) => q.eq("status", "matched"))
+        .filter((q) => q.eq(q.field("matchedSessionId"), args.sessionId))
+        .collect();
+
+      for (const entry of queueEntries) {
+        await ctx.db.patch(entry._id, { status: "expired" });
+      }
+    } else {
+      await ctx.db.patch(args.sessionId, {
+        participants: remaining,
+      });
+
+      const queueEntries = await ctx.db
+        .query("queue")
+        .withIndex("by_status", (q) => q.eq("status", "matched"))
+        .filter((q) =>
+          q.and(
+            q.eq(q.field("matchedSessionId"), args.sessionId),
+            q.eq(q.field("userId"), user._id)
+          )
+        )
+        .collect();
+
+      for (const entry of queueEntries) {
+        await ctx.db.patch(entry._id, { status: "expired" });
+      }
+    }
+  },
+});
+
+export const getById = query({
+  args: { id: v.id("sessions") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.id);
+  },
+});
+
+export const createSession = internalMutation({
+  args: {
+    eventId: v.id("events"),
+    mainTopicId: v.id("topics"),
+    modifierId: v.optional(v.id("topics")),
+    duration: v.number(),
+    participantUserIds: v.array(v.id("users")),
+  },
+  handler: async (ctx, args) => {
+    const { eventId, mainTopicId, modifierId, duration, participantUserIds } = args;
+
     const sessionId = await ctx.db.insert("sessions", {
-      eventId: args.eventId,
-      mainTopicId: args.mainTopicId,
-      modifierId: args.modifierId,
-      participants: [{
-        userId: user._id,
+      eventId,
+      mainTopicId,
+      modifierId,
+      participants: participantUserIds.map((userId) => ({
+        userId,
         speakingTime: 0,
-      }],
+      })),
       startTime: Date.now(),
-      duration: args.duration,
+      duration,
       status: "active",
     });
 

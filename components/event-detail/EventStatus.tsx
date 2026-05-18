@@ -6,9 +6,12 @@ import {
   UserGroupIcon, 
   Clock01Icon, 
   CheckmarkCircle02Icon,
-  AlertCircleIcon 
+  AlertCircleIcon,
+  Loading03Icon,
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
+import { useQueue } from "@/hooks/useQueue";
+import { Id } from "@/convex/_generated/dataModel";
 import type { Doc } from "@/convex/_generated/dataModel";
 
 interface EventStatusProps {
@@ -20,6 +23,7 @@ interface EventStatusProps {
 
 export function EventStatus({ event }: EventStatusProps) {
   const [timeUntilDisplay, setTimeUntilDisplay] = useState<string | null>(null);
+  const { inQueue, joining, handleJoin, handleLeave } = useQueue(event._id as Id<"events">);
 
   useEffect(() => {
     const updateTime = () => {
@@ -133,13 +137,35 @@ export function EventStatus({ event }: EventStatusProps) {
           <h4 className="text-sm font-medium">Quick Actions</h4>
           <div className="space-y-2">
             {event.status === "upcoming" && (
-              <button className="w-full p-3 bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors">
-                Join Waiting List
+              <button
+                onClick={inQueue ? handleLeave : handleJoin}
+                disabled={joining}
+                className="w-full p-3 bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+              >
+                {inQueue ? (
+                  <>
+                    <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                    In Queue...
+                  </>
+                ) : (
+                  <>Join Waiting List</>
+                )}
               </button>
             )}
             {event.status === "active" && (
-              <button className="w-full p-3 bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors">
-                Join Event Now
+              <button
+                onClick={inQueue ? handleLeave : handleJoin}
+                disabled={joining}
+                className="w-full p-3 bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+              >
+                {inQueue ? (
+                  <>
+                    <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                    In Queue...
+                  </>
+                ) : (
+                  <>Join Event Now</>
+                )}
               </button>
             )}
             <button className="w-full p-3 bg-muted border border-border hover:bg-muted/80 transition-colors text-sm">

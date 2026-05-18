@@ -31,4 +31,11 @@ crons.daily(
   internal.users.cleanupTemporaryInterests
 );
 
+// Queue matching - Runs every 10 seconds
+crons.interval(
+  "match-users",
+  { seconds: 10 },
+  internal.queue.matchUsers
+);
+
 export default crons;

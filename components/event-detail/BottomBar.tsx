@@ -1,17 +1,21 @@
 "use client";
 
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon, Notification01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Notification01Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import Link from "next/link";
+import { useQueue } from "@/hooks/useQueue";
+import { Id } from "@/convex/_generated/dataModel";
 
 interface BottomBarProps {
   eventId: string;
 }
 
 export function BottomBar({ eventId }: BottomBarProps) {
+  const { inQueue, joining, handleJoin, handleLeave } = useQueue(eventId as Id<"events">);
+  const isLoading = joining || inQueue;
+
   return (
     <div className="fixed bottom-0 left-0 right-0 p-6 md:p-8 bg-background/90 backdrop-blur-2xl border-t border-border/50 z-50">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
@@ -41,15 +45,33 @@ export function BottomBar({ eventId }: BottomBarProps) {
             <HugeiconsIcon icon={Notification01Icon} className="size-4" />
             Remind Me
           </Button>
-          <Button
-            asChild
-            className="flex-1 md:flex-none h-16 px-12 rounded-none bg-primary hover:bg-primary/90 text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] transition-all gap-3"
-          >
-            <Link href={`/session/${eventId}`}>
-              Join Session Now
-              <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
-            </Link>
-          </Button>
+          {inQueue ? (
+            <Button
+              onClick={handleLeave}
+              className="flex-1 md:flex-none h-16 px-12 rounded-none bg-red-500/20 hover:bg-red-500/30 text-red-400 font-black text-[10px] uppercase tracking-[0.2em] transition-all gap-3"
+            >
+              <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+              In Queue...
+            </Button>
+          ) : (
+            <Button
+              onClick={handleJoin}
+              disabled={isLoading}
+              className="flex-1 md:flex-none h-16 px-12 rounded-none bg-primary hover:bg-primary/90 text-primary-foreground font-black text-[10px] uppercase tracking-[0.2em] transition-all gap-3"
+            >
+              {isLoading ? (
+                <>
+                  <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                  Joining...
+                </>
+              ) : (
+                <>
+                  Join Session Now
+                  <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
+                </>
+              )}
+            </Button>
+          )}
         </div>
       </div>
     </div>

@@ -21,6 +21,7 @@ import type * as generationCache from "../generationCache.js";
 import type * as holidays from "../holidays.js";
 import type * as http from "../http.js";
 import type * as interests from "../interests.js";
+import type * as queue from "../queue.js";
 import type * as sessionPersistence from "../sessionPersistence.js";
 import type * as sessions from "../sessions.js";
 import type * as topics from "../topics.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   holidays: typeof holidays;
   http: typeof http;
   interests: typeof interests;
+  queue: typeof queue;
   sessionPersistence: typeof sessionPersistence;
   sessions: typeof sessions;
   topics: typeof topics;

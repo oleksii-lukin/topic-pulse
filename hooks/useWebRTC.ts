@@ -24,8 +24,7 @@ export function useWebRTC({ sessionId, userId, deviceId }: WebRTCHookOptions) {
   const sendSignal = useMutation(api.webrtc.sendSignal);
   const currentUser = useQuery(api.users.currentUser);
   
-  // Get session by event ID (since URL contains event ID, not session ID)
-  const session = useQuery(api.sessions.getByEventId, { eventId: sessionId });
+  const session = useQuery(api.sessions.getById, { id: sessionId as any });
   const realSessionId = session?._id;
   
   const getSignals = useQuery(api.webrtc.getSignals, { 
