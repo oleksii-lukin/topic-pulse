@@ -16,6 +16,7 @@ import type * as data_holidays_internationalRules from "../data/holidays/interna
 import type * as data_holidays_ukrainianRules from "../data/holidays/ukrainianRules.js";
 import type * as data_holidays_usaRules from "../data/holidays/usaRules.js";
 import type * as data_seedInterests from "../data/seedInterests.js";
+import type * as eventRegistration from "../eventRegistration.js";
 import type * as events from "../events.js";
 import type * as generationCache from "../generationCache.js";
 import type * as holidays from "../holidays.js";
@@ -45,6 +46,7 @@ declare const fullApi: ApiFromModules<{
   "data/holidays/ukrainianRules": typeof data_holidays_ukrainianRules;
   "data/holidays/usaRules": typeof data_holidays_usaRules;
   "data/seedInterests": typeof data_seedInterests;
+  eventRegistration: typeof eventRegistration;
   events: typeof events;
   generationCache: typeof generationCache;
   holidays: typeof holidays;

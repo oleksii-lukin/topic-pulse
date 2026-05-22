@@ -125,22 +125,19 @@ export const getById = query({
  * Returns events with resolved interests and topics.
  */
 export const listUpcoming = query({
-  args: { days: v.optional(v.number()) },
+  args: { days: v.optional(v.number()), includeRegistrationCount: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
     const horizon = (args.days ?? 14) * 24 * 60 * 60 * 1000;
     const now = Date.now();
     const cutoff = now + horizon;
 
-    // Get events that start in the future
     const futureEvents = await ctx.db
       .query("events")
       .withIndex("by_start", (q) => q.gte("start", now).lte("start", cutoff))
       .order("asc")
       .collect();
 
-    // Get events that started in the past but are still running
-    // We need to look back up to 6 hours (max duration for main events)
-    const lookbackWindow = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
+    const lookbackWindow = 6 * 60 * 60 * 1000;
     const pastCutoff = now - lookbackWindow;
 
     const ongoingEvents = await ctx.db
@@ -149,13 +146,10 @@ export const listUpcoming = query({
       .order("asc")
       .collect();
 
-    // Filter ongoing events to only include those that haven't ended yet
     const activeOngoingEvents = ongoingEvents.filter(event => event.end > now);
 
-    // Combine both sets and sort by start time
     const allEvents = [...activeOngoingEvents, ...futureEvents].sort((a, b) => a.start - b.start);
 
-    // Batch fetch all related data
     const allInterestIds = [...new Set(allEvents.map(e => e.interestId))];
     const allTopicIds = [...new Set(allEvents.flatMap(e => e.topicIds.filter((id): id is Id<"topics"> => id !== null)))];
 
@@ -170,14 +164,27 @@ export const listUpcoming = query({
     const interestMap = new Map(interests.filter(Boolean).map(i => [i!._id, i!]));
     const topicMap = new Map(topics.filter(Boolean).map(t => [t!._id, t!]));
 
-    // Return events with resolved data
+    const registrationCounts = new Map<string, number>();
+    if (args.includeRegistrationCount) {
+      for (const event of allEvents) {
+        const entries = await ctx.db
+          .query("eventRegistrations")
+          .withIndex("by_event_status", (q) =>
+            q.eq("eventId", event._id).eq("status", "registered")
+          )
+          .collect();
+        registrationCounts.set(event._id, entries.length);
+      }
+    }
+
     return allEvents.map(event => ({
       ...event,
       resolvedInterest: interestMap.get(event.interestId),
       resolvedTopics: event.topicIds
         .filter((id): id is Id<"topics"> => id !== null)
         .map(topicId => topicMap.get(topicId))
-        .filter(Boolean)
+        .filter(Boolean),
+      registrationCount: args.includeRegistrationCount ? (registrationCounts.get(event._id) ?? 0) : undefined,
     }));
   },
 });
@@ -239,11 +246,11 @@ export const createEvent = mutation({
     start: v.number(),
     end: v.number(),
     revealTime: v.optional(v.number()),
+    capacity: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const user = await requireModerator(ctx);
 
-    // Set ownerId for moderator users, keep null for admin users
     const ownerId = user.role === "moderator" ? user._id : undefined;
 
     return await ctx.db.insert("events", {
@@ -265,6 +272,7 @@ export const updateEvent = mutation({
     start: v.optional(v.number()),
     end: v.optional(v.number()),
     revealed: v.optional(v.boolean()),
+    capacity: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const { id, ...fields } = args;

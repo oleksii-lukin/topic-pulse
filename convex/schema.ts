@@ -100,21 +100,33 @@ export default defineSchema({
   }).index("by_term", ["term"]),
 
   events: defineTable({
-    interestId: v.id("interests"), // The single interest this event slot represents
-    topicIds: v.array(v.union(v.id("topics"), v.null())), // Pre-planned topics for this event, index-matched to slots
+    interestId: v.id("interests"),
+    topicIds: v.array(v.union(v.id("topics"), v.null())),
     role: v.union(v.literal("main"), v.literal("modifier")),
     start: v.number(),
     end: v.number(),
-    revealTime: v.optional(v.number()), // When modifier is revealed to users
-    revealed: v.optional(v.boolean()), // Whether currently visible
-    status: v.string(), // "upcoming", "active", "completed"
-    ownerId: v.optional(v.id("users")), // User who created this event
+    revealTime: v.optional(v.number()),
+    revealed: v.optional(v.boolean()),
+    status: v.string(),
+    ownerId: v.optional(v.id("users")),
+    capacity: v.optional(v.number()),
   })
     .index("by_start", ["start"])
     .index("by_status", ["status"])
     .index("by_interest", ["interestId"])
     .index("by_role", ["role"])
     .index("by_owner", ["ownerId"]),
+
+  eventRegistrations: defineTable({
+    eventId: v.id("events"),
+    userId: v.id("users"),
+    registeredAt: v.number(),
+    status: v.union(v.literal("registered"), v.literal("cancelled")),
+  })
+    .index("by_event", ["eventId"])
+    .index("by_user", ["userId"])
+    .index("by_event_user", ["eventId", "userId"])
+    .index("by_event_status", ["eventId", "status"]),
 
   sessions: defineTable({
     eventId: v.id("events"),

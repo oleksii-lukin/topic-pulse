@@ -8,11 +8,14 @@ import {
   Share01Icon,
   ViewOffIcon,
   Clock01Icon,
-  ArrowDown01Icon
+  ArrowDown01Icon,
+  Loading03Icon,
+  CheckmarkCircle02Icon,
 } from "@hugeicons/core-free-icons";
 import { Id, Doc } from "@/convex/_generated/dataModel";
 import { TemporaryInterestSelection } from "./TemporaryInterestSelection";
 import { Button } from "@/components/ui/button";
+import { useRegistration } from "@/hooks/useRegistration";
 
 export type PulseModifier = Pick<
   Doc<"interests">,
@@ -36,6 +39,8 @@ export interface SessionCardProps {
   onToggleInterest: (interestId: Id<"interests">, enabled: boolean) => void;
   image: string;
   eventId: Id<"events">;
+  status?: string;
+  registrationCount?: number;
   participants?: {
     avatars: string[];
     currentCount: number;
@@ -59,11 +64,17 @@ export function SessionCard({
   onToggleInterest,
   image,
   eventId,
+  status,
+  registrationCount,
   participants,
   isLive,
   provider,
   historicalModifiers
 }: SessionCardProps) {
+
+  const { isRegistered, loading, handleRegister, handleWithdraw } = useRegistration(
+    status === "upcoming" ? eventId : null
+  );
 
   const uniqueInterests = useMemo(
     () => interests.filter((i, idx, arr) => arr.findIndex((x) => x._id === i._id) === idx),
@@ -235,11 +246,35 @@ export function SessionCard({
                 Learn More
               </Link>
             </Button>
-            <Button
-              className="px-8 rounded-none bg-primary text-primary-foreground hover:bg-primary/90 font-black text-xs uppercase tracking-widest"
-            >
-              Book Session
-            </Button>
+            {status === "upcoming" ? (
+              <Button
+                onClick={isRegistered ? handleWithdraw : handleRegister}
+                disabled={loading}
+                className="px-8 rounded-none bg-primary text-primary-foreground hover:bg-primary/90 font-black text-xs uppercase tracking-widest"
+              >
+                {loading ? (
+                  <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                ) : isRegistered ? (
+                  "Registered"
+                ) : (
+                  "Book Session"
+                )}
+              </Button>
+            ) : status === "active" ? (
+              <Button
+                asChild
+                className="px-8 rounded-none bg-primary text-primary-foreground hover:bg-primary/90 font-black text-xs uppercase tracking-widest"
+              >
+                <Link href={`/event/${eventId}`}>
+                  Join Session
+                </Link>
+              </Button>
+            ) : null}
+            {status === "upcoming" && registrationCount !== undefined && (
+              <span className="text-xs text-muted-foreground self-center">
+                {registrationCount} registered
+              </span>
+            )}
           </div>
         </div>
       </div>

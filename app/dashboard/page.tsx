@@ -20,6 +20,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { MOCK_AVATAR_URL } from "@/lib/constants";
 import { useQueue } from "@/hooks/useQueue";
+import { useRegistration } from "@/hooks/useRegistration";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 
@@ -119,15 +120,23 @@ export default function DashboardPage() {
         description: eventTopics[0]?.description || `Discussion about ${interest?.name}`,
         difficulty: eventTopics[0]?.difficulty || 'B2-C1',
         duration: 45,
-        participants: memoizedSessions.filter(s => s.eventId === event._id).reduce((sum, s) => sum + s.participants.length, 0)
+        participants: memoizedSessions.filter(s => s.eventId === event._id).reduce((sum, s) => sum + s.participants.length, 0),
+        status: event.status,
       };
     });
   }, [memoizedTodayEvents, memoizedInterests, memoizedTopics, memoizedSessions]);
 
-  // Queue logic for Join Pulse button
-  const firstPulseId = todayPulses[0]?.id;
+  // Queue logic for active events, registration for upcoming
+  const firstPulse = todayPulses[0];
+  const firstPulseId = firstPulse?.id;
+  const isFirstPulseActive = firstPulse?.status === "active";
+  const isFirstPulseUpcoming = firstPulse?.status === "upcoming";
+
   const { inQueue, joining, handleJoin: handleJoinPulse, handleLeave: handleLeavePulse } = useQueue(
-    firstPulseId as Id<"events"> | undefined
+    isFirstPulseActive ? (firstPulseId as Id<"events"> | undefined) : undefined
+  );
+  const { isRegistered, loading: regLoading, handleRegister, handleWithdraw } = useRegistration(
+    isFirstPulseUpcoming ? (firstPulseId as Id<"events"> | undefined) : undefined
   );
 
   return (
@@ -141,12 +150,14 @@ export default function DashboardPage() {
 
         <div className="relative z-10 flex flex-col lg:flex-row gap-6 items-center">
           <div className="flex-1 space-y-4">
-            <div className="inline-flex items-center gap-2 bg-primary/20 backdrop-blur-md border border-primary/30 text-primary-foreground/90 px-2 py-1 rounded-md">
-              <span className="flex h-2 w-2 relative">
+            <div className={`inline-flex items-center gap-2 backdrop-blur-md border px-2 py-1 rounded-md ${isFirstPulseActive ? "bg-primary/20 border-primary/30 text-primary-foreground/90" : "bg-blue-500/20 border-blue-500/30 text-blue-300"}`}>
+              <span className={`flex h-2 w-2 relative ${!isFirstPulseActive && "hidden"}`}>
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
               </span>
-              <span className="text-[8px] font-black uppercase tracking-[0.2em]">Live Now</span>
+              <span className="text-[8px] font-black uppercase tracking-[0.2em]">
+                {isFirstPulseActive ? "Live Now" : isFirstPulseUpcoming ? "Upcoming" : "Today"}
+              </span>
             </div>
 
             <h1 className="text-2xl lg:text-4xl font-black leading-[1.05] tracking-tight text-white">
@@ -158,7 +169,7 @@ export default function DashboardPage() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-4 pt-3">
-              {inQueue ? (
+              {isFirstPulseActive && inQueue ? (
                 <button
                   onClick={handleLeavePulse}
                   className="w-full sm:w-auto bg-red-500/20 text-red-400 px-6 py-2 font-black shadow-lg hover:bg-red-500/30 transition-all flex items-center justify-center gap-2 rounded-lg"
@@ -166,7 +177,7 @@ export default function DashboardPage() {
                   <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
                   In Queue...
                 </button>
-              ) : (
+              ) : isFirstPulseActive ? (
                 <button
                   onClick={handleJoinPulse}
                   disabled={joining || !firstPulseId}
@@ -184,7 +195,21 @@ export default function DashboardPage() {
                     </>
                   )}
                 </button>
-              )}
+              ) : isFirstPulseUpcoming ? (
+                <button
+                  onClick={isRegistered ? handleWithdraw : handleRegister}
+                  disabled={regLoading}
+                  className="w-full sm:w-auto bg-white text-slate-900 px-6 py-2 font-black shadow-lg shadow-white/5 hover:scale-[1.03] active:scale-95 transition-all flex items-center justify-center gap-2 rounded-lg"
+                >
+                  {regLoading ? (
+                    <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                  ) : isRegistered ? (
+                    "Registered"
+                  ) : (
+                    "Book Session"
+                  )}
+                </button>
+              ) : null}
             </div>
           </div>
 

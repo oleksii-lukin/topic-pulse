@@ -86,7 +86,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       </main>
 
-      <BottomBar eventId={eventData._id} />
+      <BottomBar eventId={eventData._id} status={eventData.status} capacity={eventData.capacity} />
     </div>
   );
 }

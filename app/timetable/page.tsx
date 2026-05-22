@@ -15,7 +15,7 @@ import {
 function TimetablePageContent() {
   const [mode, setMode] = useState<"planner" | "adventurer">("planner");
 
-  const events = useQuery(api.events.listUpcoming, { days: 14 });
+  const events = useQuery(api.events.listUpcoming, { days: 14, includeRegistrationCount: true });
   const currentUser = useQuery(api.users.currentUser);
   
   // Memoize data to prevent unnecessary re-renders

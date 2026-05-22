@@ -186,8 +186,10 @@ export function PlannerMode({
         },
         image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=600&fit=crop',
         eventId: event._id,
+        status: event.status,
+        registrationCount: event.registrationCount,
         participants,
-        isLive: (event._id.charCodeAt(0) % 10) > 7,
+        isLive: event.status === "active",
         provider: 'Zoom',
         historicalModifiers: historicalModifierEntries,
       };
@@ -222,6 +224,8 @@ export function PlannerMode({
               onToggleInterest={session.onToggleInterest}
               image={session.image}
               eventId={session.eventId}
+              status={session.status}
+              registrationCount={session.registrationCount}
               participants={session.participants}
               isLive={session.isLive}
               provider={session.provider}

@@ -11,6 +11,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
 import { useQueue } from "@/hooks/useQueue";
+import { useRegistration } from "@/hooks/useRegistration";
 import { Id } from "@/convex/_generated/dataModel";
 import type { Doc } from "@/convex/_generated/dataModel";
 
@@ -23,7 +24,12 @@ interface EventStatusProps {
 
 export function EventStatus({ event }: EventStatusProps) {
   const [timeUntilDisplay, setTimeUntilDisplay] = useState<string | null>(null);
-  const { inQueue, joining, handleJoin, handleLeave } = useQueue(event._id as Id<"events">);
+  const { inQueue, joining, handleJoin, handleLeave } = useQueue(
+    event.status === "active" ? event._id as Id<"events"> : null
+  );
+  const { isRegistered, registrationCount, loading, handleRegister, handleWithdraw } = useRegistration(
+    event.status === "upcoming" ? event._id as Id<"events"> : null
+  );
 
   useEffect(() => {
     const updateTime = () => {
@@ -44,7 +50,7 @@ export function EventStatus({ event }: EventStatusProps) {
     };
 
     updateTime();
-    const interval = setInterval(updateTime, 60000); // Update every minute
+    const interval = setInterval(updateTime, 60000);
 
     return () => clearInterval(interval);
   }, [event.start, event.status]);
@@ -89,27 +95,53 @@ export function EventStatus({ event }: EventStatusProps) {
           </div>
         </div>
 
-        {/* Participant Capacity */}
+        {/* Participant / Registration Capacity */}
         <div className="p-4 bg-card border border-border">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <HugeiconsIcon icon={UserGroupIcon} className="size-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Participant Capacity</span>
+              <span className="text-sm font-medium">
+                {event.status === "upcoming" ? "Registration" : "Participant Capacity"}
+              </span>
             </div>
-            <Badge variant="outline">2-4 players</Badge>
+            {event.status !== "upcoming" && <Badge variant="outline">2-4 players</Badge>}
           </div>
           
           <div className="space-y-2">
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">Current participants</span>
-              <span className="font-medium">0/4</span>
-            </div>
-            <div className="w-full bg-muted rounded-none h-2">
-              <div className="bg-primary h-2 rounded-none" style={{ width: "0%" }}></div>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Sessions will start automatically when 2-4 participants are ready
-            </p>
+            {event.status === "upcoming" ? (
+              <>
+                <div className="flex justify-between text-xs">
+                  <span className="text-muted-foreground">Registered</span>
+                  <span className="font-medium">
+                    {registrationCount}{event.capacity ? `/${event.capacity}` : ""}
+                  </span>
+                </div>
+                {event.capacity && (
+                  <div className="w-full bg-muted rounded-none h-2">
+                    <div
+                      className="bg-primary h-2 rounded-none"
+                      style={{ width: `${Math.min(100, (registrationCount / event.capacity) * 100)}%` }}
+                    ></div>
+                  </div>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  Register to save your spot for this event
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between text-xs">
+                  <span className="text-muted-foreground">Current participants</span>
+                  <span className="font-medium">0/4</span>
+                </div>
+                <div className="w-full bg-muted rounded-none h-2">
+                  <div className="bg-primary h-2 rounded-none" style={{ width: "0%" }}></div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Sessions will start automatically when 2-4 participants are ready
+                </p>
+              </>
+            )}
           </div>
         </div>
 
@@ -126,7 +158,7 @@ export function EventStatus({ event }: EventStatusProps) {
                 {timeUntilDisplay || "Loading..."}
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                Join the waiting list to be notified when the event starts
+                Register to be notified when the event starts
               </p>
             </div>
           </div>
@@ -138,17 +170,16 @@ export function EventStatus({ event }: EventStatusProps) {
           <div className="space-y-2">
             {event.status === "upcoming" && (
               <button
-                onClick={inQueue ? handleLeave : handleJoin}
-                disabled={joining}
+                onClick={isRegistered ? handleWithdraw : handleRegister}
+                disabled={loading}
                 className="w-full p-3 bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
               >
-                {inQueue ? (
-                  <>
-                    <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
-                    In Queue...
-                  </>
+                {loading ? (
+                  <HugeiconsIcon icon={Loading03Icon} className="size-4 animate-spin" />
+                ) : isRegistered ? (
+                  "Registered"
                 ) : (
-                  <>Join Waiting List</>
+                  "Set Reminder"
                 )}
               </button>
             )}
@@ -168,9 +199,6 @@ export function EventStatus({ event }: EventStatusProps) {
                 )}
               </button>
             )}
-            <button className="w-full p-3 bg-muted border border-border hover:bg-muted/80 transition-colors text-sm">
-              Set Reminder
-            </button>
             <button className="w-full p-3 bg-muted border border-border hover:bg-muted/80 transition-colors text-sm">
               Share Event
             </button>
