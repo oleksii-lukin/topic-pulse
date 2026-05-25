@@ -100,19 +100,48 @@ export const list = query({
     activeOnly: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const topicsQuery = ctx.db.query("topics").order("asc");
+    const activeOnly = args.activeOnly ?? true;
 
-    let topics = await topicsQuery.take(args.limit ?? 200);
+    let topics;
+    if (activeOnly) {
+      topics = await ctx.db
+        .query("topics")
+        .withIndex("by_active", (q) => q.eq("isActive", true))
+        .take(args.limit ?? 200);
+    } else {
+      topics = await ctx.db
+        .query("topics")
+        .order("asc")
+        .take(args.limit ?? 200);
+    }
 
     if (args.interestId) {
       topics = topics.filter(topic => topic.interestIds.includes(args.interestId!));
     }
 
-    if (args.activeOnly ?? true) {
-      topics = topics.filter(topic => topic.isActive === true);
-    }
-
     return topics;
+  },
+});
+
+export const listByInterestIds = query({
+  args: {
+    interestIds: v.array(v.id("interests")),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    if (args.interestIds.length === 0) {
+      return await ctx.db
+        .query("topics")
+        .withIndex("by_active", (q) => q.eq("isActive", true))
+        .take(args.limit ?? 100);
+    }
+    const allActive = await ctx.db
+      .query("topics")
+      .withIndex("by_active", (q) => q.eq("isActive", true))
+      .collect();
+    return allActive
+      .filter((t) => t.interestIds.some((id) => args.interestIds.includes(id)))
+      .slice(0, args.limit ?? 300);
   },
 });
 

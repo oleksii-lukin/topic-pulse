@@ -1,14 +1,18 @@
 'use client';
 
-import { useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
+import { useMutation } from 'convex/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Clock01Icon, Edit02Icon } from '@hugeicons/core-free-icons';
 import { Doc, Id } from '@/convex/_generated/dataModel';
+import { api } from '@/convex/_generated/api';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { isSlotInPast, getActiveModifier } from '@/lib/utc-utils';
 import { MAIN_SLOTS, SESSIONS_PER_PULSE, BYPASS_TIME_RESTRICTIONS_FOR_ADMIN } from './constants';
 import { SessionRow } from './SessionRow';
+import { TopicFormCalendarDialog } from './TopicFormCalendar';
+import { FunctionArgs } from 'convex/server';
 
 type Event = Doc<"events">;
 type Topic = Doc<"topics">;
@@ -20,6 +24,7 @@ interface PulseSubsectionProps {
   event: Event | null;
   allTopics: Topic[];
   interests: Interest[];
+  dayEvents: Event[];
   modifierEvents: Event[];
   currentDate: Date;
   currentUser: User | null;
@@ -27,15 +32,33 @@ interface PulseSubsectionProps {
   onEditEvent: (event: Event) => void;
   onCreateEvent: (hour: number, role: 'main' | 'modifier', topicId?: Id<'topics'>, slotIndex?: number) => void;
   onAssignTopic: (eventId: Id<'events'>, topicId: Id<'topics'>, index: number) => void;
-  onCreateTopic: (eventId: Id<'events'>, index: number, preSelectedIds: Id<'interests'>[]) => void;
   allUsers: User[];
 }
 
-export function PulseSubsection({
-  slot, event, allTopics, interests, modifierEvents,
-  currentDate, currentUser, mode, onEditEvent, onCreateEvent, onAssignTopic, onCreateTopic,
+function PulseSubsectionComponent({
+  slot, event, allTopics, interests, dayEvents, modifierEvents,
+  currentDate, currentUser, mode, onEditEvent, onCreateEvent, onAssignTopic,
   allUsers,
 }: PulseSubsectionProps) {
+  const [topicDialogState, setTopicDialogState] = useState<{
+    eventId: Id<'events'> | 'new-event';
+    slotIndex: number;
+    preSelectedIds: Id<'interests'>[];
+    slotHour: number;
+  } | null>(null);
+  const createTopic = useMutation(api.topics.create);
+
+  const handleCreateTopicForEvent = async (formData: FunctionArgs<typeof api.topics.create>) => {
+    if (!topicDialogState) return;
+    const topicId = await createTopic(formData);
+    if (topicDialogState.eventId === 'new-event') {
+      await onCreateEvent(topicDialogState.slotHour, 'main', topicId, topicDialogState.slotIndex);
+    } else {
+      await onAssignTopic(topicDialogState.eventId, topicId, topicDialogState.slotIndex);
+    }
+    setTopicDialogState(null);
+  };
+
   const mainInterest = interests.find(i => i._id === event?.interestId) ?? null;
   const allDisabled = isSlotInPast(slot.startHour, currentDate) && !(mode === 'admin' && BYPASS_TIME_RESTRICTIONS_FOR_ADMIN);
 
@@ -198,11 +221,14 @@ export function PulseSubsection({
                 }
               }}
               onCreateTopic={() => {
-                if (event) {
-                  onCreateTopic(event._id, row.index, row.preSelectedIds);
-                } else if (mode === 'moderator') {
-                  onCreateTopic('new-event' as any, row.index, row.preSelectedIds);
-                }
+                setTopicDialogState({
+                  eventId: event
+                    ? (event._id)
+                    : ('new-event' as const),
+                  slotIndex: row.index,
+                  preSelectedIds: row.preSelectedIds,
+                  slotHour: slot.startHour,
+                });
               }}
               owner={row.owner}
               modifierTopic={row.modifierTopic}
@@ -222,6 +248,17 @@ export function PulseSubsection({
           {SESSIONS_PER_PULSE} session slots
         </span>
       </div>
+      {topicDialogState && (
+        <TopicFormCalendarDialog
+          interests={interests}
+          dayEvents={dayEvents}
+          preSelectedInterestIds={topicDialogState.preSelectedIds}
+          onSubmit={handleCreateTopicForEvent}
+          onCancel={() => setTopicDialogState(null)}
+        />
+      )}
     </div>
   );
 }
+
+export const PulseSubsection = memo(PulseSubsectionComponent);

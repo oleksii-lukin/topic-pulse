@@ -42,20 +42,17 @@ export function EventEditDialog({
   const updateEvent = useMutation(api.events.updateEvent);
   const deleteEvent = useMutation(api.events.deleteEvent);
 
-  const allTopics = useQuery(api.topics.list, {});
-  const memoizedTopics = useMemo(() => allTopics || [], [allTopics]);
-
   const [selectedInterestId, setSelectedInterestId] = useState<Id<'interests'> | ''>('');
   const [selectedTopicIds, setSelectedTopicIds] = useState<Id<'topics'>[]>([]);
   const [role, setRole] = useState<'main' | 'modifier'>('main');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Filter topics based on selected interest
-  const interestTopics = useMemo(() => {
-    if (!selectedInterestId) return [];
-    return memoizedTopics.filter(t => t.interestIds.includes(selectedInterestId as Id<'interests'>));
-  }, [selectedInterestId, memoizedTopics]);
+  // Fetch topics lazily only when an interest is selected
+  const interestTopics = useQuery(
+    api.topics.listByInterestIds,
+    selectedInterestId ? { interestIds: [selectedInterestId as Id<'interests'>] } : "skip"
+  ) || [];
 
   // Initialize form state
   useEffect(() => {

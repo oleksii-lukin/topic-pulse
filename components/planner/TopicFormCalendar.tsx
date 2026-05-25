@@ -2,19 +2,19 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { Doc, Id } from '@/convex/_generated/dataModel';
+import { api } from '@/convex/_generated/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   SparklesIcon,
   Loading03Icon,
-  Refresh01Icon
 } from '@hugeicons/core-free-icons';
 import { requestNotificationPermission, sendNotification } from '@/lib/browser-notifications';
+import { FunctionArgs } from 'convex/server';
 
 type Topic = Doc<"topics">;
 type Interest = Doc<"interests">;
@@ -25,7 +25,7 @@ interface TopicFormCalendarDialogProps {
   interests: Interest[];
   dayEvents: Event[];
   preSelectedInterestIds: Id<"interests">[];
-  onSubmit: (data: Partial<Topic>) => void;
+  onSubmit: (data: FunctionArgs<typeof api.topics.create>) => void;
   onCancel: () => void;
 }
 
@@ -37,7 +37,7 @@ export function TopicFormCalendarDialog({
   onSubmit,
   onCancel
 }: TopicFormCalendarDialogProps) {
-  const [formData, setFormData] = useState<Partial<Topic>>({
+  const [formData, setFormData] = useState<FunctionArgs<typeof api.topics.create>>({
     name: '',
     description: '',
     icon: '',

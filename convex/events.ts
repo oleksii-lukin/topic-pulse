@@ -262,6 +262,35 @@ export const createEvent = mutation({
   },
 });
 
+export const createEventWithTopic = mutation({
+  args: {
+    start: v.number(),
+    end: v.number(),
+    topicId: v.id("topics"),
+    slotIndex: v.number(),
+    role: v.union(v.literal("main"), v.literal("modifier")),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireModerator(ctx);
+    const topic = await ctx.db.get(args.topicId);
+    if (!topic || topic.interestIds.length === 0) throw new Error("Topic not found or has no interests");
+
+    const topicIdsCount = args.role === "main" ? 12 : 4;
+    const topicIds: (Id<"topics"> | null)[] = Array(topicIdsCount).fill(null);
+    topicIds[args.slotIndex] = args.topicId;
+
+    return await ctx.db.insert("events", {
+      start: args.start,
+      end: args.end,
+      interestId: topic.interestIds[0],
+      topicIds,
+      role: args.role,
+      status: "upcoming",
+      ownerId: user.role === "moderator" ? user._id : undefined,
+    });
+  },
+});
+
 export const updateEvent = mutation({
   args: {
     id: v.id("events"),
