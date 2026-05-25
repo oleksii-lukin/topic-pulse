@@ -7,7 +7,7 @@ import { Doc, Id } from '@/convex/_generated/dataModel';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { isSlotInPast, getActiveModifier } from '@/lib/utc-utils';
-import { MAIN_SLOTS, SESSIONS_PER_PULSE } from './constants';
+import { MAIN_SLOTS, SESSIONS_PER_PULSE, BYPASS_TIME_RESTRICTIONS_FOR_ADMIN } from './constants';
 import { SessionRow } from './SessionRow';
 
 type Event = Doc<"events">;
@@ -37,7 +37,7 @@ export function PulseSubsection({
   allUsers,
 }: PulseSubsectionProps) {
   const mainInterest = interests.find(i => i._id === event?.interestId) ?? null;
-  const allDisabled = isSlotInPast(slot.startHour, currentDate);
+  const allDisabled = isSlotInPast(slot.startHour, currentDate) && !(mode === 'admin' && BYPASS_TIME_RESTRICTIONS_FOR_ADMIN);
 
   const canEdit = useMemo(() => {
     if (!event) return true; // Can create
@@ -98,7 +98,7 @@ export function PulseSubsection({
         topic: assignedTopic,
         modEv, modInterest,
         suggestedTopics,
-        disabled: isSlotInPast(startH, currentDate),
+        disabled: isSlotInPast(startH, currentDate) && !(mode === 'admin' && BYPASS_TIME_RESTRICTIONS_FOR_ADMIN),
         canEdit: event ? canEdit : true,
         index: i,
         preSelectedIds: event ? [event.interestId, modEv?.interestId].filter(Boolean) as Id<'interests'>[] : (modEv ? [modEv.interestId] : []),

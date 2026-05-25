@@ -18,3 +18,9 @@ export const MODIFIER_SLOTS = Array.from({ length: 12 }, (_, i) => {
 
 export const SESSION_DURATION_MIN = 30;
 export const SESSIONS_PER_PULSE = (6 * 60) / SESSION_DURATION_MIN; // 12
+
+// Bypass time restrictions for admin during debugging
+// Set NEXT_PUBLIC_BYPASS_TIME_RESTRICTIONS=true in .env.local to enable
+// TODO: remove env var and set to false before production deployment
+export const BYPASS_TIME_RESTRICTIONS_FOR_ADMIN =
+  process.env.NEXT_PUBLIC_BYPASS_TIME_RESTRICTIONS === 'true';

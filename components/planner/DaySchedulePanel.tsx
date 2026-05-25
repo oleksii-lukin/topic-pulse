@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { getUTCDayStart, isUTCPastDay, isSlotInPast } from '@/lib/utc-utils';
-import { MAIN_SLOTS, MODIFIER_SLOTS, SESSIONS_PER_PULSE } from './constants';
+import { MAIN_SLOTS, MODIFIER_SLOTS, SESSIONS_PER_PULSE, BYPASS_TIME_RESTRICTIONS_FOR_ADMIN } from './constants';
 import { PulseSubsection } from './PulseSubsection';
 import { ModifierSlot } from './ModifierSlot';
 
@@ -486,7 +486,7 @@ function DaySchedulePanelComponent({
                 event={modEventsByHour.get(slot.hour) || null}
                 interests={interests}
                 topics={topics || []}
-                isDisabled={isSlotInPast(slot.hour, currentDate)}
+                isDisabled={isSlotInPast(slot.hour, currentDate) && !(mode === 'admin' && BYPASS_TIME_RESTRICTIONS_FOR_ADMIN)}
                 mode={mode}
                 isHighlighted={
                   activePulseSlots.some(s => slot.hour >= s.startHour && slot.hour < s.endHour)
