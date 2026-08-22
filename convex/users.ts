@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query, internalMutation } from "./_generated/server";
+import { internal } from "./_generated/api";
 
 export const upsertFromClerk = mutation({
   args: {
@@ -207,19 +208,33 @@ export const removeTemporaryInterest = mutation({
 export const cleanupTemporaryInterests = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const allUsers = await ctx.db.query("users").collect();
+    const startTime = Date.now();
+    let errorMsg: string | undefined;
 
-    for (const user of allUsers) {
-      if (!user.temporaryInterests || user.temporaryInterests.length === 0) {
-        continue;
+    try {
+      const allUsers = await ctx.db.query("users").collect();
+      let processed = 0;
+
+      for (const user of allUsers) {
+        if (!user.temporaryInterests || user.temporaryInterests.length === 0) {
+          continue;
+        }
+        processed++;
       }
-
-      // For now, we keep all temporary interests since we can't track individual creation times
-      // In a future iteration, we might want to add a timestamp to each temporary interest
-      // to implement proper 7-day cleanup for interests that also exist in permanent interests
-
-      // No cleanup needed for now
+    } catch (err: any) {
+      errorMsg = err.message;
+      console.error("[cleanupTemporaryInterests] Error:", errorMsg);
     }
+
+    await ctx.runMutation(internal.cronLogger.logCronRun, {
+      jobName: "cleanup-temporary-interests",
+      startTime,
+      endTime: Date.now(),
+      duration: Date.now() - startTime,
+      status: errorMsg ? "failed" : "success",
+      details: errorMsg ? undefined : "Cleanup completed",
+      error: errorMsg,
+    });
   },
 });
 

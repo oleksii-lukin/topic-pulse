@@ -4,7 +4,7 @@ import { use } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
+import { Id, Doc } from "@/convex/_generated/dataModel";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   InformationCircleIcon,
@@ -73,7 +73,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
       </div>
 
       <TopicHeroSection
-        topic={topicData as any}
+        topic={topicData as unknown as Doc<"topics">}
         interests={topicData.resolvedInterests as Doc<"interests">[]}
       />
 
@@ -87,7 +87,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
             />
 
             <VocabularyGrid
-              vocabulary={topicData.vocabulary as any}
+              vocabulary={topicData.vocabulary}
               preferredLanguages={preferredLanguages}
             />
 
@@ -97,7 +97,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
           {/* Right Column: Topic Information */}
           <div className="lg:col-span-4 space-y-8">
             <TopicStats
-              stats={topicData.stats as any}
+              stats={topicData.stats as { totalInterestedUsers?: number; interestToInvolvementRate?: number; lastUpdated?: number } | undefined}
               usageCount={topicData.usageCount}
               sessionCount={topicData.sessionCount}
             />

@@ -1,4 +1,5 @@
 import { internalMutation } from "../_generated/server";
+import { internal } from "../_generated/api";
 import { v } from "convex/values";
 import { Doc } from "../_generated/dataModel";
 import { RRule } from "rrule";
@@ -11,51 +12,63 @@ import { RRule } from "rrule";
 export const generateNextYear = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const rules = await ctx.db.query("holidayRules").collect();
-    const currentYear = new Date().getFullYear();
-    const targetYears = [currentYear, currentYear + 1];
+    const startTime = Date.now();
+    let created = 0;
+    let errorMsg: string | undefined;
 
-    const createdIds: string[] = [];
+    try {
+      const rules = await ctx.db.query("holidayRules").collect();
+      const currentYear = new Date().getFullYear();
+      const targetYears = [currentYear, currentYear + 1];
 
-    for (const year of targetYears) {
-      for (const rule of rules) {
-        if (!rule.isActive) continue;
+      for (const year of targetYears) {
+        for (const rule of rules) {
+          if (!rule.isActive) continue;
 
-        // Calculate date from RRule
-        const date = calculateDateFromRule(rule, year);
-        if (!date) continue;
+          const date = calculateDateFromRule(rule, year);
+          if (!date) continue;
 
-        // Check if holiday already exists for this rule and year
-        const existing = await ctx.db
-          .query("holidays")
-          .withIndex("by_rule_and_year", (q) => 
-            q.eq("ruleId", rule._id).eq("year", year)
-          )
-          .first();
+          const existing = await ctx.db
+            .query("holidays")
+            .withIndex("by_rule_and_year", (q) => 
+              q.eq("ruleId", rule._id).eq("year", year)
+            )
+            .first();
 
-        if (!existing) {
-          const holidayId = await ctx.db.insert("holidays", {
-            name: rule.name,
-            description: rule.description,
-            icon: rule.icon,
-            image: rule.image,
-            date: date,
-            color: rule.color,
-            backgroundColor: rule.backgroundColor,
-            backgroundImage: rule.backgroundImage,
-            isActive: true,
-            ruleId: rule._id,
-            year: year,
-          });
-          createdIds.push(holidayId);
+          if (!existing) {
+            await ctx.db.insert("holidays", {
+              name: rule.name,
+              description: rule.description,
+              icon: rule.icon,
+              image: rule.image,
+              date: date,
+              color: rule.color,
+              backgroundColor: rule.backgroundColor,
+              backgroundImage: rule.backgroundImage,
+              isActive: true,
+              ruleId: rule._id,
+              year: year,
+            });
+            created++;
+          }
         }
       }
+    } catch (err: any) {
+      errorMsg = err.message;
+      console.error("[generateNextYear] Error:", errorMsg);
     }
 
-    return {
-      created: createdIds.length,
-      message: `Holiday generation completed. Created ${createdIds.length} new holidays for ${targetYears.join(", ")}.`,
-    };
+    await ctx.runMutation(internal.cronLogger.logCronRun, {
+      jobName: "generate-upcoming-holidays",
+      startTime,
+      endTime: Date.now(),
+      duration: Date.now() - startTime,
+      status: errorMsg ? "failed" : "success",
+      details: errorMsg ? undefined : `Created ${created} holidays`,
+      error: errorMsg,
+    });
+
+    return { created, message: errorMsg ?? `Holiday generation completed. Created ${created} holidays.` };
   },
 });
 

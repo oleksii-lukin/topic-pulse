@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Doc, Id } from '@/convex/_generated/dataModel';
+import { FunctionArgs } from "convex/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,22 +33,13 @@ export function InterestManagement() {
   const updateInterest = useMutation(api.interests.update);
   const removeInterest = useMutation(api.interests.remove);
 
-  const handleCreate = async (data: Partial<Interest>) => {
-    if (!data.name || !data.slug) {
-      throw new Error('Name and slug are required');
-    }
-    await createInterest({
-      name: data.name,
-      slug: data.slug,
-      description: data.description,
-      icon: data.icon,
-      parentInterestIds: data.parentInterestIds,
-      relatedInterestIds: data.relatedInterestIds,
-    });
+  const handleCreate = async (data: InterestFormData) => {
+    const { isActive, ...createArgs } = data;
+    await createInterest(createArgs);
     setIsCreateDialogOpen(false);
   };
 
-  const handleUpdate = async (data: Partial<Interest>) => {
+  const handleUpdate = async (data: InterestFormData) => {
     if (!editingInterest) return;
     await updateInterest({ id: editingInterest._id, ...data });
     setEditingInterest(null);
@@ -166,22 +158,32 @@ function InterestTreeNode({ interest, onEdit, onDelete, level }: {
   );
 }
 
+interface InterestFormData {
+  name: string;
+  slug: string;
+  description?: string;
+  icon?: string;
+  isActive: boolean;
+  parentInterestIds?: Id<"interests">[];
+  relatedInterestIds?: Id<"interests">[];
+}
+
 function InterestFormDialog({
   interest, allInterests, onSubmit, onCancel
 }: {
   interest: Interest | null;
   allInterests: Interest[];
-  onSubmit: (data: Partial<Interest>) => Promise<void>;
+  onSubmit: (data: InterestFormData) => Promise<void>;
   onCancel: () => void
 }) {
-  const [formData, setFormData] = useState<Partial<Interest>>({
-    name: '',
-    slug: '',
-    description: '',
-    icon: '',
-    isActive: true,
-    parentInterestIds: [],
-    ...interest,
+  const [formData, setFormData] = useState<InterestFormData>({
+    name: interest?.name || '',
+    slug: interest?.slug || '',
+    description: interest?.description || '',
+    icon: interest?.icon || '',
+    isActive: interest?.isActive ?? true,
+    parentInterestIds: interest?.parentInterestIds || [],
+    relatedInterestIds: interest?.relatedInterestIds || [],
   });
 
   useEffect(() => {

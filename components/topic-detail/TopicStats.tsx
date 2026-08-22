@@ -13,7 +13,7 @@ interface TopicStatsProps {
   stats?: {
     totalInterestedUsers?: number;
     interestToInvolvementRate?: number;
-    lastUpdated?: string;
+    lastUpdated?: number | string;
   };
   usageCount: number;
   sessionCount: number;

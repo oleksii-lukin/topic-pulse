@@ -531,7 +531,7 @@ function DaySchedulePanelComponent({
         <EventEditDialog
           mode={dialogState.mode}
           event={'event' in dialogState ? dialogState.event : undefined}
-          readOnly={'readOnly' in dialogState ? (dialogState as any).readOnly : false}
+          readOnly={dialogState.mode === 'edit' ? dialogState.readOnly : false}
           initialStart={'start' in dialogState ? dialogState.start : undefined}
           initialRole={'role' in dialogState ? dialogState.role : undefined}
           dayEvents={events || []}

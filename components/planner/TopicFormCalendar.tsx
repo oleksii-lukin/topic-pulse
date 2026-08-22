@@ -19,6 +19,7 @@ import { FunctionArgs } from 'convex/server';
 type Topic = Doc<"topics">;
 type Interest = Doc<"interests">;
 type Event = Doc<"events">;
+type CreateTopicArgs = FunctionArgs<typeof api.topics.create>;
 
 interface TopicFormCalendarDialogProps {
   topic?: Topic | null;
@@ -84,7 +85,7 @@ export function TopicFormCalendarDialog({
 
   // ───────────────────────────────────────────────────────────────────────────────
 
-  const addToArray = (field: keyof Topic, value: string, setValue: (val: string) => void) => {
+  const addToArray = (field: keyof CreateTopicArgs, value: string, setValue: (val: string) => void) => {
     if (value.trim()) {
       setFormData(prev => ({
         ...prev,
@@ -94,7 +95,7 @@ export function TopicFormCalendarDialog({
     }
   };
 
-  const removeFromArray = (field: keyof Topic, index: number) => {
+  const removeFromArray = (field: keyof CreateTopicArgs, index: number) => {
     setFormData(prev => ({
       ...prev,
       [field]: (prev[field] as string[] || []).filter((_, i) => i !== index)

@@ -31,11 +31,25 @@ export default defineSchema({
     deletedAt: v.optional(v.number()), // Soft delete
     activeSessionId: v.optional(v.id("sessions")), // Current active session
     activeDeviceId: v.optional(v.string()), // Current device identifier for multi-device support
+    isBot: v.optional(v.boolean()),
+    botPresenceState: v.optional(
+      v.union(
+        v.literal("offline"),
+        v.literal("online"),
+        v.literal("queued"),
+        v.literal("in_session")
+      )
+    ),
+    botBehaviorRuleId: v.optional(v.id("botBehaviorRules")),
+    botEnrolledInRunId: v.optional(v.id("simulationRuns")),
+    lastRegistrationScanAt: v.optional(v.number()),
   })
     .index("by_clerk_id", ["clerkId"])
     .index("by_email", ["email"])
     .index("by_username", ["username"])
-    .index("by_active_session", ["activeSessionId"]),
+    .index("by_active_session", ["activeSessionId"])
+    .index("by_bot", ["isBot"])
+    .index("by_bot_presence", ["botPresenceState"]),
 
   interests: defineTable({
     name: v.string(),
@@ -155,6 +169,7 @@ export default defineSchema({
     eventId: v.id("events"),
     status: v.string(), // "waiting", "matched", "expired"
     matchedSessionId: v.optional(v.id("sessions")),
+    simulationRunId: v.optional(v.id("simulationRuns")),
   })
     .index("by_status", ["status"])
     .index("by_event", ["eventId"]),
@@ -271,4 +286,140 @@ export default defineSchema({
     .index("by_date", ["date"])
     .index("by_active", ["isActive"])
     .index("by_rule_and_year", ["ruleId", "year"]),
+
+  botBehaviorRules: defineTable({
+    name: v.string(),
+    description: v.string(),
+    isBuiltIn: v.boolean(),
+    parameters: v.object({
+      type: v.union(
+        v.literal("rrule"),
+        v.literal("periodic"),
+        v.literal("always_available")
+      ),
+      rrule: v.optional(v.string()),
+      maxSessionsPerOccurrence: v.optional(v.number()),
+      sessionDurationMinutes: v.optional(v.number()),
+      joinProbability: v.optional(v.number()),
+      sessionsBeforeBreak: v.optional(v.number()),
+      offlineMinutes: v.optional(v.number()),
+      interestMatchMode: v.optional(
+        v.union(
+          v.literal("strict"),
+          v.literal("loose"),
+          v.literal("any")
+        )
+      ),
+      offInterestProbability: v.optional(v.number()),
+      registrationBehavior: v.optional(
+        v.object({
+          enabled: v.boolean(),
+          lookAheadDays: v.number(),
+          registrationProbability: v.optional(v.number()),
+        })
+      ),
+    }),
+  })
+    .index("by_name", ["name"]),
+
+  simulationRuns: defineTable({
+    status: v.union(
+      v.literal("active"),
+      v.literal("completed"),
+      v.literal("cancelled"),
+      v.literal("reset")
+    ),
+    startTime: v.number(),
+    endTime: v.optional(v.number()),
+    config: v.object({
+      targetBotCount: v.number(),
+      selectionStrategy: v.union(v.literal("random"), v.literal("metric_based")),
+      targetEventId: v.optional(v.id("events")),
+    }),
+    stats: v.object({
+      enrolledCount: v.number(),
+      assignedCount: v.number(),
+      leftoverCount: v.number(),
+    }),
+  })
+    .index("by_status", ["status"]),
+
+  botGenerationPrompts: defineTable({
+    prompt: v.string(),
+    approvedBotIds: v.array(v.id("users")),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("approved"),
+      v.literal("discarded")
+    ),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_status", ["status"])
+    .index("by_created_at", ["createdAt"]),
+
+  cronLogs: defineTable({
+    jobName: v.string(),
+    startTime: v.number(),
+    endTime: v.number(),
+    duration: v.number(),
+    status: v.union(
+      v.literal("success"),
+      v.literal("failed")
+    ),
+    details: v.optional(v.string()),
+    error: v.optional(v.string()),
+  })
+    .index("by_jobName", ["jobName"])
+    .index("by_startTime", ["startTime"])
+    .index("by_jobName_startTime", ["jobName", "startTime"]),
+
+  simulationActionLogs: defineTable({
+    runId: v.id("simulationRuns"),
+    botId: v.optional(v.id("users")),
+    actionType: v.union(
+      v.literal("enroll"),
+      v.literal("unenroll"),
+      v.literal("queue_join"),
+      v.literal("queue_leave"),
+      v.literal("queue_matched"),
+      v.literal("event_registration"),
+      v.literal("session_created"),
+      v.literal("session_completed"),
+      v.literal("bot_online"),
+      v.literal("bot_offline"),
+      v.literal("tick"),
+      v.literal("rule_executed"),
+      v.literal("run_start"),
+      v.literal("run_stop"),
+      v.literal("run_reset"),
+      v.literal("error"),
+    ),
+    details: v.optional(v.string()),
+    timestamp: v.number(),
+    metadata: v.optional(
+      v.object({
+        eventId: v.optional(v.id("events")),
+        sessionId: v.optional(v.id("sessions")),
+        queueEntryId: v.optional(v.id("queue")),
+        ruleId: v.optional(v.id("botBehaviorRules")),
+        ruleType: v.optional(
+          v.union(
+            v.literal("rrule"),
+            v.literal("periodic"),
+            v.literal("always_available")
+          )
+        ),
+        error: v.optional(v.string()),
+        duration: v.optional(v.number()),
+        botsProcessed: v.optional(v.number()),
+        cefrLevel: v.optional(v.string()),
+      })
+    ),
+  })
+    .index("by_runId", ["runId"])
+    .index("by_runId_timestamp", ["runId", "timestamp"])
+    .index("by_botId", ["botId"])
+    .index("by_actionType", ["actionType"])
+    .index("by_timestamp", ["timestamp"]),
 });

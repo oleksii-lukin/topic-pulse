@@ -4,17 +4,31 @@ import { requireAdmin } from "./utils";
 import type { Doc } from "./_generated/dataModel";
 
 export const register = mutation({
-  args: { eventId: v.id("events") },
+  args: {
+    eventId: v.id("events"),
+    isBot: v.optional(v.boolean()),
+    botUserId: v.optional(v.id("users")),
+  },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    let user;
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
-      .unique();
+    if (args.isBot) {
+      if (!args.botUserId) throw new Error("botUserId required when isBot is true");
+      user = await ctx.db.get(args.botUserId);
+      if (!user) throw new Error("Bot user not found");
+      if (!user.isBot) throw new Error("User is not a bot");
+      if (user.deletedAt) throw new Error("Bot user has been deleted");
+    } else {
+      const identity = await ctx.auth.getUserIdentity();
+      if (!identity) throw new Error("Not authenticated");
 
-    if (!user) throw new Error("User not found");
+      user = await ctx.db
+        .query("users")
+        .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+        .unique();
+
+      if (!user) throw new Error("User not found");
+    }
 
     const event = await ctx.db.get(args.eventId);
     if (!event) throw new Error("Event not found");
@@ -56,17 +70,31 @@ export const register = mutation({
 });
 
 export const withdraw = mutation({
-  args: { eventId: v.id("events") },
+  args: {
+    eventId: v.id("events"),
+    isBot: v.optional(v.boolean()),
+    botUserId: v.optional(v.id("users")),
+  },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    let user;
 
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
-      .unique();
+    if (args.isBot) {
+      if (!args.botUserId) throw new Error("botUserId required when isBot is true");
+      user = await ctx.db.get(args.botUserId);
+      if (!user) throw new Error("Bot user not found");
+      if (!user.isBot) throw new Error("User is not a bot");
+      if (user.deletedAt) throw new Error("Bot user has been deleted");
+    } else {
+      const identity = await ctx.auth.getUserIdentity();
+      if (!identity) throw new Error("Not authenticated");
 
-    if (!user) throw new Error("User not found");
+      user = await ctx.db
+        .query("users")
+        .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
+        .unique();
+
+      if (!user) throw new Error("User not found");
+    }
 
     const existing = await ctx.db
       .query("eventRegistrations")

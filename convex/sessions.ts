@@ -1,23 +1,42 @@
 import { v } from "convex/values";
 import { query, mutation, internalMutation } from "./_generated/server";
+import { internal } from "./_generated/api";
 
 export const cleanup = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const now = Date.now();
-    const twentyFourHoursAgo = now - 24 * 60 * 60 * 1000;
+    const startTime = Date.now();
+    let cleaned = 0;
+    let errorMsg: string | undefined;
 
-    // Find sessions that have been inactive for 24+ hours
-    const staleSessions = await ctx.db
-      .query("sessions")
-      .withIndex("by_status", (q) => q.eq("status", "active"))
-      .filter((q) => q.lt(q.field("_creationTime"), twentyFourHoursAgo))
-      .collect();
+    try {
+      const now = Date.now();
+      const twentyFourHoursAgo = now - 24 * 60 * 60 * 1000;
 
-    // Mark them as cancelled
-    for (const session of staleSessions) {
-      await ctx.db.patch(session._id, { status: "cancelled" });
+      const staleSessions = await ctx.db
+        .query("sessions")
+        .withIndex("by_status", (q) => q.eq("status", "active"))
+        .filter((q) => q.lt(q.field("_creationTime"), twentyFourHoursAgo))
+        .collect();
+
+      for (const session of staleSessions) {
+        await ctx.db.patch(session._id, { status: "cancelled" });
+        cleaned++;
+      }
+    } catch (err: any) {
+      errorMsg = err.message;
+      console.error("[cleanup] Error:", errorMsg);
     }
+
+    await ctx.runMutation(internal.cronLogger.logCronRun, {
+      jobName: "cleanup-stale-sessions",
+      startTime,
+      endTime: Date.now(),
+      duration: Date.now() - startTime,
+      status: errorMsg ? "failed" : "success",
+      details: errorMsg ? undefined : `Cancelled ${cleaned} stale sessions`,
+      error: errorMsg,
+    });
   },
 });
 

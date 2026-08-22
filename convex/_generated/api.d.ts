@@ -9,6 +9,10 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as botOrchestrator from "../botOrchestrator.js";
+import type * as botProfiles from "../botProfiles.js";
+import type * as bots from "../bots.js";
+import type * as cronLogger from "../cronLogger.js";
 import type * as crons from "../crons.js";
 import type * as data_holidayGenerator from "../data/holidayGenerator.js";
 import type * as data_holidays_helpers from "../data/holidays/helpers.js";
@@ -25,6 +29,8 @@ import type * as interests from "../interests.js";
 import type * as queue from "../queue.js";
 import type * as sessionPersistence from "../sessionPersistence.js";
 import type * as sessions from "../sessions.js";
+import type * as simulationLogger from "../simulationLogger.js";
+import type * as simulationRuns from "../simulationRuns.js";
 import type * as topics from "../topics.js";
 import type * as users from "../users.js";
 import type * as utils from "../utils.js";
@@ -39,6 +45,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  botOrchestrator: typeof botOrchestrator;
+  botProfiles: typeof botProfiles;
+  bots: typeof bots;
+  cronLogger: typeof cronLogger;
   crons: typeof crons;
   "data/holidayGenerator": typeof data_holidayGenerator;
   "data/holidays/helpers": typeof data_holidays_helpers;
@@ -55,6 +65,8 @@ declare const fullApi: ApiFromModules<{
   queue: typeof queue;
   sessionPersistence: typeof sessionPersistence;
   sessions: typeof sessions;
+  simulationLogger: typeof simulationLogger;
+  simulationRuns: typeof simulationRuns;
   topics: typeof topics;
   users: typeof users;
   utils: typeof utils;

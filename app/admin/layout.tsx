@@ -8,6 +8,7 @@ import { api } from '@/convex/_generated/api';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useLocalStorage } from 'usehooks-ts';
 import {
+  BotIcon,
   Calendar03Icon,
   BookOpen01Icon,
   DatabaseIcon,
@@ -133,6 +134,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <NavItem href="/admin/interests" icon={TrendingUp} label="Interest Insights" active={pathname === '/admin/interests'} collapsed={sidebarCollapsed} />
             <NavItem href="/admin/interest-processor" icon={SparklesIcon} label="Interest Processor" active={pathname === '/admin/interest-processor'} collapsed={sidebarCollapsed} />
             <NavItem href="/admin/cache" icon={DatabaseIcon} label="Cache Stats" active={pathname === '/admin/cache'} collapsed={sidebarCollapsed} />
+            <NavItem href="/admin/simulation" icon={BotIcon} label="Simulation" active={pathname === '/admin/simulation'} collapsed={sidebarCollapsed} />
             <NavItem href="/admin/settings" icon={Settings02Icon} label="Settings" active={pathname === '/admin/settings'} collapsed={sidebarCollapsed} />
           </nav>
 

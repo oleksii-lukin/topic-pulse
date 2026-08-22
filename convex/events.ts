@@ -380,41 +380,62 @@ export const deleteEvent = mutation({
 export const handleEventMaintenance = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const now = Date.now();
+    const startTime = Date.now();
+    let activated = 0;
+    let completed = 0;
+    let revealed = 0;
+    let errorMsg: string | undefined;
 
-    // 1. Activate upcoming events
-    const upcoming = await ctx.db
-      .query("events")
-      .withIndex("by_status", (q) => q.eq("status", "upcoming"))
-      .collect();
+    try {
+      const now = Date.now();
 
-    for (const event of upcoming) {
-      if (event.start <= now) {
-        await ctx.db.patch(event._id, { status: "active" });
-        await ctx.scheduler.runAfter(0, internal.events.recordActivation, {
-          eventId: event._id,
-        });
+      const upcoming = await ctx.db
+        .query("events")
+        .withIndex("by_status", (q) => q.eq("status", "upcoming"))
+        .collect();
+
+      for (const event of upcoming) {
+        if (event.start <= now) {
+          await ctx.db.patch(event._id, { status: "active" });
+          await ctx.scheduler.runAfter(0, internal.events.recordActivation, {
+            eventId: event._id,
+          });
+          activated++;
+        }
       }
+
+      const active = await ctx.db
+        .query("events")
+        .withIndex("by_status", (q) => q.eq("status", "active"))
+        .collect();
+
+      for (const event of active) {
+        if (event.end <= now) {
+          await ctx.db.patch(event._id, { status: "completed" });
+          completed++;
+        } else if (
+          event.role === "modifier" &&
+          !event.revealed &&
+          event.revealTime &&
+          event.revealTime <= now
+        ) {
+          await ctx.db.patch(event._id, { revealed: true });
+          revealed++;
+        }
+      }
+    } catch (err: any) {
+      errorMsg = err.message;
+      console.error("[handleEventMaintenance] Error:", errorMsg);
     }
 
-    // 2. Complete active events
-    const active = await ctx.db
-      .query("events")
-      .withIndex("by_status", (q) => q.eq("status", "active"))
-      .collect();
-
-    for (const event of active) {
-      if (event.end <= now) {
-        await ctx.db.patch(event._id, { status: "completed" });
-      } else if (
-        event.role === "modifier" &&
-        !event.revealed &&
-        event.revealTime &&
-        event.revealTime <= now
-      ) {
-        // 3. Reveal modifiers
-        await ctx.db.patch(event._id, { revealed: true });
-      }
-    }
+    await ctx.runMutation(internal.cronLogger.logCronRun, {
+      jobName: "event-maintenance",
+      startTime,
+      endTime: Date.now(),
+      duration: Date.now() - startTime,
+      status: errorMsg ? "failed" : "success",
+      details: errorMsg ? undefined : `Activated ${activated}, completed ${completed}, revealed ${revealed}`,
+      error: errorMsg,
+    });
   },
 });

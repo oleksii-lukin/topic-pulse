@@ -4,6 +4,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id, Doc } from '@/convex/_generated/dataModel';
+import { FunctionArgs } from "convex/server";
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,18 +74,33 @@ function TopicDashboard({
 }) {
   const router = useRouter();
   const [mode, setMode] = useState(initialMode);
-  const [formData, setFormData] = useState<Partial<Topic>>(initialTopic || {
-    name: '',
-    description: '',
-    icon: '',
-    interestIds: [],
-    difficulty: 'beginner',
-    keywords: [],
-    vocabulary: [],
-    questions: [],
-    options: [],
-    isActive: true,
-  });
+  const [formData, setFormData] = useState<FunctionArgs<typeof api.topics.create>>(
+    initialTopic
+      ? {
+          name: initialTopic.name || '',
+          description: initialTopic.description,
+          icon: initialTopic.icon,
+          interestIds: initialTopic.interestIds || [],
+          difficulty: initialTopic.difficulty || 'beginner',
+          keywords: initialTopic.keywords || [],
+          vocabulary: initialTopic.vocabulary || [],
+          questions: initialTopic.questions || [],
+          options: initialTopic.options || [],
+          isActive: initialTopic.isActive ?? true,
+        }
+      : {
+          name: '',
+          description: '',
+          icon: '',
+          interestIds: [],
+          difficulty: 'beginner',
+          keywords: [],
+          vocabulary: [],
+          questions: [],
+          options: [],
+          isActive: true,
+        }
+  );
 
   const [newKeyword, setNewKeyword] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -115,7 +131,7 @@ function TopicDashboard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           interests: selectedInterestNames,
-          difficulty: formData.difficulty.charAt(0).toUpperCase() + formData.difficulty.slice(1),
+          difficulty: (formData.difficulty || 'Beginner').charAt(0).toUpperCase() + (formData.difficulty || 'Beginner').slice(1),
           discardedTopics: discardedTopicNames,
         }),
       });
@@ -141,7 +157,7 @@ function TopicDashboard({
   const handleSave = async () => {
     try {
       if (mode === 'create') {
-        const id = await createTopic(formData as any);
+        const id = await createTopic(formData);
         router.push(`/admin/topics/${id}`);
       } else if (initialTopic) {
         await updateTopic({ id: initialTopic._id, ...formData });

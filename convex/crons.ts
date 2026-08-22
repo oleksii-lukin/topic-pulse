@@ -38,4 +38,11 @@ crons.interval(
   internal.queue.matchUsers
 );
 
+// Bot Orchestrator - Runs every 5 minutes
+crons.interval(
+  "bot-orchestrator",
+  { minutes: 5 },
+  internal.botOrchestrator.botOrchestratorTick
+);
+
 export default crons;
