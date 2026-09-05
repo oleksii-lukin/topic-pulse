@@ -15,6 +15,8 @@ export interface AiSettings {
   'anthropic-api-key'?: string;
   'lm-studio-url'?: string;
   'lm-studio-model'?: string;
+  'openrouter-api-key'?: string;
+  'openrouter-model'?: string;
 }
 
 /**
@@ -55,6 +57,18 @@ function getModel(settings?: AiSettings): LanguageModel | null {
     if (!apiKey) return null;
     const openai = createOpenAI({ apiKey });
     return openai('gpt-4o');
+  }
+
+  if (provider === 'openrouter') {
+    const apiKey = settings?.['openrouter-api-key'] || process.env.OPENROUTER_API_KEY;
+    const modelId = settings?.['openrouter-model'];
+    if (!apiKey || !modelId) return null;
+    const openrouter = createOpenAICompatible({
+      name: 'openrouter',
+      baseURL: 'https://openrouter.ai/api/v1',
+      apiKey,
+    });
+    return openrouter(modelId);
   }
 
   return null;

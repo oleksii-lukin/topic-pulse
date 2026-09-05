@@ -64,6 +64,8 @@ function isAISetting(key: string, category: string): boolean {
       'openai-model',
       'anthropic-api-key',
       'anthropic-model',
+      'openrouter-api-key',
+      'openrouter-model',
       'groq-api-key',
       'groq-model',
       'together-api-key',

@@ -18,7 +18,7 @@ import {
   ArtificialIntelligence01Icon as AiIcon,
   RefreshIcon,
 } from '@hugeicons/core-free-icons';
-import { testLMStudioConnection, fetchLMStudioModels } from '@/lib/ai-utils';
+import { testLMStudioConnection, fetchLMStudioModels, testOpenRouterConnection, fetchOpenRouterFreeModels } from '@/lib/ai-utils';
 import { IconSvgObject } from '@/lib/types';
 
 interface Setting {
@@ -48,7 +48,8 @@ export function SettingsPanel() {
   const [hasChanges, setHasChanges] = useState(false);
   const [isTestingConnection, setIsTestingConnection] = useState(false);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
-  const [connectionTestResult, setConnectionTestResult] = useState<{ success: boolean; error?: string } | null>(null);
+  const [isLoadingOpenRouterModels, setIsLoadingOpenRouterModels] = useState(false);
+  const [connectionTestResult, setConnectionTestResult] = useState<{ success: boolean; error?: string; warning?: string } | null>(null);
   const [settings, setSettings] = useState<SettingCategory[]>([
     {
       id: 'general',
@@ -234,7 +235,7 @@ export function SettingsPanel() {
           value: 'openai',
           type: 'select',
           description: 'The AI provider to use for generation',
-          options: ['openai', 'anthropic', 'lm-studio'],
+          options: ['openai', 'anthropic', 'lm-studio', 'openrouter'],
         },
         {
           id: 'openai-api-key',
@@ -276,6 +277,23 @@ export function SettingsPanel() {
           type: 'select',
           description: 'The model identifier used in LM Studio',
           options: ['auto'],
+        },
+        {
+          id: 'openrouter-api-key',
+          category: 'ai',
+          key: 'OpenRouter API Key',
+          value: '',
+          type: 'password',
+          description: 'API key for OpenRouter (free models have no cost)',
+        },
+{
+          id: 'openrouter-model',
+          category: 'ai',
+          key: 'OpenRouter Model',
+          value: 'google/gemma-4-26b-a4b-it:free',
+          type: 'select',
+          description: 'The free model to use via OpenRouter',
+          options: ['google/gemma-4-26b-a4b-it:free'],
         },
       ],
     },
@@ -349,6 +367,17 @@ export function SettingsPanel() {
     }
   }, [selectedCategory, adminSettings]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Auto-load OpenRouter free models when AI category is selected and provider is OpenRouter
+  useEffect(() => {
+    if (selectedCategory === 'ai' && adminSettings) {
+      const providerSetting = adminSettings.find(s => s.key === 'llm-provider');
+      if (providerSetting?.value === 'openrouter') {
+        // Load free models automatically
+        handleLoadOpenRouterModels();
+      }
+    }
+  }, [selectedCategory, adminSettings]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const currentCategory = settings.find(cat => cat.id === selectedCategory);
 
   const handleSettingChange = (categoryId: string, settingId: string, newValue: string | boolean | number) => {
@@ -413,6 +442,21 @@ export function SettingsPanel() {
 
     try {
       const aiCategory = settings.find(cat => cat.id === 'ai');
+      const providerSetting = aiCategory?.settings.find(s => s.id === 'llm-provider');
+      const provider = (providerSetting?.value as string) || 'openai';
+
+      if (provider === 'openrouter') {
+        const apiKeySetting = aiCategory?.settings.find(s => s.id === 'openrouter-api-key');
+        const apiKey = (apiKeySetting?.value as string) || '';
+
+        const modelSetting = aiCategory?.settings.find(s => s.id === 'openrouter-model');
+        const model = (modelSetting?.value as string) || '';
+
+        const result = await testOpenRouterConnection(apiKey, model);
+        setConnectionTestResult(result);
+        return;
+      }
+
       const urlSetting = aiCategory?.settings.find(s => s.id === 'lm-studio-url');
       const apiKeySetting = aiCategory?.settings.find(s => s.id === 'lm-studio-api-key');
 
@@ -490,9 +534,66 @@ export function SettingsPanel() {
     }
   };
 
+  const handleLoadOpenRouterModels = async () => {
+    setIsLoadingOpenRouterModels(true);
+
+    try {
+      const aiCategory = settings.find(cat => cat.id === 'ai');
+      const apiKeySetting = aiCategory?.settings.find(s => s.id === 'openrouter-api-key');
+      const apiKey = (apiKeySetting?.value as string) || '';
+
+      const result = await fetchOpenRouterFreeModels(apiKey);
+
+      if (result.success && result.models) {
+        setSettings(prev => prev.map(category => {
+          if (category.id === 'ai') {
+            return {
+              ...category,
+              settings: category.settings.map(setting => {
+                if (setting.id === 'openrouter-model') {
+                  const currentModel = setting.value as string;
+                  const allOptions = [...result.models!];
+
+                  // Add current model to options if it's not already there
+                  if (currentModel && !allOptions.includes(currentModel)) {
+                    allOptions.push(currentModel);
+                  }
+
+                  return {
+                    ...setting,
+                    options: allOptions
+                  };
+                }
+                return setting;
+              })
+            };
+          }
+          return category;
+        }));
+
+        setConnectionTestResult({ success: true });
+      } else {
+        setConnectionTestResult({
+          success: false,
+          error: result.error || 'Failed to load models'
+        });
+      }
+    } catch (error) {
+      setConnectionTestResult({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    } finally {
+      setIsLoadingOpenRouterModels(false);
+    }
+  };
+
   const renderSettingInput = (setting: Setting) => {
-    // Special handling for LM Studio Model setting
-    if (setting.id === 'lm-studio-model') {
+    // Special handling for LM Studio / OpenRouter Model settings
+    if (setting.id === 'lm-studio-model' || setting.id === 'openrouter-model') {
+      const isOpenRouter = setting.id === 'openrouter-model';
+      const loading = isOpenRouter ? isLoadingOpenRouterModels : isLoadingModels;
+      const loadHandler = isOpenRouter ? handleLoadOpenRouterModels : handleLoadModels;
       return (
         <div className="flex items-center gap-2">
           <Select
@@ -515,11 +616,11 @@ export function SettingsPanel() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={handleLoadModels}
-            disabled={isLoadingModels}
+            onClick={loadHandler}
+            disabled={loading}
             className="h-8 px-2"
           >
-            <HugeiconsIcon icon={RefreshIcon} className={`w-3 h-3 ${isLoadingModels ? 'animate-spin' : ''}`} />
+            <HugeiconsIcon icon={RefreshIcon} className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </div>
       );
@@ -702,14 +803,16 @@ export function SettingsPanel() {
                       {isTestingConnection ? 'Testing...' : 'Test Connection'}
                     </Button>
                     {connectionTestResult && (
-                      <div className={`flex items-center gap-2 text-sm ${connectionTestResult.success ? 'text-green-600' : 'text-red-600'
+                      <div className={`flex items-center gap-2 text-sm ${connectionTestResult.success
+                        ? (connectionTestResult.warning ? 'text-amber-600' : 'text-green-600')
+                        : 'text-red-600'
                         }`}>
                         <HugeiconsIcon
                           icon={connectionTestResult.success ? CheckCircle : Refresh01Icon}
                           className="w-4 h-4"
                         />
                         {connectionTestResult.success
-                          ? 'Connection successful'
+                          ? (connectionTestResult.warning || 'Connection successful')
                           : `Connection failed: ${connectionTestResult.error}`
                         }
                       </div>

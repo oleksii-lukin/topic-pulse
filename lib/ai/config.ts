@@ -1,10 +1,11 @@
 import { createOpenAI } from '@ai-sdk/openai'
 import { createAnthropic } from '@ai-sdk/anthropic'
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { getSettings } from '@/lib/settings'
 
 export interface AIProvider {
   name: string
-  type: 'lm-studio' | 'openai' | 'anthropic'
+  type: 'lm-studio' | 'openai' | 'anthropic' | 'openrouter'
   apiKey?: string
   baseURL?: string
   model: string
@@ -67,6 +68,22 @@ export function createAIModel(provider: AIProvider): any {
       })(provider.model)
     }
 
+    case 'openrouter': {
+      const apiKey = provider.apiKey || process.env.OPENROUTER_API_KEY
+      if (!apiKey) {
+        throw new Error('OpenRouter API key is missing. Please provide it in the AI settings or as OPENROUTER_API_KEY environment variable.')
+      }
+      if (!provider.model) {
+        throw new Error('OpenRouter model is missing in AI settings.')
+      }
+      const openrouter = createOpenAICompatible({
+        name: 'openrouter',
+        baseURL: 'https://openrouter.ai/api/v1',
+        apiKey,
+      })
+      return openrouter(provider.model)
+    }
+
     default:
       throw new Error(`Unsupported AI provider: ${provider.type}`)
   }
@@ -113,6 +130,12 @@ export async function getRuntimeAIConfig(): Promise<AIConfig> {
       type: 'anthropic',
       model: (settings['anthropic-model'] as string),
       apiKey: (settings['anthropic-api-key'] as string) || undefined,
+    },
+    {
+      name: 'OpenRouter',
+      type: 'openrouter',
+      model: (settings['openrouter-model'] as string),
+      apiKey: (settings['openrouter-api-key'] as string) || undefined,
     },
   ]
 
